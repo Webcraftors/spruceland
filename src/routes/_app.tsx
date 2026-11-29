@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_app")({
     if (!staffSession) throw redirect({ to: "/login", replace: true });
     return { staffSession };
   },
-  errorComponent: ({ error }) => <div className="min-h-screen grid place-items-center p-6"><div className="space-y-4 max-w-sm"><p role="alert" className="text-sm text-destructive">{error.message}</p><Button asChild><Link to="/login">Return to sign in</Link></Button></div></div>,
+  errorComponent: ({ error }) => <div className="min-h-screen grid place-items-center p-6"><div className="space-y-4 max-w-sm"><p role="alert" className="text-sm text-destructive">{error instanceof Error ? error.message : "Something went wrong."}</p><Button asChild><Link to="/login">Return to sign in</Link></Button></div></div>,
   component: StaffLayout,
 });
 

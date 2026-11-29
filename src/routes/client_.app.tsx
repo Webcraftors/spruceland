@@ -18,7 +18,7 @@ export const Route = createFileRoute("/client_/app")({
     clientSessionRepo.set(clientSession);
     return { clientSession };
   },
-  errorComponent: ({ error }) => <div className="min-h-dvh grid place-items-center p-6"><div className="space-y-4 max-w-sm"><p role="alert" className="text-sm text-destructive">{error.message}</p><Link to="/client" className="text-primary font-semibold">Return to client sign in</Link></div></div>,
+  errorComponent: ({ error }) => <div className="min-h-dvh grid place-items-center p-6"><div className="space-y-4 max-w-sm"><p role="alert" className="text-sm text-destructive">{error instanceof Error ? error.message : "Something went wrong."}</p><Link to="/client" className="text-primary font-semibold">Return to client sign in</Link></div></div>,
   component: ClientLayout,
 });
 

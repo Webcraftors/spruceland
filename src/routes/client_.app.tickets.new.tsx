@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { reportLiveBreakdown } from "@/lib/client-breakdowns";
 import { ticketsRepo } from "@/repositories/portal-repo";
 import { usePortalSession, Card } from "@/components/portal/shared";
 import { assetsForSite, departmentsFor } from "@/data/portal";
@@ -48,6 +49,15 @@ function NewTicket() {
     e.preventDefault();
     if (!asset || !fault || description.trim().length < 5) { toast.error("Choose the scale, the fault and describe the problem."); return; }
     setBusy(true);
+    if (s.userId) {
+      try {
+        await reportLiveBreakdown({ organizationId: s.clientId, locationId: s.locationId, fault, priority,
+          contactName: s.employeeName, description: `${asset.make} ${asset.model} (S/N ${asset.serial}) · ${department}\n${description.trim()}` });
+        toast.success("Breakdown reported. Spruceland has been notified.");
+        navigate({ to: "/client/app/tickets" });
+      } catch (err) { toast.error((err as Error).message); setBusy(false); }
+      return;
+    }
     const t = await ticketsRepo.create({
       clientId: s.clientId, clientName: s.clientName, site: s.site, department,
       asset: { id: asset.id, make: asset.make, model: asset.model, serial: asset.serial, type: asset.type },

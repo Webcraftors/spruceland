@@ -50,7 +50,7 @@ Active: Master Backend Implementation Stages 1–5 — live status in `docs/back
 - [x] GitHub APK workflow for both apps (debug; release when signing key added)
 - [x] Real staff sign-in (email/password, first-time account, password reset, approved leadership emails get access automatically); staff pages blocked without staff access
 - [x] App icons, splash screens (STGL; Yalelo × STGL), 5-second progress loader and welcome pop-up on app open and sign-in
-- [ ] Client portal sign-in on real accounts (needs client user accounts/invitations)
+- [x] Client portal sign-in on real accounts; signed-in clients report breakdowns to Cloud and see live status
 - [ ] Equipment/ZMA, breakdowns/jobs/job cards, stock/store screens on real data (plan steps 3–5)
 - [ ] Image uploads, bulk import, Coming-soon modules — next run
 - [ ] Job card company details — waiting on STGL address/phone/registration/tax numbers

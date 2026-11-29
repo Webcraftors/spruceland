@@ -24,3 +24,4 @@
 - Send email/push only from the server outbox dispatcher (`notification_deliveries`, cron route) or server functions; DB functions only queue, so providers can change without touching SQL.
 - Never let delivery code read or modify `breakdown_email_drafts`; drafts are staff-owned and preserved as written.
 - Build both Android apps from one codebase via `CAP_FLAVOR`; they load the published site (server.url) and the Android project is generated in CI, so package names live only in capacitor.config.ts and are permanent.
+- Client accounts report breakdowns through report_breakdown via the separate client auth client; demo tickets remain only for demo sessions without userId (why: keep client session isolated).

@@ -1,10 +1,10 @@
 # Roadmap
 ## Portal access completion — November 28
-- [ ] Connect invitation navigation, replace cached client session access checks, and verify account/invitation flows.
-- [ ] Replace client demo sign-in with verified email accounts and authorized company/store selection.
-- [ ] Repair leadership access for Super Admin, STGL Admin, Owner and Yalelo Admin.
-- [ ] Add shared permission-scoped invitations for staff and client administrators; fix invitation acceptance tokens.
-- [ ] Test signed-in portal and invitation flows, document remaining external blockers.
+- [x] Connect invitation navigation, replace cached client session access checks, and verify account/invitation flows.
+- [x] Replace client demo sign-in with verified email accounts and authorized company/store selection.
+- [x] Repair leadership access for Super Admin, STGL Admin, Owner and Yalelo Admin.
+- [x] Add shared permission-scoped invitations for staff and client administrators; fix invitation acceptance tokens.
+- [ ] Test signed-in portal and invitation flows with real accounts (signed-out guards verified; Super Admin account confirmed in DB).
 
 Active: Master Backend Implementation Stages 1–5 — live status in `docs/backend-implementation/00-tracker.md`.
 - [x] Phase A audit

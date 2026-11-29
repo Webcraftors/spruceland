@@ -1,12 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Camera, X, Video, Store } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { reportLiveBreakdown } from "@/lib/client-breakdowns";
+import { listLiveScales, reportLiveBreakdown, type LiveScale } from "@/lib/client-breakdowns";
 import { ticketsRepo } from "@/repositories/portal-repo";
 import { usePortalSession, Card } from "@/components/portal/shared";
 import { assetsForSite, departmentsFor } from "@/data/portal";
@@ -22,7 +22,10 @@ export const Route = createFileRoute("/client_/app/tickets/new")({
 function NewTicket() {
   const { session: s } = usePortalSession();
   const navigate = useNavigate();
-  const assets = useMemo(() => assetsForSite(s.clientId, s.site), [s.clientId, s.site]);
+  const demoAssets = useMemo(() => assetsForSite(s.clientId, s.site), [s.clientId, s.site]);
+  const [liveAssets, setLiveAssets] = useState<LiveScale[] | null>(null);
+  useEffect(() => { if (s.userId) listLiveScales(s.clientId, s.locationId).then(setLiveAssets).catch(() => setLiveAssets([])); }, [s.userId, s.clientId, s.locationId]);
+  const assets: typeof demoAssets = s.userId ? ((liveAssets ?? []) as unknown as typeof demoAssets) : demoAssets;
   const [assetId, setAssetId] = useState("");
   const [department, setDepartment] = useState(s.department);
   const [fault, setFault] = useState<FaultCategory | "">("");
@@ -51,7 +54,7 @@ function NewTicket() {
     setBusy(true);
     if (s.userId) {
       try {
-        await reportLiveBreakdown({ organizationId: s.clientId, locationId: s.locationId, fault, priority,
+        await reportLiveBreakdown({ organizationId: s.clientId, equipmentId: asset.id, locationId: s.locationId, fault, priority,
           contactName: s.employeeName, description: `${asset.make} ${asset.model} (S/N ${asset.serial}) · ${department}\n${description.trim()}` });
         toast.success("Breakdown reported. Spruceland has been notified.");
         navigate({ to: "/client/app/tickets" });
@@ -81,10 +84,11 @@ function NewTicket() {
 
       <div className="space-y-2">
         <Label>Which scale?</Label>
-        <Select value={assetId} onValueChange={v => { setAssetId(v); const a = assets.find(x => x.id === v); if (a) setDepartment(a.department); }}>
+        <Select value={assetId} onValueChange={v => { setAssetId(v); const a = assets.find(x => x.id === v); if (a?.department) setDepartment(a.department); }}>
           <SelectTrigger className="h-12"><SelectValue placeholder="Select equipment" /></SelectTrigger>
           <SelectContent>{assets.map(a => <SelectItem key={a.id} value={a.id}>{a.make} {a.model} · {a.department} · {a.serial}</SelectItem>)}</SelectContent>
         </Select>
+        {s.userId && liveAssets?.length === 0 && <p className="text-xs text-muted-foreground">No scales are registered at your store yet. Ask Spruceland to add them under Equipment & ZMA.</p>}
         {asset && (
           <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted/50 p-3 text-xs">
             <Field k="Make" v={asset.make} /><Field k="Model" v={asset.model} /><Field k="Serial no." v={asset.serial} /><Field k="Type" v={`${asset.type} · ${asset.capacity}`} />

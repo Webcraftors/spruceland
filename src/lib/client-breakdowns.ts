@@ -6,12 +6,12 @@ export type LiveBreakdown = { id: string; reference?: string; status: string; fa
 const PRIORITY: Record<string, string> = { low: "low", medium: "normal", normal: "normal", high: "high", urgent: "critical", critical: "critical" };
 export const toDbPriority = (p: string) => PRIORITY[p.toLowerCase()] ?? "normal";
 
-export async function reportLiveBreakdown(input: { organizationId: string; locationId?: string; description: string; fault: string; priority: string; contactName: string; equipmentId?: string }) {
+export async function reportLiveBreakdown(input: { organizationId: string; locationId?: string; description: string; fault: string; priority: string; contactName: string; equipmentId?: string; requestKey?: string }) {
   const { data, error } = await (clientAuth.rpc as any)("report_breakdown", {
     p_organization_id: input.organizationId, p_location_id: input.locationId ?? null, p_equipment_id: input.equipmentId ?? null,
     p_fault_description: input.description, p_fault_category: input.fault, p_priority: toDbPriority(input.priority),
     p_contact_name: input.contactName, p_contact_phone: null, p_contact_email: null,
-    p_client_request_key: crypto.randomUUID(), p_channel: "client_portal",
+    p_client_request_key: input.requestKey ?? crypto.randomUUID(), p_channel: "client_portal",
   });
   if (error) throw new Error(/denied|42501/i.test(error.message) ? "Your account isn't allowed to report breakdowns for this store." : error.message);
   return data;

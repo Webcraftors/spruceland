@@ -1,5 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { clientAuth } from "@/lib/client-auth";
+import { uploadReportMedia } from "@/lib/repair-records";
+import { validateReportMedia } from "@/lib/report-media";
 import { Camera, X, Video, Store } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -31,21 +34,25 @@ function NewTicket() {
   const [fault, setFault] = useState<FaultCategory | "">("");
   const [priority, setPriority] = useState<TicketPriority>("Normal");
   const [description, setDescription] = useState("");
-  const [files, setFiles] = useState<Attachment[]>([]);
+  const [files, setFiles] = useState<(Attachment & { file: File })[]>([]);
+  const savedReportId = useRef<string | null>(null);
+  const requestKey = useRef<string | null>(null);
+  const previews = useRef<string[]>([]);
+  useEffect(() => () => previews.current.forEach(url => URL.revokeObjectURL(url)), []);
   const [busy, setBusy] = useState(false);
   const asset = assets.find(a => a.id === assetId);
 
   const addFiles = (list: FileList | null) => {
     if (!list) return;
-    Array.from(list).slice(0, 6 - files.length).forEach(file => {
+    const additions = Array.from(list).slice(0, 6 - files.length).flatMap(file => {
+      const invalid = validateReportMedia(file);
+      if (invalid) { toast.error(invalid); return []; }
       const kind = file.type.startsWith("video") ? "video" : "image";
-      const base: Attachment = { id: `${file.name}-${file.size}`, name: file.name, kind, size: file.size };
-      if (kind === "image" && file.size < 400_000) {
-        const r = new FileReader();
-        r.onload = () => setFiles(p => [...p, { ...base, preview: String(r.result) }]);
-        r.readAsDataURL(file);
-      } else setFiles(p => [...p, { ...base, preview: kind === "image" ? URL.createObjectURL(file) : undefined }]);
+      const preview = URL.createObjectURL(file);
+      previews.current.push(preview);
+      return [{ id: crypto.randomUUID(), name: file.name, kind, size: file.size, file, preview } as Attachment & { file: File }];
     });
+    setFiles(p => [...p, ...additions]);
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -54,10 +61,14 @@ function NewTicket() {
     setBusy(true);
     if (s.userId) {
       try {
-        await reportLiveBreakdown({ organizationId: s.clientId, equipmentId: asset.id, locationId: s.locationId, fault, priority,
+        requestKey.current ??= crypto.randomUUID();
+        const report = savedReportId.current ? { id: savedReportId.current } : await reportLiveBreakdown({ organizationId: s.clientId, equipmentId: asset.id, locationId: s.locationId, fault, priority, requestKey: requestKey.current,
           contactName: s.employeeName, description: `${asset.make} ${asset.model} (S/N ${asset.serial}) · ${department}\n${description.trim()}` });
+        if (!report?.id) throw new Error("The report could not be saved.");
+        savedReportId.current = report.id;
+        for (const f of files) await uploadReportMedia(clientAuth, report.id, f.id, f.file);
         toast.success("Breakdown reported. Spruceland has been notified.");
-        navigate({ to: "/client/app/tickets" });
+        navigate({ to: "/client/app/tickets/$id", params: { id: report.id } });
       } catch (err) { toast.error((err as Error).message); setBusy(false); }
       return;
     }
@@ -65,7 +76,7 @@ function NewTicket() {
       clientId: s.clientId, clientName: s.clientName, site: s.site, department,
       asset: { id: asset.id, make: asset.make, model: asset.model, serial: asset.serial, type: asset.type },
       fault, priority, description: description.trim(),
-      attachments: files.map(f => (f.preview?.startsWith("blob:") ? { ...f, preview: undefined } : f)),
+      attachments: files.map(({ file, ...f }) => ({ ...f, preview: undefined })),
       reportedBy: { name: s.employeeName, employeeRef: s.employeeRef },
     });
     toast.success(`Ticket ${t.id} raised. Spruceland has been notified.`);
@@ -128,14 +139,14 @@ function NewTicket() {
         <div className="grid grid-cols-3 gap-2">
           {files.map(f => (
             <div key={f.id} className="relative aspect-square rounded-lg border border-border bg-muted overflow-hidden grid place-items-center">
-              {f.preview ? <img src={f.preview} alt={f.name} className="h-full w-full object-cover" /> : <div className="text-center p-1"><Video className="h-5 w-5 mx-auto text-muted-foreground" /><div className="text-[9px] truncate">{f.name}</div></div>}
+              {f.preview && f.kind === "image" ? <img src={f.preview} alt={f.name} className="h-full w-full object-cover" /> : <div className="text-center p-1"><Video className="h-5 w-5 mx-auto text-muted-foreground" /><div className="text-[9px] truncate">{f.name}</div></div>}
               <button type="button" aria-label="Remove" onClick={() => setFiles(p => p.filter(x => x.id !== f.id))} className="absolute top-1 right-1 h-6 w-6 grid place-items-center rounded-full bg-background/90"><X className="h-3 w-3" /></button>
             </div>
           ))}
           {files.length < 6 && (
             <label className="aspect-square rounded-lg border-2 border-dashed border-border grid place-items-center text-muted-foreground cursor-pointer hover:border-primary/50">
               <div className="text-center"><Camera className="h-5 w-5 mx-auto" /><div className="text-[10px] mt-1">Add</div></div>
-              <input type="file" accept="image/*,video/*" capture="environment" multiple className="sr-only" onChange={e => addFiles(e.target.files)} />
+              <input aria-label="Photos or video" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple className="sr-only" onChange={e => { addFiles(e.target.files); e.target.value = ""; }} />
             </label>
           )}
         </div>

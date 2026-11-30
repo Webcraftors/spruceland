@@ -2036,6 +2036,61 @@ export type Database = {
           },
         ]
       }
+      job_card_client_approvals: {
+        Row: {
+          approved_at: string
+          approved_by: string
+          consent: boolean
+          employee_ref: string
+          full_name: string
+          id: string
+          job_card_id: string
+          organization_id: string
+        }
+        Insert: {
+          approved_at?: string
+          approved_by: string
+          consent: boolean
+          employee_ref: string
+          full_name: string
+          id?: string
+          job_card_id: string
+          organization_id: string
+        }
+        Update: {
+          approved_at?: string
+          approved_by?: string
+          consent?: boolean
+          employee_ref?: string
+          full_name?: string
+          id?: string
+          job_card_id?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_card_client_approvals_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_card_client_approvals_job_card_id_fkey"
+            columns: ["job_card_id"]
+            isOneToOne: true
+            referencedRelation: "job_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_card_client_approvals_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_cards: {
         Row: {
           client_representative_name: string | null
@@ -3612,6 +3667,15 @@ export type Database = {
         }
         Returns: Json
       }
+      approve_repair_card: {
+        Args: {
+          p_consent: boolean
+          p_employee_ref: string
+          p_full_name: string
+          p_job_card_id: string
+        }
+        Returns: Json
+      }
       archive_equipment_document: {
         Args: { p_actor_organization_id: string; p_document_id: string }
         Returns: Json
@@ -3650,6 +3714,14 @@ export type Database = {
       }
       caller_can_upload_equipment_document: {
         Args: { p_object_name: string }
+        Returns: boolean
+      }
+      can_access_breakdown_media: {
+        Args: { p_breakdown_id: string; p_write?: boolean }
+        Returns: boolean
+      }
+      can_access_breakdown_media_path: {
+        Args: { p_name: string; p_write?: boolean }
         Returns: boolean
       }
       can_access_equipment: {
@@ -3923,6 +3995,7 @@ export type Database = {
         Args: { p_breakdown_id: string }
         Returns: Json
       }
+      get_breakdown_record: { Args: { p_id: string }; Returns: Json }
       get_company_branding: { Args: never; Returns: Json }
       get_configuration_suggestions: {
         Args: {
@@ -4189,6 +4262,7 @@ export type Database = {
         }
       }
       get_portal_access: { Args: never; Returns: Json }
+      get_repair_card: { Args: { p_id: string }; Returns: Json }
       get_store_order: { Args: { p_order_id: string }; Returns: Json }
       has_application_access: {
         Args: { p_application_code: string; p_organization_id: string }

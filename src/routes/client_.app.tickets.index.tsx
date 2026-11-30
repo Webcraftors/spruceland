@@ -37,14 +37,16 @@ function TicketsPage() {
             : live.length === 0 ? <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">No breakdowns reported yet.</p>
             : <ul className="space-y-2">{live.map(b => (
               <li key={b.id} className="rounded-xl border border-border bg-card p-3.5">
+                <Link to="/client/app/tickets/$id" params={{ id: b.id }} className="block space-y-1">
                 <div className="flex items-center justify-between gap-2"><span className="text-[11px] font-mono text-muted-foreground truncate">{b.reference ?? b.id.slice(0, 8)}</span><span className="shrink-0 rounded-full bg-primary/10 text-primary px-2 py-0.5 text-[11px] font-semibold capitalize">{b.status.replace(/_/g, " ")}</span></div>
                 <div className="mt-1 text-sm font-semibold">{b.fault_category ?? "Breakdown"}</div>
                 <div className="text-[11px] text-muted-foreground line-clamp-2 whitespace-pre-line">{b.fault_description}</div>
                 <div className="mt-1 text-[11px] text-muted-foreground">{b.location_name ?? ""} · {fmtDate(b.reported_at)}{b.latest_job?.technician_name ? ` · Technician: ${b.latest_job.technician_name}` : ""}</div>
+                <span className="text-xs font-semibold text-primary">Open report & repair card →</span></Link>
               </li>))}</ul>}
         </section>
       )}
-      <div className="-mx-4 px-4 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+      {!s.userId && <><div className="-mx-4 px-4 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
         {FILTERS.map(x => {
           const n = x === "All" ? mine.length : mine.filter(t => t.status === x).length;
           return <button key={x} onClick={() => setF(x)} className={cn("shrink-0 rounded-full border px-3 h-8 text-xs font-medium", f === x ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border text-muted-foreground")}>{x} <span className="opacity-70">{n}</span></button>;
@@ -60,7 +62,7 @@ function TicketsPage() {
             </div>
             <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
           </Link></li>))}</ul>
-      )}
+      )}</>}
     </div>
   );
 }

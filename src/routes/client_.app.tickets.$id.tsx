@@ -12,6 +12,8 @@ import { usePortalSession, StatusBadge, TicketTimeline, Card, fmtDate, fmtDateTi
 import { validateSignOff } from "@/domain/ticket-workflow";
 import { techById } from "@/data/technicians";
 import { pageMeta } from "@/lib/meta";
+import { clientAuth } from "@/lib/client-auth";
+import { LiveBreakdownDetail } from "@/components/live/RepairRecord";
 
 export const Route = createFileRoute("/client_/app/tickets/$id")({
   head: ({ params }) => pageMeta(`Ticket ${params.id} — Spruceland Client Portal`, "Breakdown ticket status, technician report and sign-off."),
@@ -22,6 +24,7 @@ function TicketDetail() {
   const { id } = Route.useParams();
   const { session: s } = usePortalSession();
   const t = useTickets().find(x => x.id === id);
+  if (s.userId) return <div className="space-y-4"><Link to="/client/app/tickets" className="text-sm text-primary">Back to tickets</Link><LiveBreakdownDetail client={clientAuth} id={id} employee={{ name: s.employeeName, employeeRef: s.employeeRef }} /></div>;
   if (!t) return <div className="text-center py-16 text-sm text-muted-foreground">Ticket not found. <Link to="/client/app/tickets" className="text-primary font-semibold">Back to tickets</Link></div>;
   const tech = t.technicianId ? techById(t.technicianId) : undefined;
 

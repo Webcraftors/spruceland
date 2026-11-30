@@ -1,4 +1,9 @@
 # Roadmap
+## Current request — report media and real repair records
+- [ ] Upload private photos/videos and display them to authorized clients and Spruceland staff.
+- [ ] Add client approval of real repair cards and printable real-record cards.
+- [ ] Remove demo jobs, inventory and orders from operational list pages.
+- [ ] Verify portal entry links, permissions, regressions and record tests/remaining work.
 ## Portal access completion — November 28
 - [x] Connect invitation navigation, replace cached client session access checks, and verify account/invitation flows.
 - [x] Replace client demo sign-in with verified email accounts and authorized company/store selection.

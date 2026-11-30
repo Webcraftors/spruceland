@@ -1,4 +1,5 @@
 import { LiveInventory } from "@/components/live/LiveStock";
+import { pageMeta } from "@/lib/meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
@@ -15,8 +16,8 @@ import { InventoryFormDialog } from "@/components/CrudDialogs";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/inventory")({
-  head: () => ({ meta: [{ title: "Inventory — Spruceland Ops" }] }),
-  component: InventoryPage,
+  head: () => pageMeta("Inventory — Spruceland IQ", "Live products, stock movements and client store availability."),
+  component: () => <div className="space-y-3"><h1 className="text-xl font-extrabold">Inventory</h1><LiveInventory /></div>,
 });
 
 function InventoryPage() {

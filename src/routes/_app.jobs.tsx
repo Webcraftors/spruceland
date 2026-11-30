@@ -1,4 +1,5 @@
 import { LiveJobs } from "@/components/live/LiveJobs";
+import { pageMeta } from "@/lib/meta";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { z } from "zod";
@@ -31,9 +32,9 @@ const searchSchema = z.object({
 });
 
 export const Route = createFileRoute("/_app/jobs")({
-  head: () => ({ meta: [{ title: "Jobs board — Spruceland Ops" }] }),
+  head: () => pageMeta("Jobs — Spruceland IQ", "Authorized breakdown and service jobs, technician progress and repair cards."),
   validateSearch: searchSchema,
-  component: JobsPage,
+  component: () => <div className="space-y-3"><h1 className="text-xl font-extrabold">Jobs</h1><LiveJobs /></div>,
 });
 
 function JobsPage() {

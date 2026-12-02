@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { useSession, ROLE_LABELS } from "@/lib/session";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +10,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/settings")({
-  head: () => ({ meta: [{ title: "Settings — Spruceland Ops" }] }),
+  head: () => pageMeta("Settings — Spruceland IQ", "Spruceland account profile and notification preferences."),
   component: SettingsPage,
 });
 

@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/meta";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { sopBySlug, SOPS } from "@/data/sops";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +10,7 @@ import { ArrowLeft } from "lucide-react";
 export const Route = createFileRoute("/_app/knowledge/$slug")({
   head: ({ params }) => {
     const s = SOPS.find(x => x.slug === params.slug);
-    return { meta: [{ title: `${s?.title ?? "SOP"} — Spruceland Ops` }, { name: "description", content: s?.summary ?? "" }] };
+    return pageMeta(`${s?.title ?? "SOP"} — Spruceland IQ`, s?.summary || "Spruceland technician operating procedure.");
   },
   loader: ({ params }) => {
     const sop = sopBySlug(params.slug);

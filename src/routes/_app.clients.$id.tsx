@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/meta";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { clientById, CLIENTS } from "@/data/clients";
 import { JOBS, statusColorClasses, typeColorClasses } from "@/data/jobs";
@@ -12,7 +13,7 @@ import { ArrowLeft, Phone, Mail, MapPin, Building2 } from "lucide-react";
 export const Route = createFileRoute("/_app/clients/$id")({
   head: ({ params }) => {
     const c = CLIENTS.find(x => x.id === params.id);
-    return { meta: [{ title: `${c?.name ?? "Client"} — Spruceland Ops` }, { name: "description", content: c?.industry ?? "Client detail" }] };
+    return pageMeta(`${c?.name ?? "Client"} — Spruceland IQ`, c?.industry ?? "Spruceland client organization and service details.");
   },
   loader: ({ params }) => {
     const client = clientById(params.id);

@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { PERMISSIONS, ROLE_LABELS, type Module, type Role } from "@/lib/session";
 import { Card, CardContent } from "@/components/ui/card";
@@ -7,7 +8,7 @@ import { Shield } from "lucide-react";
 const ALL_MODULES: Module[] = ["dashboard","jobs","clients","inventory","orders","financials","team","knowledge","notifications","settings","permissions"];
 
 export const Route = createFileRoute("/_app/permissions")({
-  head: () => ({ meta: [{ title: "Permissions — Spruceland Ops" }] }),
+  head: () => pageMeta("Permissions — Spruceland IQ", "Spruceland portal roles and departmental access settings."),
   component: () => (
     <div className="space-y-6">
       <header>

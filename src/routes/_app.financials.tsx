@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +15,7 @@ import {
 } from "recharts";
 
 export const Route = createFileRoute("/_app/financials")({
-  head: () => ({ meta: [{ title: "Financials — Spruceland Ops" }] }),
+  head: () => pageMeta("Financials — Spruceland IQ", "Spruceland revenue, profit, recurring income and branch expenses."),
   component: FinancialsPage,
 });
 

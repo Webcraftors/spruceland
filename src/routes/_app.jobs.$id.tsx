@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/meta";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useStore } from "@/lib/store";
 import { statusColorClasses, priorityColorClasses, typeColorClasses } from "@/data/jobs";
@@ -9,7 +10,7 @@ import { format, parseISO } from "date-fns";
 import { ArrowLeft, MapPin, Calendar, User2 } from "lucide-react";
 
 export const Route = createFileRoute("/_app/jobs/$id")({
-  head: ({ params }) => ({ meta: [{ title: `Job ${params.id} — Spruceland Ops` }] }),
+  head: ({ params }) => pageMeta(`Job ${params.id} — Spruceland IQ`, "Spruceland job details, technician progress and repair records."),
   component: JobDetail,
   notFoundComponent: () => <div className="p-8 text-sm">Job not found. <Link to="/jobs" className="text-primary">Back</Link></div>,
 });

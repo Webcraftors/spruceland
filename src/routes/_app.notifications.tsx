@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useStore } from "@/lib/store";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,7 +10,7 @@ import { formatDistanceToNow, parseISO } from "date-fns";
 const ICONS = { breakdown: AlertTriangle, escalation: Wrench, service_due: Calendar, payment: CreditCard, delivery: Truck } as const;
 
 export const Route = createFileRoute("/_app/notifications")({
-  head: () => ({ meta: [{ title: "Notifications — Spruceland Ops" }] }),
+  head: () => pageMeta("Notifications — Spruceland IQ", "Spruceland job alerts, assignments and service notifications."),
   component: NotificationsPage,
 });
 

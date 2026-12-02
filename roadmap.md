@@ -1,63 +1,33 @@
 # Roadmap
-## Current request — report media and real repair records
-- [ ] Upload private photos/videos and display them to authorized clients and Spruceland staff.
-- [ ] Add client approval of real repair cards and printable real-record cards.
-- [ ] Remove demo jobs, inventory and orders from operational list pages.
-- [ ] Verify portal entry links, permissions, regressions and record tests/remaining work.
-## Portal access completion — November 28
-- [x] Connect invitation navigation, replace cached client session access checks, and verify account/invitation flows.
-- [x] Replace client demo sign-in with verified email accounts and authorized company/store selection.
-- [x] Repair leadership access for Super Admin, STGL Admin, Owner and Yalelo Admin.
-- [x] Add shared permission-scoped invitations for staff and client administrators; fix invitation acceptance tokens.
-- [ ] Test signed-in portal and invitation flows with real accounts (signed-out guards verified; Super Admin account confirmed in DB).
 
-Active: Master Backend Implementation Stages 1–5 — live status in `docs/backend-implementation/00-tracker.md`.
-- [x] Phase A audit
-- [x] Phase B Stage 1 close-out
-- [x] Phase C Stage 2 auth & security (backend)
-- [x] Phase D Stage 3 equipment & compliance (backend)
-- [ ] Phase E breakdowns & jobs
-- [ ] Phase F inventory & client store
-- [ ] Phase G technician ops & job cards
-- [ ] Phase H internal notifications
-- [ ] Phase I handover
+Authoritative eight-stage status: `docs/backend-implementation/00-tracker.md`.
+Current checkpoint and test checklist: `docs/backend-implementation/08-calendar-ui-checkpoint.md`.
 
-# Client portal delivery
+## Current slice — maintenance calendar alignment (December 2, 2026)
+- [x] Record calendar/lifecycle installation, replacement/cancellation integration, owner-reported CAL-D5-C2 20/20 and CAL-D5-C3 pending.
+- [x] Connect staff/Owner/Super Admin equipment and real Client schedules to existing owner-scoped read functions; share presentation across APK interfaces.
+- [x] Add calendar adapter regression checks and run all tests (49/49); preview build OK.
+- [x] Verify calendar settings and daily schedule remain disabled; no validated backend structures/functions changed.
+- [x] Record installed/tested/pending states and precise manual acceptance checklist.
+- [ ] Authorized Owner/Client/Super Admin and departmental E2E acceptance — approved assigned sessions unavailable; unassigned entry gates only checked.
+- [ ] CAL-D5-C3 functional/concurrency validation — approved backend validation procedure/test environment required.
+- [ ] Calendar automation — requires explicit owner approval after readiness/validation; stays disabled.
 
-## Current request — Stage 1 backend foundation
-- [x] Verify the existing schema, privileged SQL function and grants without changing foundation data.
-- [x] Implement self-only, verified-email leadership provisioning with numbered server secrets.
-- [x] Test rejection paths and allowlist rules without creating users or changing real privileges.
-- [x] Document compatibility findings, deployment status and secure manual tests.
-- [x] Restore frontend authentication edits from the superseded request; preserve the pre-authentication UI.
+## Remaining application work
+- [ ] Real-account signup/confirmation/invitation, leadership grant/revoke and cross-portal permissions acceptance — requires approved accounts/test assignments.
+- [ ] Real report-media upload/view, repair approval and live printable cards E2E acceptance; earlier interfaces installed but not fully validated.
+- [ ] Finish staff report navigation, live printable cards and digital signatures.
+- [ ] Finish equipment upload/import/transfer/completion interfaces against validated existing functions.
+- [ ] Connect remaining demo dashboard/client/store/financial surfaces to real authorized data.
+- [ ] Complete live dashboards, notification inbox/settings and Super Admin operational coverage.
+- [ ] Physical APK/calendar/push acceptance — devices and published UI required; Android pipeline success owner-reported.
+- [ ] STGL job-card particulars — owner address/phone/registration/tax details required.
+- [ ] Full schema baseline/backup, isolated Dev/Staging/Prod, security/responsive acceptance and release approval.
 
-- [ ] Verify successful provisioning, concurrency, revocation and audit creation; blocked on approved existing verified accounts and an integration environment authorized for privilege-changing tests.
-- [x] Confirm published missing-token and invalid-token rejection paths: both returned 401 with expected generic JSON.
-
-## Later stages (outside Stage 1)
-- Frontend authentication integration is explicitly deferred to Stage 2 by the attached instructions.
-- Operational repositories, native apps and production workflow acceptance remain later-stage work.
-
-## Prior UI delivery
-- [x] Restore the approved phased plan and inspect existing portal screens.
-- [x] Shared client-ticket audit tracking and workflow validation delivered; regression tests pass.
-- [x] Architecture, domain, access, environment and backend/Capacitor documentation delivered.
-- [x] Original repair-to-approval browser workflow verified in the prior UI phase; no new browser lifecycle claim for Stage 1.
-- [x] Remaining production work documented; screens and operational data remain mock-backed.
-- [x] Backend Stages 1–5 (see docs/backend-implementation/99-handover.md)
-- [ ] Stage 6 push/email providers — needs OneSignal and Resend keys
-- [ ] Leadership grant/revoke live test — needs approved staff emails
-
-## Final MVP (current)
-- [x] Resend email: invitations, new breakdowns, escalations; live test delivered
-- [x] OneSignal push sender (Technician + Yalelo apps) and 5-minute dispatcher
-- [x] Capacitor setup for com.sprucelandiq.technician / com.sprucelandiq.yalelo
-- [x] GitHub APK workflow for both apps (debug; release when signing key added)
-- [x] Real staff sign-in (email/password, first-time account, password reset, approved leadership emails get access automatically); staff pages blocked without staff access
-- [x] App icons, splash screens (STGL; Yalelo × STGL), 5-second progress loader and welcome pop-up on app open and sign-in
-- [x] Client portal sign-in on real accounts; signed-in clients report breakdowns to Cloud and see live status
-- [ ] Equipment/ZMA, breakdowns/jobs/job cards, stock/store screens on real data (plan steps 3–5)
-- [ ] Image uploads, bulk import, Coming-soon modules — next run
-- [ ] Job card company details — waiting on STGL address/phone/registration/tax numbers
-
-- See docs/build-status.md for current build state and remaining work.
+## Installed earlier (not blanket E2E certification)
+- Backend Stages 1–5; historical backend validation results preserved in tracker.
+- Staff/client auth and independent sessions, invitations, leadership access foundations.
+- Live client breakdown reporting/equipment picker, private media interfaces and repair approval.
+- Live operational jobs, inventory and orders replacing duplicate demo lists.
+- Email/push senders and notification dispatcher; prepared email drafts preserved.
+- Both Capacitor flavors, branding/splash and GitHub Android workflow.

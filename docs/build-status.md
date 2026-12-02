@@ -1,4 +1,12 @@
-# Spruceland IQ — Build status and remaining work (25 Nov 2026)
+# Spruceland IQ — Build status and remaining work
+
+## Current status — December 2, 2026
+- The authoritative installed/tested/pending record is the [eight-stage tracker](backend-implementation/00-tracker.md); the sections below are the earlier November 25 build snapshot, not current acceptance claims.
+- Shared staff/client maintenance calendar installed against existing permission-scoped functions; regression suite 49/49 passed. Owner-reported CAL-D5-C2 passed 20/20; CAL-D5-C3 functional/concurrency checks remain pending.
+- Calendar automation settings are disabled and the daily calendar schedule is inactive; neither was changed.
+- Authorized portal/department and physical APK calendar acceptance remain pending. See [calendar checkpoint and test checklist](backend-implementation/08-calendar-ui-checkpoint.md).
+
+## Historical build snapshot — November 25, 2026
 
 ## How to build and download the APKs
 1. Lovable → Project settings → Git → connect GitHub (creates the repo; syncs the `main` branch).

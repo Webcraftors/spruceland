@@ -1,28 +1,49 @@
-# Spruceland IQ — Backend Implementation Tracker (Stages 1–5)
+# Spruceland IQ — Eight-stage development tracker
 
-Source brief: Master Backend Implementation prompt (2026-11-24). Plan: `.lovable/plan/spruceland-iq-master-backend-implementation-stages-1-5-2026-11-24.md`.
-Statuses: Not started · In progress · Implemented · Verified · Blocked · Deferred. "Verified" requires a passing test.
+Updated: 2026-12-02. The live database is the source of truth; repository migrations are not a complete baseline.
 
-## Phase A — Live state audit (Verified, 2026-11-24)
-Read-only queries against the live database:
-- 45 public tables, all with RLS enabled. 162 public functions (110 executable by signed-in users), 22 triggers, 153 indexes.
-- 16 foundation/identity tables have signed-in read grants + 1–2 policies. 29 tables (equipment*, invitations*, audit_logs, configuration*, leadership*, platform_admins, organization_settings, location_types) have no grants and no policies → reachable only through security-definer functions (e.g. `list_equipment`, `get_equipment_details`, `create_user_invitation`). Intentional function-only access; must be confirmed per table in Phase B.
-- Repo holds one Drizzle migration (`0000_account_profiles_and_internal_access`); most schema was applied manually → migration history is NOT in sync with live DB.
-- Data: 3 organizations, 0 profiles, 0 equipment. No storage buckets.
-- Missing entirely: breakdowns, jobs, job cards, inventory/products/stock, client store/orders, general in-app notifications (only `equipment_notification_events`).
-- Frontend: still mock/localStorage (`src/repositories/portal-repo.ts`); leadership endpoint is the only live server route.
+## Status definitions
+- **Installed:** implementation exists; this does not imply acceptance testing has passed.
+- **Tested:** a named check passed, with its source recorded. Historical or owner-supplied results are not new tests run this session.
+- **Pending:** missing implementation, acceptance validation, or an external dependency.
 
-| # | Group | Status | Found | Next action |
+| Stage | Scope | Installed | Tested / evidence | Pending |
 |---|---|---|---|---|
-| B | Stage 1 close-out | Verified | Baseline + access model documented; linter reviewed | Full schema dump before staging (Stage 8) |
-| B1 | Leadership grant/revocation live test | Blocked | Endpoint returns 401 correctly | Needs approved verified accounts |
-| C | Stage 2 Auth & security | Verified (backend) | Invitations, RBAC, tenant isolation, private storage — 12/12 E2E | Frontend sign-in = Stage 7 |
-| D | Stage 3 Equipment & compliance | Verified (backend) | Added ZMA verifications + documents; 31/31 E2E | — |
-| E | Stage 4 Breakdowns & jobs | Verified (backend) | Breakdowns, jobs, derived status, dashboard data — 109/109 E2E (shared) | Frontend = Stage 7 |
-| F | Stage 4 Inventory & client store | Verified (backend) | Products, append-only stock, reservations, store, orders | — |
-| G | Stage 5 Technician ops + job cards | Verified (backend) | Pickup race, lifecycle, job cards + revisions | Branding details from STGL |
-| H | Internal notifications | Verified (backend) | Inbox, settings, push/email outbox, breakdown email drafts | Providers = Stage 6 |
-| I | Handover | Done | `99-handover.md` | — |
+| 1 | Foundation, organizations, permissions, audit, leadership | Backend foundation and handler-authenticated provisioning | Historical foundation review; rejection paths checked | Approved-account grant/revoke acceptance; complete schema baseline |
+| 2 | Authentication, invitations, portal boundaries | Staff/client real sign-in, isolated client sessions, invitation pages and departmental/location permission functions | Historical backend 12/12; signed-out guards | Signed-in invitation/confirmation, leadership and cross-portal departmental acceptance |
+| 3 | Equipment, compliance, maintenance calendar and lifecycle | Equipment/compliance; calendar/lifecycle integration; equipment replacement and maintenance cancellation | Historical equipment 31/31; **CAL-D5-C2: 20/20 passed (owner-reported, 2026-12-02)** | **CAL-D5-C3 functional and concurrency validation**; live UI acceptance, equipment uploads/import/transfer/completion |
+| 4 | Breakdowns, jobs, inventory and store | Backend workflows; live client reporting, staff jobs/stock/orders, private media and client repair approval interfaces | Historical shared Stages 4–5 backend 109/109 | Real-account media/approval/print checks; remaining demo/client store surfaces |
+| 5 | Technician operations and job cards | Pickup/lifecycle, card revisions, repair-record views and client approval | Historical shared 109/109 | Live printable cards, digital signatures, STGL company particulars and phone workflow acceptance |
+| 6 | Notifications, dashboards, settings, Super Admin | Email/push dispatchers, inbox/outbox backend; invitation sending | Prior email-provider acceptance reported | Real-device push; live dashboard/inbox/settings and Super Admin acceptance; calendar automation approval and validation |
+| 7 | Portal UI and native apps | STGL Owner/staff console, Client portal, Super Admin access foundations; two Capacitor flavors with shared web UI | Android pipeline success reported by owner; historical UI/unit checks | Real-account departmental permissions; desktop/mobile review; APK calendar and lifecycle acceptance |
+| 8 | Production acceptance and release | Build workflow and handover documentation | No complete production acceptance claim | Full schema backup; Dev/Staging/Prod separation; security/acceptance matrix; release approval |
 
-## Out of scope (Deferred)
-Stages 6–8: external email/push delivery, frontend integration, APK/store, payments, final production deploy.
+## Calendar checkpoint — December 2
+
+### Installed (owner-reported)
+- Maintenance calendar and equipment lifecycle integration.
+- Equipment replacement and maintenance cancellation integration.
+- RLS, API permissions and operational data integrity preserved.
+
+### Tested
+- **CAL-D5-C2 passed all 20 validation checks**, supplied by the owner. The underlying validation report is not in this repository; this session does not independently re-certify it.
+- Read-only configuration check: `enabled=false`, `integration_ready=false`; timezone Africa/Lusaka, daily execution 02:00, horizon 12 months.
+- Read-only schedule metadata: `spruce-maintenance-calendar-daily` is **inactive**. The separate notification dispatcher remains active; it is not calendar automation.
+
+### Pending / approval gate
+- **CAL-D5-C3 functional and concurrency validation remain pending.** Do not mark complete based on frontend/unit tests.
+- Calendar automation remains **disabled**. Activation requires explicit owner approval; no switch, schedule change, occurrence generation or automation write belongs to this UI slice.
+- Replacement/cancellation write controls wait for CAL-D5-C3 validation; show persisted lifecycle and cancellation status without reimplementing the database rules.
+
+## Current UI slice
+- Connect staff/Owner/Super Admin equipment and Client service schedules to existing owner-scoped read functions.
+- Use independent staff/client credentials; backend functions enforce tenant, location, department and operation access. UI filters only narrow those results.
+- Display persisted `due_on`, calendar month/window and derived `due_status`, including cancelled/completed/skipped and unavailable equipment.
+- Share schedule presentation across the two APK web interfaces. Do not introduce separate native calendar logic.
+- Verification results and remaining manual checks: `docs/backend-implementation/08-calendar-ui-checkpoint.md`.
+
+## Historical baseline (2026-11-24)
+45 public tables (all RLS enabled), 162 functions, 22 triggers and 153 indexes were observed at the original audit. These counts are historical, not the current schema count. Operational access is intentionally function-only. Do not rebuild another environment from the incomplete repository migrations alone.
+
+## Safeguards
+No duplicate backend functions, changes to validated database structures, new grants or permission policies, or activation of calendar automation without approval. Keep installed, tested and pending states separate. Preserve staff-owned breakdown email drafts.

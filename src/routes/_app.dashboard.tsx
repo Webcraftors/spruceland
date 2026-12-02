@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,7 +17,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGri
 import { AlertTriangle, Wrench, Package, Clock, CircleDollarSign, Building2, Users, ChevronDown } from "lucide-react";
 
 export const Route = createFileRoute("/_app/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — Spruceland Ops" }, { name: "description", content: "Operations dashboard." }] }),
+  head: () => pageMeta("Dashboard — Spruceland IQ", "Spruceland operations, service activity and office summaries."),
   component: Dashboard,
 });
 

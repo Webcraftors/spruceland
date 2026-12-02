@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { TECHNICIANS } from "@/data/technicians";
 import { JOBS } from "@/data/jobs";
@@ -5,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_app/team")({
-  head: () => ({ meta: [{ title: "Team — Spruceland Ops" }] }),
+  head: () => pageMeta("Team — Spruceland IQ", "Spruceland technician assignments, locations and skills."),
   component: () => {
     return (
       <div className="space-y-6">

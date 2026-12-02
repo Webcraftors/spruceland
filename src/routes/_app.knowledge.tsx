@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SOPS } from "@/data/sops";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -5,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { BookOpen } from "lucide-react";
 
 export const Route = createFileRoute("/_app/knowledge")({
-  head: () => ({ meta: [{ title: "Knowledge base — Spruceland Ops" }, { name: "description", content: "SOPs, calibration procedures and diagnostics for technicians." }] }),
+  head: () => pageMeta("Knowledge base — Spruceland IQ", "Spruceland SOPs, calibration procedures and technician diagnostics."),
   component: () => (
     <div className="space-y-6">
       <header>

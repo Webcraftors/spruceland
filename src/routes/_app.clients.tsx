@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
@@ -15,7 +16,7 @@ import { ClientFormDialog } from "@/components/CrudDialogs";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/clients")({
-  head: () => ({ meta: [{ title: "Clients — Spruceland Ops" }] }),
+  head: () => pageMeta("Clients — Spruceland IQ", "Client organizations and assigned service locations."),
   component: ClientsPage,
 });
 

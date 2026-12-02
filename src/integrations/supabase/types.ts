@@ -24,6 +24,7 @@ export type Database = {
           id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           application_code: string
           application_name: string
@@ -53,11 +54,12 @@ export type Database = {
           entity_type: string
           id: string
           ip_address: unknown
-          metadata: Json
+          metadata: NonNullable<Json>
           new_values: Json | null
           old_values: Json | null
           organization_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -66,7 +68,7 @@ export type Database = {
           entity_type: string
           id?: string
           ip_address?: unknown
-          metadata?: Json
+          metadata?: NonNullable<Json>
           new_values?: Json | null
           old_values?: Json | null
           organization_id?: string | null
@@ -79,7 +81,7 @@ export type Database = {
           entity_type?: string
           id?: string
           ip_address?: unknown
-          metadata?: Json
+          metadata?: NonNullable<Json>
           new_values?: Json | null
           old_values?: Json | null
           organization_id?: string | null
@@ -114,6 +116,7 @@ export type Database = {
           subject: string
           to_recipients: string[]
         }
+        ComputedFields: never
         Insert: {
           body: string
           breakdown_id: string
@@ -177,7 +180,9 @@ export type Database = {
           reported_at: string
           reported_by: string
           updated_at: string
+          breakdown_derived_status: string | null
         }
+        ComputedFields: "breakdown_derived_status"
         Insert: {
           cancel_reason?: string | null
           cancelled_at?: string | null
@@ -262,6 +267,7 @@ export type Database = {
           updated_by: string | null
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           email?: string | null
@@ -305,7 +311,7 @@ export type Database = {
       configuration_definitions: {
         Row: {
           created_at: string
-          default_value: Json
+          default_value: NonNullable<Json>
           description: string | null
           display_name: string
           id: string
@@ -314,12 +320,13 @@ export type Database = {
           setting_key: string
           status: string
           updated_at: string
-          validation_rules: Json
+          validation_rules: NonNullable<Json>
           value_type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          default_value: Json
+          default_value: NonNullable<Json>
           description?: string | null
           display_name: string
           id?: string
@@ -328,12 +335,12 @@ export type Database = {
           setting_key: string
           status?: string
           updated_at?: string
-          validation_rules?: Json
+          validation_rules?: NonNullable<Json>
           value_type: string
         }
         Update: {
           created_at?: string
-          default_value?: Json
+          default_value?: NonNullable<Json>
           description?: string | null
           display_name?: string
           id?: string
@@ -342,7 +349,7 @@ export type Database = {
           setting_key?: string
           status?: string
           updated_at?: string
-          validation_rules?: Json
+          validation_rules?: NonNullable<Json>
           value_type?: string
         }
         Relationships: []
@@ -361,6 +368,7 @@ export type Database = {
           suggestion_code: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category_code: string
           country_code?: string | null
@@ -405,6 +413,7 @@ export type Database = {
           member_id: string
           organization_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           department_id: string
@@ -447,6 +456,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -519,6 +529,7 @@ export type Database = {
           warranty_end_on: string | null
           warranty_start_on: string | null
         }
+        ComputedFields: never
         Insert: {
           asset_tag?: string | null
           condition_code?: string | null
@@ -644,6 +655,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category_code: string
           created_at?: string
@@ -686,7 +698,7 @@ export type Database = {
           id: string
           organization_id: string
           reason: string
-          request_payload: Json
+          request_payload: NonNullable<Json>
           request_type: string
           requested_by: string
           resolution_reason: string | null
@@ -697,6 +709,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           actor_organization_id?: string | null
           created_at?: string
@@ -706,7 +719,7 @@ export type Database = {
           id?: string
           organization_id: string
           reason: string
-          request_payload: Json
+          request_payload: NonNullable<Json>
           request_type: string
           requested_by: string
           resolution_reason?: string | null
@@ -726,7 +739,7 @@ export type Database = {
           id?: string
           organization_id?: string
           reason?: string
-          request_payload?: Json
+          request_payload?: NonNullable<Json>
           request_type?: string
           requested_by?: string
           resolution_reason?: string | null
@@ -794,6 +807,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           condition_code: string
           created_at?: string
@@ -841,6 +855,7 @@ export type Database = {
           uploaded_by: string
           verification_id: string | null
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           created_at?: string
@@ -893,8 +908,305 @@ export type Database = {
           },
         ]
       }
+      equipment_images: {
+        Row: {
+          activated_at: string | null
+          archived_at: string | null
+          created_at: string
+          created_by: string
+          equipment_id: string
+          file_name: string
+          file_size_bytes: number
+          id: string
+          mime_type: string
+          sort_order: number
+          status: string
+          storage_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          activated_at?: string | null
+          archived_at?: string | null
+          created_at?: string
+          created_by: string
+          equipment_id: string
+          file_name: string
+          file_size_bytes: number
+          id?: string
+          mime_type: string
+          sort_order?: number
+          status?: string
+          storage_path: string
+        }
+        Update: {
+          activated_at?: string | null
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string
+          equipment_id?: string
+          file_name?: string
+          file_size_bytes?: number
+          id?: string
+          mime_type?: string
+          sort_order?: number
+          status?: string
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "equipment_images_equipment_id_fkey"
+            columns: ["equipment_id"]
+            isOneToOne: false
+            referencedRelation: "equipment"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      equipment_import_batches: {
+        Row: {
+          actor_organization_id: string | null
+          column_mapping: NonNullable<Json>
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          failed_rows: number
+          file_format: string
+          file_name: string
+          id: string
+          import_mode: string
+          imported_rows: number
+          invalid_rows: number
+          organization_id: string
+          skipped_rows: number
+          started_at: string | null
+          status: string
+          total_rows: number
+          updated_at: string
+          updated_rows: number
+          valid_rows: number
+          validated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor_organization_id?: string | null
+          column_mapping?: NonNullable<Json>
+          completed_at?: string | null
+          created_at?: string
+          created_by: string
+          failed_rows?: number
+          file_format: string
+          file_name: string
+          id?: string
+          import_mode?: string
+          imported_rows?: number
+          invalid_rows?: number
+          organization_id: string
+          skipped_rows?: number
+          started_at?: string | null
+          status?: string
+          total_rows?: number
+          updated_at?: string
+          updated_rows?: number
+          valid_rows?: number
+          validated_at?: string | null
+        }
+        Update: {
+          actor_organization_id?: string | null
+          column_mapping?: NonNullable<Json>
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          failed_rows?: number
+          file_format?: string
+          file_name?: string
+          id?: string
+          import_mode?: string
+          imported_rows?: number
+          invalid_rows?: number
+          organization_id?: string
+          skipped_rows?: number
+          started_at?: string | null
+          status?: string
+          total_rows?: number
+          updated_at?: string
+          updated_rows?: number
+          valid_rows?: number
+          validated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "equipment_import_batches_actor_organization_id_fkey"
+            columns: ["actor_organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "equipment_import_batches_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      equipment_import_rows: {
+        Row: {
+          batch_id: string
+          created_at: string
+          existing_equipment_id: string | null
+          expected_record_version: number | null
+          id: string
+          normalized_data: NonNullable<Json>
+          processed_at: string | null
+          processing_error: string | null
+          processing_status: string
+          raw_data: NonNullable<Json>
+          requested_action: string
+          resulting_equipment_id: string | null
+          row_number: number
+          update_confirmed: boolean
+          validation_errors: NonNullable<Json>
+          validation_status: string
+          validation_warnings: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id: string
+          created_at?: string
+          existing_equipment_id?: string | null
+          expected_record_version?: number | null
+          id?: string
+          normalized_data?: NonNullable<Json>
+          processed_at?: string | null
+          processing_error?: string | null
+          processing_status?: string
+          raw_data: NonNullable<Json>
+          requested_action?: string
+          resulting_equipment_id?: string | null
+          row_number: number
+          update_confirmed?: boolean
+          validation_errors?: NonNullable<Json>
+          validation_status?: string
+          validation_warnings?: NonNullable<Json>
+        }
+        Update: {
+          batch_id?: string
+          created_at?: string
+          existing_equipment_id?: string | null
+          expected_record_version?: number | null
+          id?: string
+          normalized_data?: NonNullable<Json>
+          processed_at?: string | null
+          processing_error?: string | null
+          processing_status?: string
+          raw_data?: NonNullable<Json>
+          requested_action?: string
+          resulting_equipment_id?: string | null
+          row_number?: number
+          update_confirmed?: boolean
+          validation_errors?: NonNullable<Json>
+          validation_status?: string
+          validation_warnings?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "equipment_import_rows_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "equipment_import_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "equipment_import_rows_existing_equipment_id_fkey"
+            columns: ["existing_equipment_id"]
+            isOneToOne: false
+            referencedRelation: "equipment"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "equipment_import_rows_resulting_equipment_id_fkey"
+            columns: ["resulting_equipment_id"]
+            isOneToOne: false
+            referencedRelation: "equipment"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      equipment_maintenance_calendar_revisions: {
+        Row: {
+          change_reason: string
+          created_at: string
+          created_by: string
+          deadline_day: number | null
+          effective_from_month: string
+          equipment_id: string
+          id: string
+          interval_months: number
+          maintenance_plan_id: string
+          maintenance_type_id: string
+          organization_id: string
+          revision_number: number
+        }
+        ComputedFields: never
+        Insert: {
+          change_reason: string
+          created_at?: string
+          created_by: string
+          deadline_day?: number | null
+          effective_from_month: string
+          equipment_id: string
+          id?: string
+          interval_months: number
+          maintenance_plan_id: string
+          maintenance_type_id: string
+          organization_id: string
+          revision_number: number
+        }
+        Update: {
+          change_reason?: string
+          created_at?: string
+          created_by?: string
+          deadline_day?: number | null
+          effective_from_month?: string
+          equipment_id?: string
+          id?: string
+          interval_months?: number
+          maintenance_plan_id?: string
+          maintenance_type_id?: string
+          organization_id?: string
+          revision_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maintenance_calendar_revision_creator_fk"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "maintenance_calendar_revision_plan_fk"
+            columns: [
+              "maintenance_plan_id",
+              "organization_id",
+              "equipment_id",
+              "maintenance_type_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "equipment_maintenance_plans"
+            referencedColumns: [
+              "id",
+              "organization_id",
+              "equipment_id",
+              "maintenance_type_id",
+            ]
+          },
+        ]
+      }
       equipment_maintenance_occurrences: {
         Row: {
+          calendar_revision_id: string | null
           created_at: string
           due_on: string
           equipment_id: string
@@ -906,12 +1218,21 @@ export type Database = {
           resolution_reason: string | null
           resolved_at: string | null
           resolved_by: string | null
+          scheduled_month: string | null
           sequence_number: number
           started_at: string | null
           status: string
+          superseded_at: string | null
+          superseded_by_revision_id: string | null
+          superseded_by_user_id: string | null
+          supersession_reason: string | null
           updated_at: string
+          window_end_on: string | null
+          window_start_on: string | null
         }
+        ComputedFields: never
         Insert: {
+          calendar_revision_id?: string | null
           created_at?: string
           due_on: string
           equipment_id: string
@@ -923,12 +1244,20 @@ export type Database = {
           resolution_reason?: string | null
           resolved_at?: string | null
           resolved_by?: string | null
+          scheduled_month?: string | null
           sequence_number: number
           started_at?: string | null
           status?: string
+          superseded_at?: string | null
+          superseded_by_revision_id?: string | null
+          superseded_by_user_id?: string | null
+          supersession_reason?: string | null
           updated_at?: string
+          window_end_on?: string | null
+          window_start_on?: string | null
         }
         Update: {
+          calendar_revision_id?: string | null
           created_at?: string
           due_on?: string
           equipment_id?: string
@@ -940,10 +1269,17 @@ export type Database = {
           resolution_reason?: string | null
           resolved_at?: string | null
           resolved_by?: string | null
+          scheduled_month?: string | null
           sequence_number?: number
           started_at?: string | null
           status?: string
+          superseded_at?: string | null
+          superseded_by_revision_id?: string | null
+          superseded_by_user_id?: string | null
+          supersession_reason?: string | null
           updated_at?: string
+          window_end_on?: string | null
+          window_start_on?: string | null
         }
         Relationships: [
           {
@@ -952,6 +1288,25 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "maintenance_occurrence_calendar_revision_fk"
+            columns: [
+              "calendar_revision_id",
+              "maintenance_plan_id",
+              "organization_id",
+              "equipment_id",
+              "maintenance_type_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "equipment_maintenance_calendar_revisions"
+            referencedColumns: [
+              "id",
+              "maintenance_plan_id",
+              "organization_id",
+              "equipment_id",
+              "maintenance_type_id",
+            ]
           },
           {
             foreignKeyName: "maintenance_occurrence_plan_fk"
@@ -970,10 +1325,38 @@ export type Database = {
               "maintenance_type_id",
             ]
           },
+          {
+            foreignKeyName: "maintenance_occurrence_superseding_revision_fk"
+            columns: [
+              "superseded_by_revision_id",
+              "maintenance_plan_id",
+              "organization_id",
+              "equipment_id",
+              "maintenance_type_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "equipment_maintenance_calendar_revisions"
+            referencedColumns: [
+              "id",
+              "maintenance_plan_id",
+              "organization_id",
+              "equipment_id",
+              "maintenance_type_id",
+            ]
+          },
+          {
+            foreignKeyName: "maintenance_occurrence_supersession_actor_fk"
+            columns: ["superseded_by_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       equipment_maintenance_plans: {
         Row: {
+          calendar_anchor_month: string | null
+          calendar_deadline_day: number | null
           created_at: string
           created_by: string
           equipment_id: string
@@ -993,7 +1376,10 @@ export type Database = {
           updated_at: string
           updated_by: string
         }
+        ComputedFields: never
         Insert: {
+          calendar_anchor_month?: string | null
+          calendar_deadline_day?: number | null
           created_at?: string
           created_by: string
           equipment_id: string
@@ -1014,6 +1400,8 @@ export type Database = {
           updated_by: string
         }
         Update: {
+          calendar_anchor_month?: string | null
+          calendar_deadline_day?: number | null
           created_at?: string
           created_by?: string
           equipment_id?: string
@@ -1087,6 +1475,7 @@ export type Database = {
           updated_at: string
           updated_by: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -1152,6 +1541,7 @@ export type Database = {
           updated_at: string
           website_url: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -1185,7 +1575,7 @@ export type Database = {
       equipment_models: {
         Row: {
           created_at: string
-          default_specifications: Json
+          default_specifications: NonNullable<Json>
           description: string | null
           equipment_type_id: string
           id: string
@@ -1196,9 +1586,10 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          default_specifications?: Json
+          default_specifications?: NonNullable<Json>
           description?: string | null
           equipment_type_id: string
           id?: string
@@ -1211,7 +1602,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          default_specifications?: Json
+          default_specifications?: NonNullable<Json>
           description?: string | null
           equipment_type_id?: string
           id?: string
@@ -1256,6 +1647,7 @@ export type Database = {
           id: string
           organization_id: string
         }
+        ComputedFields: never
         Insert: {
           audit_log_id: string
           channel?: string
@@ -1304,6 +1696,7 @@ export type Database = {
           location_id: string
           relationship_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           location_id: string
@@ -1342,6 +1735,7 @@ export type Database = {
           replaced_by: string
           replacement_equipment_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_organization_id?: string | null
           created_at?: string
@@ -1398,7 +1792,7 @@ export type Database = {
           actor_organization_id: string | null
           created_at: string
           equipment_id: string
-          equipment_snapshot: Json
+          equipment_snapshot: NonNullable<Json>
           findings: string | null
           follow_up_required: boolean
           id: string
@@ -1415,11 +1809,12 @@ export type Database = {
           supersedes_service_record_id: string | null
           work_performed: string
         }
+        ComputedFields: never
         Insert: {
           actor_organization_id?: string | null
           created_at?: string
           equipment_id: string
-          equipment_snapshot: Json
+          equipment_snapshot: NonNullable<Json>
           findings?: string | null
           follow_up_required?: boolean
           id?: string
@@ -1440,7 +1835,7 @@ export type Database = {
           actor_organization_id?: string | null
           created_at?: string
           equipment_id?: string
-          equipment_snapshot?: Json
+          equipment_snapshot?: NonNullable<Json>
           findings?: string | null
           follow_up_required?: boolean
           id?: string
@@ -1532,6 +1927,8 @@ export type Database = {
       equipment_service_relationships: {
         Row: {
           allow_compliance_records: boolean
+          allow_document_manage: boolean
+          allow_document_view: boolean
           allow_equipment_configuration: boolean
           allow_equipment_decommission: boolean
           allow_equipment_registration: boolean
@@ -1553,8 +1950,11 @@ export type Database = {
           valid_from: string | null
           valid_until: string | null
         }
+        ComputedFields: never
         Insert: {
           allow_compliance_records?: boolean
+          allow_document_manage?: boolean
+          allow_document_view?: boolean
           allow_equipment_configuration?: boolean
           allow_equipment_decommission?: boolean
           allow_equipment_registration?: boolean
@@ -1578,6 +1978,8 @@ export type Database = {
         }
         Update: {
           allow_compliance_records?: boolean
+          allow_document_manage?: boolean
+          allow_document_view?: boolean
           allow_equipment_configuration?: boolean
           allow_equipment_decommission?: boolean
           allow_equipment_registration?: boolean
@@ -1630,6 +2032,116 @@ export type Database = {
           },
         ]
       }
+      equipment_shared_certificate_links: {
+        Row: {
+          certificate_id: string
+          id: string
+          linked_at: string
+          linked_by: string
+          verification_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          certificate_id: string
+          id?: string
+          linked_at?: string
+          linked_by: string
+          verification_id: string
+        }
+        Update: {
+          certificate_id?: string
+          id?: string
+          linked_at?: string
+          linked_by?: string
+          verification_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "equipment_shared_certificate_links_certificate_id_fkey"
+            columns: ["certificate_id"]
+            isOneToOne: false
+            referencedRelation: "equipment_shared_certificates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "equipment_shared_certificate_links_verification_id_fkey"
+            columns: ["verification_id"]
+            isOneToOne: true
+            referencedRelation: "equipment_verifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      equipment_shared_certificates: {
+        Row: {
+          activated_at: string | null
+          actor_organization_id: string | null
+          archived_at: string | null
+          authority: string
+          certificate_number: string
+          created_at: string
+          created_by: string
+          file_name: string
+          id: string
+          issued_on: string
+          mime_type: string
+          notes: string | null
+          organization_id: string
+          status: string
+          storage_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          activated_at?: string | null
+          actor_organization_id?: string | null
+          archived_at?: string | null
+          authority?: string
+          certificate_number: string
+          created_at?: string
+          created_by: string
+          file_name: string
+          id?: string
+          issued_on: string
+          mime_type?: string
+          notes?: string | null
+          organization_id: string
+          status?: string
+          storage_path: string
+        }
+        Update: {
+          activated_at?: string | null
+          actor_organization_id?: string | null
+          archived_at?: string | null
+          authority?: string
+          certificate_number?: string
+          created_at?: string
+          created_by?: string
+          file_name?: string
+          id?: string
+          issued_on?: string
+          mime_type?: string
+          notes?: string | null
+          organization_id?: string
+          status?: string
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "equipment_shared_certificates_actor_organization_id_fkey"
+            columns: ["actor_organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "equipment_shared_certificates_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       equipment_specification_fields: {
         Row: {
           created_at: string
@@ -1644,9 +2156,10 @@ export type Database = {
           status: string
           unit_label: string | null
           updated_at: string
-          validation_rules: Json
+          validation_rules: NonNullable<Json>
           value_type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -1660,7 +2173,7 @@ export type Database = {
           status?: string
           unit_label?: string | null
           updated_at?: string
-          validation_rules?: Json
+          validation_rules?: NonNullable<Json>
           value_type: string
         }
         Update: {
@@ -1676,7 +2189,7 @@ export type Database = {
           status?: string
           unit_label?: string | null
           updated_at?: string
-          validation_rules?: Json
+          validation_rules?: NonNullable<Json>
           value_type?: string
         }
         Relationships: [
@@ -1704,10 +2217,11 @@ export type Database = {
           id: string
           organization_id: string
           specification_field_id: string
-          specification_value: Json
+          specification_value: NonNullable<Json>
           updated_at: string
           updated_by: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           equipment_id: string
@@ -1715,7 +2229,7 @@ export type Database = {
           id?: string
           organization_id: string
           specification_field_id: string
-          specification_value: Json
+          specification_value: NonNullable<Json>
           updated_at?: string
           updated_by: string
         }
@@ -1726,7 +2240,7 @@ export type Database = {
           id?: string
           organization_id?: string
           specification_field_id?: string
-          specification_value?: Json
+          specification_value?: NonNullable<Json>
           updated_at?: string
           updated_by?: string
         }
@@ -1771,6 +2285,7 @@ export type Database = {
           type_code: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           created_at?: string
@@ -1829,6 +2344,7 @@ export type Database = {
           valid_until: string
           verified_on: string
         }
+        ComputedFields: never
         Insert: {
           actor_organization_id?: string | null
           authority?: string
@@ -1899,6 +2415,7 @@ export type Database = {
           invitation_id: string
           organization_id: string
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           created_at?: string
@@ -1935,6 +2452,7 @@ export type Database = {
           invitation_id: string
           organization_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           department_id: string
@@ -1971,6 +2489,7 @@ export type Database = {
           location_id: string
           organization_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           invitation_id: string
@@ -2007,6 +2526,7 @@ export type Database = {
           organization_id: string
           role_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           invitation_id: string
@@ -2047,6 +2567,7 @@ export type Database = {
           job_card_id: string
           organization_id: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string
           approved_by: string
@@ -2110,11 +2631,12 @@ export type Database = {
           service_date: string
           signature_data: string | null
           signature_method: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
           supersedes_job_card_id: string | null
           technician_id: string
           work_carried_out: string
         }
+        ComputedFields: never
         Insert: {
           client_representative_name?: string | null
           correction_reason?: string | null
@@ -2133,7 +2655,7 @@ export type Database = {
           service_date?: string
           signature_data?: string | null
           signature_method: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
           supersedes_job_card_id?: string | null
           technician_id: string
           work_carried_out: string
@@ -2156,7 +2678,7 @@ export type Database = {
           service_date?: string
           signature_data?: string | null
           signature_method?: string
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
           supersedes_job_card_id?: string | null
           technician_id?: string
           work_carried_out?: string
@@ -2197,6 +2719,7 @@ export type Database = {
           technician_id: string | null
           to_status: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id: string
@@ -2263,7 +2786,9 @@ export type Database = {
           started_at: string | null
           status: string
           updated_at: string
+          build_job_card_snapshot: Json | null
         }
+        ComputedFields: "build_job_card_snapshot"
         Insert: {
           accepted_at?: string | null
           assigned_at?: string | null
@@ -2388,6 +2913,7 @@ export type Database = {
           organization_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           bootstrap_key: string
@@ -2445,6 +2971,7 @@ export type Database = {
           provisioned_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           leadership_type: string
           provisioned_at?: string
@@ -2484,6 +3011,7 @@ export type Database = {
           type_code: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -2532,6 +3060,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -2593,6 +3122,131 @@ export type Database = {
           },
         ]
       }
+      maintenance_calendar_automation_run_items: {
+        Row: {
+          created_at: string
+          error_message: string | null
+          error_sqlstate: string | null
+          id: string
+          maintenance_plan_id: string
+          occurrences_generated: number
+          organization_id: string
+          result: string
+          result_details: NonNullable<Json>
+          run_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          error_message?: string | null
+          error_sqlstate?: string | null
+          id?: string
+          maintenance_plan_id: string
+          occurrences_generated?: number
+          organization_id: string
+          result: string
+          result_details?: NonNullable<Json>
+          run_id: string
+        }
+        Update: {
+          created_at?: string
+          error_message?: string | null
+          error_sqlstate?: string | null
+          id?: string
+          maintenance_plan_id?: string
+          occurrences_generated?: number
+          organization_id?: string
+          result?: string
+          result_details?: NonNullable<Json>
+          run_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maintenance_calendar_automation_run_items_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "maintenance_calendar_automation_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      maintenance_calendar_automation_runs: {
+        Row: {
+          error_message: string | null
+          execution_source: string
+          finished_at: string | null
+          id: string
+          occurrences_generated: number
+          plans_examined: number
+          plans_failed: number
+          plans_skipped: number
+          plans_succeeded: number
+          reference_date: string
+          started_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          error_message?: string | null
+          execution_source: string
+          finished_at?: string | null
+          id?: string
+          occurrences_generated?: number
+          plans_examined?: number
+          plans_failed?: number
+          plans_skipped?: number
+          plans_succeeded?: number
+          reference_date: string
+          started_at?: string
+          status?: string
+        }
+        Update: {
+          error_message?: string | null
+          execution_source?: string
+          finished_at?: string | null
+          id?: string
+          occurrences_generated?: number
+          plans_examined?: number
+          plans_failed?: number
+          plans_skipped?: number
+          plans_succeeded?: number
+          reference_date?: string
+          started_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      maintenance_calendar_automation_settings: {
+        Row: {
+          calendar_timezone: string
+          daily_execution_time: string
+          enabled: boolean
+          id: number
+          integration_ready: boolean
+          planning_horizon_months: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          calendar_timezone?: string
+          daily_execution_time?: string
+          enabled?: boolean
+          id?: number
+          integration_ready?: boolean
+          planning_horizon_months?: number
+          updated_at?: string
+        }
+        Update: {
+          calendar_timezone?: string
+          daily_execution_time?: string
+          enabled?: boolean
+          id?: number
+          integration_ready?: boolean
+          planning_horizon_months?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       member_app_access: {
         Row: {
           application_id: string
@@ -2601,6 +3255,7 @@ export type Database = {
           member_id: string
           organization_id: string
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           granted_at?: string
@@ -2647,6 +3302,7 @@ export type Database = {
           member_id: string
           organization_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_at?: string
           id?: string
@@ -2686,6 +3342,7 @@ export type Database = {
           organization_id: string
           role_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_at?: string
           id?: string
@@ -2727,12 +3384,13 @@ export type Database = {
           id: string
           last_error: string | null
           organization_id: string
-          payload: Json
+          payload: NonNullable<Json>
           processed_at: string | null
           provider_message_id: string | null
           recipient_user_ids: string[]
           status: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           channel: string
@@ -2742,7 +3400,7 @@ export type Database = {
           id?: string
           last_error?: string | null
           organization_id: string
-          payload: Json
+          payload: NonNullable<Json>
           processed_at?: string | null
           provider_message_id?: string | null
           recipient_user_ids?: string[]
@@ -2757,7 +3415,7 @@ export type Database = {
           id?: string
           last_error?: string | null
           organization_id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           processed_at?: string | null
           provider_message_id?: string | null
           recipient_user_ids?: string[]
@@ -2785,6 +3443,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           email_enabled?: boolean
           email_recipients?: string[]
@@ -2831,6 +3490,7 @@ export type Database = {
           recipient_user_id: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -2875,6 +3535,7 @@ export type Database = {
           id: string
           organization_id: string
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           created_at?: string
@@ -2915,6 +3576,7 @@ export type Database = {
           organization_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2954,16 +3616,17 @@ export type Database = {
           created_at: string
           id: string
           organization_id: string
-          setting_value: Json
+          setting_value: NonNullable<Json>
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           configuration_id: string
           created_at?: string
           id?: string
           organization_id: string
-          setting_value: Json
+          setting_value: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
@@ -2972,7 +3635,7 @@ export type Database = {
           created_at?: string
           id?: string
           organization_id?: string
-          setting_value?: Json
+          setting_value?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
@@ -3010,6 +3673,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -3039,6 +3703,7 @@ export type Database = {
           module: string
           permission_code: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -3066,6 +3731,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           granted_at?: string
           granted_by?: string | null
@@ -3108,6 +3774,7 @@ export type Database = {
           sort_order: number
           status: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -3149,6 +3816,7 @@ export type Database = {
           unit: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category_id?: string | null
           cost_price?: number | null
@@ -3216,6 +3884,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           client_context?: Json | null
@@ -3249,6 +3918,7 @@ export type Database = {
           permission_id: string
           role_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -3290,6 +3960,7 @@ export type Database = {
           organization_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -3337,6 +4008,7 @@ export type Database = {
           reserved_after: number
           supplier_reference: string | null
         }
+        ComputedFields: never
         Insert: {
           actor_user_id: string
           created_at?: string
@@ -3395,6 +4067,7 @@ export type Database = {
           unit: string
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           currency: string
           id?: string
@@ -3460,7 +4133,9 @@ export type Database = {
           status_reason: string | null
           subtotal: number
           updated_at: string
+          order_json: Json | null
         }
+        ComputedFields: "order_json"
         Insert: {
           cancelled_at?: string | null
           client_request_key?: string | null
@@ -3535,6 +4210,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category_code: string
           created_at?: string
@@ -3560,6 +4236,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           note?: string | null
           status?: string
@@ -3593,6 +4270,7 @@ export type Database = {
           token_hash: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
@@ -3659,11 +4337,28 @@ export type Database = {
     }
     Functions: {
       accept_user_invitation: { Args: { p_token: string }; Returns: Json }
+      activate_equipment_image: {
+        Args: { p_actor_organization_id: string; p_image_id: string }
+        Returns: Json
+      }
+      activate_shared_certificate: {
+        Args: { p_actor_organization_id: string; p_certificate_id: string }
+        Returns: Json
+      }
       advance_equipment_maintenance_plan: {
         Args: {
           p_completion_date: string
           p_plan_id: string
           p_previous_due_on: string
+        }
+        Returns: Json
+      }
+      apply_equipment_maintenance_lifecycle: {
+        Args: {
+          p_actor_organization_id: string
+          p_equipment_id: string
+          p_reason: string
+          p_target_status: string
         }
         Returns: Json
       }
@@ -3680,8 +4375,24 @@ export type Database = {
         Args: { p_actor_organization_id: string; p_document_id: string }
         Returns: Json
       }
+      archive_equipment_image: {
+        Args: { p_actor_organization_id: string; p_image_id: string }
+        Returns: Json
+      }
+      archive_shared_certificate: {
+        Args: {
+          p_actor_organization_id: string
+          p_certificate_id: string
+          p_reason: string
+        }
+        Returns: Json
+      }
       assert_eligible_technician: {
         Args: { p_user: string }
+        Returns: undefined
+      }
+      assert_order_stock_reservations: {
+        Args: { p_order_id: string }
         Returns: undefined
       }
       assign_job: {
@@ -3693,11 +4404,21 @@ export type Database = {
         Returns: Json
       }
       breakdown_derived_status: {
-        Args: { p_b: Database["public"]["Tables"]["breakdowns"]["Row"] }
+        Args: {
+          p_b: Omit<
+            Database["public"]["Tables"]["breakdowns"]["Row"],
+            Database["public"]["Tables"]["breakdowns"]["ComputedFields"]
+          >
+        }
         Returns: string
       }
       build_job_card_snapshot: {
-        Args: { p_job: Database["public"]["Tables"]["jobs"]["Row"] }
+        Args: {
+          p_job: Omit<
+            Database["public"]["Tables"]["jobs"]["Row"],
+            Database["public"]["Tables"]["jobs"]["ComputedFields"]
+          >
+        }
         Returns: Json
       }
       calculate_equipment_maintenance_due_date: {
@@ -3708,12 +4429,62 @@ export type Database = {
         }
         Returns: string
       }
+      calculate_maintenance_calendar_deadline: {
+        Args: { p_deadline_day?: number; p_scheduled_month: string }
+        Returns: string
+      }
+      calculate_maintenance_calendar_horizon: {
+        Args: { p_horizon_months?: number; p_reference_date: string }
+        Returns: string
+      }
+      calculate_maintenance_calendar_month: {
+        Args: {
+          p_anchor_month: string
+          p_interval_months: number
+          p_sequence_number: number
+        }
+        Returns: string
+      }
+      calculate_maintenance_calendar_revision_metadata: {
+        Args: { p_reference_date: string; p_revisions: Json }
+        Returns: Json
+      }
+      calculate_revisioned_maintenance_calendar_periods: {
+        Args: {
+          p_from_month: string
+          p_revisions: Json
+          p_through_month: string
+        }
+        Returns: {
+          due_on: string
+          revision_number: number
+          scheduled_month: string
+          window_end_on: string
+          window_start_on: string
+        }[]
+      }
       caller_can_access_equipment: {
         Args: { p_equipment_id: string; p_operation: string }
         Returns: boolean
       }
+      caller_can_download_equipment_image: {
+        Args: { p_storage_path: string }
+        Returns: boolean
+      }
+      caller_can_download_shared_certificate: {
+        Args: { p_storage_path: string }
+        Returns: boolean
+      }
       caller_can_upload_equipment_document: {
         Args: { p_object_name: string }
+        Returns: boolean
+      }
+      caller_can_upload_equipment_image: {
+        Args: { p_storage_path: string }
+        Returns: boolean
+      }
+      caller_can_upload_shared_certificate: {
+        Args: { p_storage_path: string }
         Returns: boolean
       }
       can_access_breakdown_media: {
@@ -3749,6 +4520,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      can_access_shared_certificate: {
+        Args: {
+          p_actor_organization_id: string
+          p_certificate_id: string
+          p_operation: string
+        }
+        Returns: boolean
+      }
       can_create_location: {
         Args: { p_organization_id: string; p_parent_location_id?: string }
         Returns: boolean
@@ -3757,6 +4536,8 @@ export type Database = {
         Args: { p_organization_id: string; p_permission_id: string }
         Returns: boolean
       }
+      can_download_product_image: { Args: { p_path: string }; Returns: boolean }
+      can_download_profile_image: { Args: { p_path: string }; Returns: boolean }
       can_manage_all_locations: {
         Args: { p_organization_id: string }
         Returns: boolean
@@ -3775,6 +4556,10 @@ export type Database = {
       }
       can_manage_equipment_configuration: {
         Args: { p_organization_id: string }
+        Returns: boolean
+      }
+      can_manage_equipment_import: {
+        Args: { p_batch_id: string }
         Returns: boolean
       }
       can_manage_equipment_maintenance: {
@@ -3813,7 +4598,10 @@ export type Database = {
         Args: { p_organization_id: string }
         Returns: boolean
       }
-      can_manage_suggestions: { Args: never; Returns: boolean }
+      can_manage_suggestions: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       can_manage_target_member: {
         Args: { p_member_id: string; p_organization_id: string }
         Returns: boolean
@@ -3834,6 +4622,8 @@ export type Database = {
         Args: { p_location_id: string; p_organization_id: string }
         Returns: boolean
       }
+      can_upload_product_image: { Args: { p_path: string }; Returns: boolean }
+      can_upload_profile_image: { Args: { p_path: string }; Returns: boolean }
       can_view_client_service_record: {
         Args: { p_loc: string; p_org: string }
         Returns: boolean
@@ -3846,6 +4636,7 @@ export type Database = {
         Args: { p_organization_id: string }
         Returns: boolean
       }
+      cancel_equipment_import: { Args: { p_batch_id: string }; Returns: Json }
       complete_job: {
         Args: {
           p_client_representative_name?: string
@@ -3903,6 +4694,32 @@ export type Database = {
         }
         Returns: Json
       }
+      create_equipment_calendar_maintenance_plan: {
+        Args: {
+          p_actor_organization_id: string
+          p_calendar_anchor_month: string
+          p_calendar_deadline_day?: number
+          p_equipment_id: string
+          p_instructions: string
+          p_interval_months: number
+          p_maintenance_type_id: string
+          p_plan_name: string
+          p_reminder_days?: number
+        }
+        Returns: Json
+      }
+      create_equipment_import: {
+        Args: {
+          p_actor_organization_id: string
+          p_column_mapping?: Json
+          p_file_format: string
+          p_file_name: string
+          p_import_mode?: string
+          p_organization_id: string
+          p_rows: Json
+        }
+        Returns: Json
+      }
       create_equipment_maintenance_plan: {
         Args: {
           p_actor_organization_id: string
@@ -3949,6 +4766,18 @@ export type Database = {
         }
         Returns: Json
       }
+      create_shared_certificate: {
+        Args: {
+          p_actor_organization_id: string
+          p_authority?: string
+          p_certificate_number: string
+          p_file_name: string
+          p_issued_on: string
+          p_notes?: string
+          p_verification_ids: string[]
+        }
+        Returns: Json
+      }
       create_user_invitation: {
         Args: {
           p_application_ids?: string[]
@@ -3965,11 +4794,15 @@ export type Database = {
         }
         Returns: string
       }
-      current_internal_role: { Args: never; Returns: string }
+      current_internal_role: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       delete_custom_role: {
         Args: { p_organization_id: string; p_reason: string; p_role_id: string }
         Returns: Json
       }
+      encode_mailto_component: { Args: { p_value: string }; Returns: string }
       equipment_operation_permission: {
         Args: { p_operation: string }
         Returns: string
@@ -3981,6 +4814,37 @@ export type Database = {
       expire_user_invitations: {
         Args: { p_organization_id: string }
         Returns: number
+      }
+      generate_maintenance_calendar_periods: {
+        Args: {
+          p_anchor_month: string
+          p_deadline_day: number
+          p_from_month: string
+          p_interval_months: number
+          p_through_month: string
+        }
+        Returns: {
+          calendar_sequence: number
+          due_on: string
+          scheduled_month: string
+          window_end_on: string
+          window_start_on: string
+        }[]
+      }
+      generate_revisioned_maintenance_calendar_periods: {
+        Args: {
+          p_from_month: string
+          p_plan_id: string
+          p_through_month: string
+        }
+        Returns: {
+          calendar_revision_id: string
+          due_on: string
+          revision_number: number
+          scheduled_month: string
+          window_end_on: string
+          window_start_on: string
+        }[]
       }
       get_assignable_member_roles: {
         Args: { p_organization_id: string }
@@ -3996,7 +4860,7 @@ export type Database = {
         Returns: Json
       }
       get_breakdown_record: { Args: { p_id: string }; Returns: Json }
-      get_company_branding: { Args: never; Returns: Json }
+      get_company_branding: { Args: Record<PropertyKey, never>; Returns: Json }
       get_configuration_suggestions: {
         Args: {
           p_category_code?: string
@@ -4024,6 +4888,29 @@ export type Database = {
           permission_id: string
         }[]
       }
+      get_effective_maintenance_calendar_revision: {
+        Args: { p_calendar_month: string; p_plan_id: string }
+        Returns: {
+          change_reason: string
+          created_at: string
+          created_by: string
+          deadline_day: number | null
+          effective_from_month: string
+          equipment_id: string
+          id: string
+          interval_months: number
+          maintenance_plan_id: string
+          maintenance_type_id: string
+          organization_id: string
+          revision_number: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "equipment_maintenance_calendar_revisions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       get_equipment_configuration: {
         Args: { p_include_inactive?: boolean; p_organization_id: string }
         Returns: Json
@@ -4039,6 +4926,10 @@ export type Database = {
           p_limit?: number
           p_offset?: number
         }
+        Returns: Json
+      }
+      get_equipment_import_preview: {
+        Args: { p_batch_id: string }
         Returns: Json
       }
       get_equipment_maintenance_types: {
@@ -4057,9 +4948,16 @@ export type Database = {
         Args: { p_actor_organization_id: string; p_equipment_id: string }
         Returns: Json
       }
-      get_invitation_context: { Args: never; Returns: Json }
+      get_invitation_context: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_job: { Args: { p_job_id: string }; Returns: Json }
       get_job_card: { Args: { p_job_card_id: string }; Returns: Json }
+      get_maintenance_calendar_revision_metadata: {
+        Args: { p_plan_id: string; p_reference_date: string }
+        Returns: Json
+      }
       get_managed_configuration_suggestions: {
         Args: { p_category_code?: string; p_include_inactive?: boolean }
         Returns: {
@@ -4188,7 +5086,7 @@ export type Database = {
         }
       }
       get_my_applications: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           application_code: string
           application_id: string
@@ -4261,7 +5159,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      get_portal_access: { Args: never; Returns: Json }
+      get_portal_access: { Args: Record<PropertyKey, never>; Returns: Json }
       get_repair_card: { Args: { p_id: string }; Returns: Json }
       get_store_order: { Args: { p_order_id: string }; Returns: Json }
       has_application_access: {
@@ -4315,23 +5213,26 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_active_user: { Args: never; Returns: boolean }
+      is_active_user: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_org_member: { Args: { p_organization_id: string }; Returns: boolean }
       is_organization_leadership: {
         Args: { p_organization_id: string }
         Returns: boolean
       }
-      is_platform_admin: { Args: never; Returns: boolean }
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_protected_membership: {
         Args: { p_member_id: string; p_organization_id: string }
         Returns: boolean
       }
       is_stgl: { Args: { p_perm: string }; Returns: boolean }
-      job_dashboard_summary: { Args: never; Returns: Json }
+      job_dashboard_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       job_public_json: {
         Args: {
           p_internal: boolean
-          p_job: Database["public"]["Tables"]["jobs"]["Row"]
+          p_job: Omit<
+            Database["public"]["Tables"]["jobs"]["Row"],
+            Database["public"]["Tables"]["jobs"]["ComputedFields"]
+          >
         }
         Returns: Json
       }
@@ -4413,6 +5314,14 @@ export type Database = {
         }
         Returns: Json
       }
+      list_equipment_images: {
+        Args: { p_actor_organization_id: string; p_equipment_id: string }
+        Returns: Json
+      }
+      list_equipment_imports: {
+        Args: { p_limit?: number; p_offset?: number; p_organization_id: string }
+        Returns: Json
+      }
       list_equipment_maintenance_plans: {
         Args: {
           p_actor_organization_id: string
@@ -4464,6 +5373,10 @@ export type Database = {
         }
         Returns: Json
       }
+      list_equipment_shared_certificates: {
+        Args: { p_actor_organization_id: string; p_equipment_id: string }
+        Returns: Json
+      }
       list_equipment_verifications: {
         Args: { p_actor_organization_id: string; p_equipment_id: string }
         Returns: Json
@@ -4494,7 +5407,10 @@ export type Database = {
         Args: { p_limit?: number; p_offset?: number; p_unread_only?: boolean }
         Returns: Json
       }
-      list_notification_settings: { Args: never; Returns: Json }
+      list_notification_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       list_org_invitations: {
         Args: { p_organization_id: string }
         Returns: {
@@ -4590,7 +5506,10 @@ export type Database = {
         Args: {
           p_action: string
           p_from: string
-          p_job: Database["public"]["Tables"]["jobs"]["Row"]
+          p_job: Omit<
+            Database["public"]["Tables"]["jobs"]["Row"],
+            Database["public"]["Tables"]["jobs"]["ComputedFields"]
+          >
           p_reason: string
         }
         Returns: undefined
@@ -4599,7 +5518,10 @@ export type Database = {
         Args: { p_action: string; p_job_id: string; p_reason?: string }
         Returns: Json
       }
-      mark_all_notifications_read: { Args: never; Returns: number }
+      mark_all_notifications_read: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       mark_notification_read: {
         Args: { p_notification_id: string }
         Returns: boolean
@@ -4607,7 +5529,10 @@ export type Database = {
       notify_job_parties: {
         Args: {
           p_body: string
-          p_job: Database["public"]["Tables"]["jobs"]["Row"]
+          p_job: Omit<
+            Database["public"]["Tables"]["jobs"]["Row"],
+            Database["public"]["Tables"]["jobs"]["ComputedFields"]
+          >
           p_title: string
           p_to_client: boolean
           p_to_managers: boolean
@@ -4646,7 +5571,16 @@ export type Database = {
         Returns: undefined
       }
       order_json: {
-        Args: { p_o: Database["public"]["Tables"]["store_orders"]["Row"] }
+        Args: {
+          p_o: Omit<
+            Database["public"]["Tables"]["store_orders"]["Row"],
+            Database["public"]["Tables"]["store_orders"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      persist_maintenance_calendar_occurrences: {
+        Args: { p_plan_id: string; p_reference_date?: string }
         Returns: Json
       }
       pickup_job: { Args: { p_job_id: string }; Returns: Json }
@@ -4661,12 +5595,17 @@ export type Database = {
         }
         Returns: Json
       }
+      process_equipment_import: { Args: { p_batch_id: string }; Returns: Json }
       provision_leadership: {
         Args: {
           p_leadership_type: string
           p_user_id: string
           p_verified_email: string
         }
+        Returns: Json
+      }
+      reconcile_maintenance_calendar_revision: {
+        Args: { p_plan_id: string; p_reason: string; p_revision_id: string }
         Returns: Json
       }
       record_equipment_service: {
@@ -4735,6 +5674,16 @@ export type Database = {
         }
         Returns: Json
       }
+      register_equipment_image: {
+        Args: {
+          p_actor_organization_id: string
+          p_equipment_id: string
+          p_file_name: string
+          p_file_size_bytes: number
+          p_mime_type: string
+        }
+        Returns: Json
+      }
       replace_equipment: {
         Args: {
           p_actor_organization_id: string
@@ -4793,9 +5742,29 @@ export type Database = {
         }
         Returns: Json
       }
+      revise_equipment_calendar_maintenance_plan: {
+        Args: {
+          p_actor_organization_id: string
+          p_deadline_day: number
+          p_effective_from_month: string
+          p_expected_version: number
+          p_interval_months: number
+          p_plan_id: string
+          p_reason: string
+        }
+        Returns: Json
+      }
       revoke_user_invitation: {
         Args: { p_invitation_id: string }
         Returns: boolean
+      }
+      run_daily_maintenance_calendar: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      run_maintenance_calendar_automation: {
+        Args: { p_execution_source?: string; p_reference_date?: string }
+        Returns: Json
       }
       save_company_branding: {
         Args: {
@@ -5008,6 +5977,10 @@ export type Database = {
         }
         Returns: Json
       }
+      set_equipment_import_row_action: {
+        Args: { p_action: string; p_batch_id: string; p_row_id: string }
+        Returns: Json
+      }
       set_equipment_lifecycle_status: {
         Args: {
           p_actor_organization_id: string
@@ -5079,6 +6052,7 @@ export type Database = {
         }
         Returns: Json
       }
+      set_my_profile_image: { Args: { p_path: string }; Returns: Json }
       set_organization_application_status: {
         Args: {
           p_application_id: string
@@ -5099,6 +6073,10 @@ export type Database = {
       }
       set_organization_status: {
         Args: { p_organization_id: string; p_reason: string; p_status: string }
+        Returns: Json
+      }
+      set_product_images: {
+        Args: { p_image_paths: string[]; p_product_id: string }
         Returns: Json
       }
       set_role_permissions:
@@ -5153,7 +6131,10 @@ export type Database = {
         }
         Returns: Json
       }
-      stgl_organization_id: { Args: never; Returns: string }
+      stgl_organization_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       submit_equipment_change_request: {
         Args: {
           p_actor_organization_id: string
@@ -5165,7 +6146,7 @@ export type Database = {
         }
         Returns: Json
       }
-      technician_home: { Args: never; Returns: Json }
+      technician_home: { Args: Record<PropertyKey, never>; Returns: Json }
       transfer_equipment: {
         Args: {
           p_actor_organization_id: string
@@ -5279,6 +6260,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      validate_equipment_import: { Args: { p_batch_id: string }; Returns: Json }
       validate_equipment_model_defaults: {
         Args: {
           p_defaults: Json
@@ -5313,6 +6295,25 @@ export type Database = {
           p_location_id: string
           p_organization_id: string
           p_parent_location_id: string
+        }
+        Returns: boolean
+      }
+      validate_maintenance_calendar_configuration: {
+        Args: {
+          p_anchor_month: string
+          p_deadline_day?: number
+          p_interval_months: number
+        }
+        Returns: boolean
+      }
+      validate_maintenance_calendar_plan_basis: {
+        Args: {
+          p_anchor_month: string
+          p_deadline_day: number
+          p_interval_unit: string
+          p_interval_value: number
+          p_recurrence_type: string
+          p_scheduling_basis: string
         }
         Returns: boolean
       }

@@ -46,7 +46,7 @@ export function LiveJobs() {
             </div>
             <div className="flex flex-wrap gap-1">
               {(NEXT[j["status"]] ?? []).map((a) => <Button key={a.action} size="sm" variant={a.reason ? "outline" : "default"} className="h-7 text-[11px]" onClick={() => act(j, a)}>{a.label}</Button>)}
-              {j["status"] === "closed" && <a className="text-[11px] text-primary underline" href={`/jobcard/${j["id"]}`}>Job card</a>}
+              
             </div>
           </li>
         ))}

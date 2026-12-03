@@ -16,7 +16,8 @@ Current checkpoint and test checklist: `docs/backend-implementation/08-calendar-
 ## Remaining application work
 - [ ] Real-account signup/confirmation/invitation, leadership grant/revoke and cross-portal permissions acceptance — requires approved accounts/test assignments.
 - [ ] Real report-media upload/view, repair approval and live printable cards E2E acceptance; earlier interfaces installed but not fully validated.
-- [ ] Finish staff report navigation, live printable cards and digital signatures.
+- [x] Printable job card page reads real repair cards (staff or client session) — installed; signed-in print check pending approved accounts.
+- [ ] Finish staff report navigation and digital signatures.
 - [ ] Finish equipment upload/import/transfer/completion interfaces against validated existing functions.
 - [ ] Connect remaining demo dashboard/client/store/financial surfaces to real authorized data.
 - [ ] Complete live dashboards, notification inbox/settings and Super Admin operational coverage.

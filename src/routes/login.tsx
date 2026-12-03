@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { SessionProvider, useSession, ROLE_LABELS } from "@/lib/session";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveStaffSession } from "@/lib/staff-auth";
+import { clientOrganizations, readPortalAccess } from "@/lib/portal-access";
 import { runSplash } from "@/components/brand/SplashHost";
 const LOGO_URL = "/spruceland-logo.png";
 
@@ -56,7 +57,14 @@ function LoginPage() {
       if (error) throw error;
       const s = await resolveStaffSession();
       if (!s) {
+        const access = await readPortalAccess(supabase, false).catch(() => null);
+        const isClient = !!access && clientOrganizations(access).length > 0;
         await supabase.auth.signOut();
+        if (isClient) {
+          toast.info("This is a client administrator account. Sign in on the Client Portal.");
+          navigate({ to: "/client" });
+          return;
+        }
         throw new Error("This account has no Spruceland staff access. Ask an administrator to invite you.");
       }
       setSession(s);

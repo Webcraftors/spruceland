@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Building2, ShieldCheck, ArrowRight } from "lucide-react";
+import { Building2, ShieldCheck, ArrowRight, Shield } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -26,7 +26,8 @@ function Chooser() {
           <p className="mt-1 text-sm text-muted-foreground">How would you like to sign in?</p>
           <div className="mt-8 grid gap-3">
             <PortalCard to="/client" icon={Building2} title="Client Portal" text="Report breakdowns, track repairs and view service dates for your store." primary />
-            <PortalCard to="/login" icon={ShieldCheck} title="Spruceland Admin" text="Staff console for jobs, technicians, clients and operations." />
+            <PortalCard to="/stgl" icon={ShieldCheck} title="STGL Owner & Staff" text="Operations console for Owners, Administrators and assigned staff." />
+            <PortalCard to="/super-admin" icon={Shield} title="Super Admin" text="Restricted platform administration for approved Super Admin accounts." />
           </div>
           <p className="mt-10 text-[11px] text-muted-foreground">Spruceland Technologies Group Ltd · A Client Driven Partner</p>
         </div>
@@ -35,7 +36,7 @@ function Chooser() {
   );
 }
 
-function PortalCard({ to, icon: Icon, title, text, primary }: { to: "/client" | "/login"; icon: any; title: string; text: string; primary?: boolean }) {
+function PortalCard({ to, icon: Icon, title, text, primary }: { to: "/client" | "/stgl" | "/super-admin"; icon: any; title: string; text: string; primary?: boolean }) {
   return (
     <Link to={to} className={`group flex items-center gap-4 rounded-2xl border p-4 text-left transition shadow-sm hover:shadow-md active:scale-[0.99] ${primary ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border hover:border-primary/50"}`}>
       <div className={`grid place-items-center h-12 w-12 shrink-0 rounded-xl ${primary ? "bg-primary-foreground/15" : "bg-primary/10 text-primary"}`}><Icon className="h-6 w-6" /></div>

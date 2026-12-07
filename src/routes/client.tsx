@@ -80,7 +80,7 @@ function ClientSignIn() {
         {!!organizations.length && <Button type="button" variant="link" className="w-full" onClick={async () => { await clientAuth.auth.signOut(); setOrganizations([]); }}>Use another account</Button>}
       </form>
       <p className="mt-6 text-xs text-muted-foreground">Invited team members should open the invitation email first. Creating an account does not grant store or administrator access.</p>
-      <Button asChild variant="link" className="mt-3 px-0"><Link to="/login">Spruceland staff sign-in</Link></Button>
+      <Button asChild variant="link" className="mt-3 px-0"><Link to="/stgl">Spruceland staff sign-in</Link></Button>
     </main>
   </div>;
 }

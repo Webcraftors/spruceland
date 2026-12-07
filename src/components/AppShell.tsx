@@ -66,7 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [session, setActingAs]);
 
   if (!session) {
-    if (typeof window !== "undefined" && pathname !== "/login") navigate({ to: "/login" });
+    if (typeof window !== "undefined" && pathname !== "/stgl") navigate({ to: "/stgl" });
     return null;
   }
 
@@ -227,7 +227,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild><Link to="/settings"><Settings className="mr-2 h-3.5 w-3.5" />Settings</Link></DropdownMenuItem>
               <DropdownMenuItem asChild><Link to="/activity"><Activity className="mr-2 h-3.5 w-3.5" />Activity log</Link></DropdownMenuItem>
-              <DropdownMenuItem onClick={async () => { await queryClient.cancelQueries(); queryClient.clear(); setSession(null); await supabase.auth.signOut(); navigate({ to: "/login", replace: true }); }}>
+              <DropdownMenuItem onClick={async () => { await queryClient.cancelQueries(); queryClient.clear(); setSession(null); await supabase.auth.signOut(); navigate({ to: session.platformAdmin ? "/super-admin" : "/stgl", replace: true }); }}>
                 <LogOut className="mr-2 h-3.5 w-3.5" />Sign out
               </DropdownMenuItem>
             </DropdownMenuContent>

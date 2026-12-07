@@ -70,7 +70,7 @@ function InvitePage() {
           <div className="space-y-3">
             <h1 className="text-lg font-semibold">You're in</h1>
             <p className="text-sm text-muted-foreground">Your invitation has been accepted.</p>
-            <Button asChild className="w-full"><Link to={portal === "client" ? "/client" : "/login"}>Continue to your portal</Link></Button>
+            <Button asChild className="w-full"><Link to={portal === "client" ? "/client" : "/stgl"}>Continue to your portal</Link></Button>
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-3">

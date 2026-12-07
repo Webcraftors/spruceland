@@ -10,7 +10,7 @@ import { clientAuth } from "@/lib/client-auth";
 import { z } from "zod";
 
 export const Route = createFileRoute("/reset-password")({
-  validateSearch: z.object({ portal: z.enum(["staff", "client"]).optional() }),
+  validateSearch: z.object({ portal: z.enum(["staff", "client", "super-admin"]).optional() }),
   head: () => ({ meta: [
     { title: "Set a new password — Spruceland IQ" },
     { name: "description", content: "Choose a new password for your Spruceland IQ account." },
@@ -35,7 +35,7 @@ function ResetPassword() {
     if (error) { toast.error(error.message); return; }
     toast.success("Password updated. Please sign in.");
     await client.auth.signOut();
-    navigate({ to: portal === "client" ? "/client" : "/login" });
+    navigate({ to: portal === "client" ? "/client" : portal === "super-admin" ? "/super-admin" : "/stgl" });
   };
   return (
     <div className="min-h-screen grid place-items-center bg-background p-6">

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,8 +6,9 @@ import { Label } from "@/components/ui/label";
 
 export type Field = { name: string; label: string; type?: "text" | "date" | "number" | "select"; options?: { value: string; label: string }[]; required?: boolean; initial?: string };
 
-export function FormDialog({ open, title, fields, onClose, onSubmit }: {
+export function FormDialog({ open, title, fields, onClose, onSubmit, children }: {
   open: boolean; title: string; fields: Field[]; onClose: () => void; onSubmit: (v: Record<string, string>) => Promise<void>;
+  children?: (values: Record<string, string>) => ReactNode;
 }) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -31,6 +32,7 @@ export function FormDialog({ open, title, fields, onClose, onSubmit }: {
               )}
             </div>
           ))}
+          {children?.(Object.fromEntries(fields.map(f => [f.name, get(f)])))}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancel</Button>

@@ -8,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { toast } from "sonner";
+import { CompanyBrandingSettings } from "@/components/live/CompanyBrandingSettings";
 
 export const Route = createFileRoute("/_app/settings")({
   head: () => pageMeta("Settings — Spruceland IQ", "Spruceland account profile and notification preferences."),
@@ -22,7 +23,7 @@ function SettingsPage() {
 
   if (!session) return null;
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="max-w-3xl space-y-6">
       <header>
         <h1 className="text-3xl font-extrabold tracking-tight">Settings</h1>
         <p className="text-sm text-muted-foreground">Manage your profile and preferences.</p>
@@ -54,6 +55,8 @@ function SettingsPage() {
           </Row>
         </CardContent>
       </Card>
+
+      <CompanyBrandingSettings />
     </div>
   );
 }

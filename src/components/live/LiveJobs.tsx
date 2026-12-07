@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { call, useLive, type Row } from "@/lib/live/api";
 import { LiveBlock, Pill, ask } from "./LiveBlock";
 import { FormDialog } from "./FormDialog";
+import { SignaturePad } from "./SignaturePad";
+import { digitalSignatureError } from "@/lib/job-completion";
 
 const NEXT: Record<string, { action: string; label: string; reason?: boolean }[]> = {
   open: [{ action: "pickup", label: "Pick up" }],
@@ -18,6 +20,7 @@ export function LiveJobs() {
   const [view, setView] = useState<"all" | "available" | "mine">("all");
   const { data, error, loading, reload } = useLive<Row[]>(() => call("list_jobs", { p_view: view, p_limit: 200, p_offset: 0 }), [view]);
   const [completing, setCompleting] = useState<Row | null>(null);
+  const [signature, setSignature] = useState("");
   const rows = data ?? [];
 
   async function act(job: Row, a: { action: string; reason?: boolean }) {
@@ -51,26 +54,31 @@ export function LiveJobs() {
           </li>
         ))}
       </ul>
-      <FormDialog open={!!completing} title={`Complete ${completing?.["reference"] ?? ""}`} onClose={() => setCompleting(null)}
+      <FormDialog open={!!completing} title={`Complete ${completing?.["reference"] ?? ""}`} onClose={() => { setCompleting(null); setSignature(""); }}
         fields={[
           { name: "fault", label: "Fault identified", required: true },
           { name: "work", label: "Work carried out", required: true },
           { name: "outcome", label: "Outcome", type: "select", required: true, options: [
             { value: "fully_resolved", label: "Fully repaired" }, { value: "partially_resolved", label: "Partly repaired (follow-up job)" }, { value: "not_resolved", label: "Not repaired" }] },
           { name: "method", label: "Client sign-off", type: "select", required: true, options: [
-            { value: "physical", label: "Paper job card" }, { value: "none", label: "No signature" }] },
+            { value: "digital", label: "Digital signature" }, { value: "physical", label: "Paper job card" }, { value: "none", label: "No signature" }] },
           { name: "rep", label: "Client representative name" },
           { name: "ref", label: "Paper card number / reason for no signature" },
           { name: "rec", label: "Recommendations" },
         ]}
         onSubmit={async (v) => {
           try {
+            const signatureError = digitalSignatureError(v["method"] ?? "", v["rep"] ?? "", signature);
+            if (signatureError) throw new Error(signatureError);
             await call("complete_job", { p_job_id: completing!["id"], p_fault_identified: v["fault"], p_work_carried_out: v["work"], p_repair_outcome: v["outcome"],
               p_signature_method: v["method"], p_client_representative_name: v["rep"] || null, p_recommendations: v["rec"] || null,
+              p_signature_data: v["method"] === "digital" ? signature : null,
               p_physical_card_reference: v["method"] === "physical" ? v["ref"] : null, p_no_signature_reason: v["method"] === "none" ? v["ref"] : null });
-            toast.success("Job card saved"); void reload();
+            toast.success("Job card saved"); setSignature(""); void reload();
           } catch (e) { toast.error((e as Error).message); throw e; }
-        }} />
+        }}>
+        {(values) => values["method"] === "digital" ? <SignaturePad onChange={setSignature} /> : null}
+      </FormDialog>
     </LiveBlock>
   );
 }

@@ -6,7 +6,7 @@ export type Approval = { full_name: string; employee_ref: string; approved_at: s
 export type RepairCard = {
   id: string; reference: string; revision: number; job_id: string; snapshot: Record<string, Record<string, string> | null>;
   fault_identified: string; work_carried_out: string; repair_outcome: string; recommendations: string | null;
-  signature_method: string; client_representative_name: string | null; physical_card_reference: string | null;
+  signature_method: string; signature_data?: string | null; client_representative_name: string | null; physical_card_reference: string | null;
   service_date: string; created_at: string; is_superseded: boolean; client_approval: Approval | null;
 };
 export type BreakdownRecord = {

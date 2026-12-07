@@ -15,6 +15,8 @@ import { Route as ClientRouteImport } from './routes/client'
 import { Route as InviteRouteImport } from './routes/invite'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as StglRouteImport } from './routes/stgl'
+import { Route as SuperAdminRouteImport } from './routes/super-admin'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
 import { Route as AppClientsRouteImport } from './routes/_app.clients'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
@@ -74,6 +76,16 @@ const LoginRoute = LoginRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StglRoute = StglRouteImport.update({
+  id: '/stgl',
+  path: '/stgl',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuperAdminRoute = SuperAdminRouteImport.update({
+  id: '/super-admin',
+  path: '/super-admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppActivityRoute = AppActivityRouteImport.update({
@@ -241,6 +253,8 @@ export interface FileRoutesByFullPath {
   '/invite': typeof InviteRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/stgl': typeof StglRoute
+  '/super-admin': typeof SuperAdminRoute
   '/activity': typeof AppActivityRoute
   '/clients': typeof AppClientsRouteWithChildren
   '/dashboard': typeof AppDashboardRoute
@@ -279,6 +293,8 @@ export interface FileRoutesByTo {
   '/invite': typeof InviteRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/stgl': typeof StglRoute
+  '/super-admin': typeof SuperAdminRoute
   '/activity': typeof AppActivityRoute
   '/clients': typeof AppClientsRouteWithChildren
   '/dashboard': typeof AppDashboardRoute
@@ -318,6 +334,8 @@ export interface FileRoutesById {
   '/invite': typeof InviteRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/stgl': typeof StglRoute
+  '/super-admin': typeof SuperAdminRoute
   '/_app/activity': typeof AppActivityRoute
   '/_app/clients': typeof AppClientsRouteWithChildren
   '/_app/dashboard': typeof AppDashboardRoute
@@ -358,6 +376,8 @@ export interface FileRouteTypes {
     | '/invite'
     | '/login'
     | '/reset-password'
+    | '/stgl'
+    | '/super-admin'
     | '/activity'
     | '/clients'
     | '/dashboard'
@@ -396,6 +416,8 @@ export interface FileRouteTypes {
     | '/invite'
     | '/login'
     | '/reset-password'
+    | '/stgl'
+    | '/super-admin'
     | '/activity'
     | '/clients'
     | '/dashboard'
@@ -434,6 +456,8 @@ export interface FileRouteTypes {
     | '/invite'
     | '/login'
     | '/reset-password'
+    | '/stgl'
+    | '/super-admin'
     | '/_app/activity'
     | '/_app/clients'
     | '/_app/dashboard'
@@ -474,6 +498,8 @@ export interface RootRouteChildren {
   InviteRoute: typeof InviteRoute
   LoginRoute: typeof LoginRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  StglRoute: typeof StglRoute
+  SuperAdminRoute: typeof SuperAdminRoute
   ClientAppRoute: typeof ClientAppRouteWithChildren
   JobcardIdRoute: typeof JobcardIdRoute
   ApiPublicPortalInvitationsRoute: typeof ApiPublicPortalInvitationsRoute
@@ -523,6 +549,20 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stgl': {
+      id: '/stgl'
+      path: '/stgl'
+      fullPath: '/stgl'
+      preLoaderRoute: typeof StglRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/super-admin': {
+      id: '/super-admin'
+      path: '/super-admin'
+      fullPath: '/super-admin'
+      preLoaderRoute: typeof SuperAdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/activity': {
@@ -851,6 +891,8 @@ const rootRouteChildren: RootRouteChildren = {
   InviteRoute: InviteRoute,
   LoginRoute: LoginRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  StglRoute: StglRoute,
+  SuperAdminRoute: SuperAdminRoute,
   ClientAppRoute: ClientAppRouteWithChildren,
   JobcardIdRoute: JobcardIdRoute,
   ApiPublicPortalInvitationsRoute: ApiPublicPortalInvitationsRoute,

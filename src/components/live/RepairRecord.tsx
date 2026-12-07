@@ -27,6 +27,7 @@ export function RepairCardContent({ card }: { card: RepairCard }) {
       <div><h2 className="text-base font-bold">{card.reference}</h2><p className="text-xs text-muted-foreground">Revision {card.revision}{card.is_superseded ? " · Superseded" : ""}</p></div>
     </header>
     <dl className="divide-y divide-border text-sm">{rows.filter(([, value]) => value).map(([label, value]) => <div key={label} className="grid grid-cols-[minmax(90px,1fr)_2fr] gap-3 py-2"><dt className="text-muted-foreground">{label}</dt><dd className="min-w-0 whitespace-pre-wrap break-words">{value}</dd></div>)}</dl>
+    {card.signature_method === "digital" && card.signature_data && <div className="space-y-1"><p className="text-xs text-muted-foreground">Client signature</p><img src={card.signature_data} alt={`Signature of ${card.client_representative_name ?? "client representative"}`} className="h-28 max-w-full rounded-md border border-border bg-background object-contain p-2" /></div>}
   </article>;
 }
 

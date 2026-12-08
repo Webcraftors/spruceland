@@ -10,5 +10,6 @@ export const Route = createFileRoute("/login")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
-  beforeLoad: () => { throw redirect({ to: "/stgl", replace: true }); },
+  // Keep the query string: installed phone apps open /login?app=technician.
+  beforeLoad: ({ location }) => { throw redirect({ href: `/stgl${location.searchStr}`, replace: true }); },
 });

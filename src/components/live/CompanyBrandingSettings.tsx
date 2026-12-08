@@ -24,7 +24,7 @@ export function CompanyBrandingSettings() {
       await call("save_company_branding", {
         p_legal_name: values["legal_name"] ?? "", p_trading_name: values["trading_name"] ?? "", p_address: values["address"] ?? "",
         p_phone: values["phone"] ?? "", p_email: values["email"] ?? "", p_website: values["website"] ?? "",
-        p_registration_number: values["registration_number"] ?? "", p_tax_number: values["tax_number"] ?? "", p_logo_public_url: `${window.location.origin}/spruceland-logo.png`,
+        p_registration_number: values["registration_number"] ?? "", p_tax_number: values["tax_number"] ?? "", p_logo_public_url: String(data?.["logo_public_url"] ?? "/spruceland-logo.png"),
       });
       toast.success("STGL job-card company details saved."); await reload();
     } catch (err) { toast.error(err instanceof Error ? err.message : "Could not save company details."); }

@@ -1,6 +1,6 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, LockKeyhole, MapPin } from "lucide-react";
+import { LockKeyhole, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,7 +61,7 @@ function ClientSignIn() {
     finally { setBusy(false); }
   }
   return <div className="min-h-dvh bg-background flex flex-col">
-    <header className="flex items-center gap-3 px-4 h-14 border-b border-border"><Button asChild variant="ghost" size="icon"><Link to="/" aria-label="Back"><ArrowLeft className="h-4 w-4" /></Link></Button><img src="/spruceland-logo.png" alt="Spruceland" className="h-7 w-auto" /><span className="ml-auto text-xs text-muted-foreground">Client Portal</span></header>
+    <header className="flex items-center gap-3 px-4 h-14 border-b border-border"><img src="/spruceland-logo.png" alt="Spruceland" className="h-7 w-auto" /><span className="ml-auto text-xs text-muted-foreground">Client Portal</span></header>
     <main className="w-full max-w-md mx-auto px-6 py-10 flex-1">
       <div className="flex items-center gap-3 mb-7"><img src={yalelo.url} alt="Yalelo" className="h-16 w-16 rounded-lg" /><div><div className="text-lg font-bold">Yalelo × Spruceland</div><div className="text-xs text-muted-foreground">Client administrators & store teams</div></div></div>
       <h1 className="text-2xl font-bold">{organizations.length ? "Your workspace" : mode === "signup" ? "Create an account" : mode === "forgot" ? "Reset password" : "Client sign-in"}</h1>
@@ -80,7 +80,6 @@ function ClientSignIn() {
         {!!organizations.length && <Button type="button" variant="link" className="w-full" onClick={async () => { await clientAuth.auth.signOut(); setOrganizations([]); }}>Use another account</Button>}
       </form>
       <p className="mt-6 text-xs text-muted-foreground">Invited team members should open the invitation email first. Creating an account does not grant store or administrator access.</p>
-      <Button asChild variant="link" className="mt-3 px-0"><Link to="/stgl">Spruceland staff sign-in</Link></Button>
     </main>
   </div>;
 }

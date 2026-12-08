@@ -21,7 +21,9 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/s
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { GlobalSearch } from "@/components/GlobalSearch";
-import { NotifQuickOpen } from "@/lib/live-notifications";
+import { notificationDestination, useRealNotifications } from "@/lib/use-real-notifications";
+import { readStaffEntrance, staffEntrancePath } from "@/lib/staff-portal";
+import { toast } from "sonner";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -52,7 +54,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const { notifications, markAllRead, markRead, setActingAs } = useStore();
+  const { setActingAs } = useStore();
+  const { notifications, unread, markAllRead, markRead } = useRealNotifications();
+  const act = (action: () => Promise<void>) => { action().catch(e => toast.error(e instanceof Error ? e.message : "Could not update notifications.")); };
 
   useEffect(() => {
     try {
@@ -66,7 +70,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [session, setActingAs]);
 
   if (!session) {
-    if (typeof window !== "undefined" && pathname !== "/stgl") navigate({ to: "/stgl" });
+    if (typeof window !== "undefined") navigate({ to: staffEntrancePath(readStaffEntrance()) });
     return null;
   }
 
@@ -78,7 +82,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     });
   };
 
-  const unread = notifications.filter(n => !n.read).length;
   const items = [...NAV.filter(n => can(session.role, n.module)), ...(session.canInvite ? [{ to: "/invitations", label: "People & invitations", icon: UserPlus, module: "team" as Module }] : [])];
   const bottom = BOTTOM_ORDER.map(to => items.find(i => i.to === to)).filter(Boolean) as typeof items;
   const moreItems = items.filter(i => !BOTTOM_ORDER.includes(i.to));
@@ -184,20 +187,29 @@ export function AppShell({ children }: { children: ReactNode }) {
             <DropdownMenuContent align="end" className="w-80">
               <div className="flex items-center justify-between px-2 py-1">
                 <DropdownMenuLabel className="p-0">Notifications</DropdownMenuLabel>
-                {unread > 0 && <Button variant="ghost" size="sm" className="h-6 text-[11px]" onClick={markAllRead}>Mark all read</Button>}
+                {unread > 0 && <Button variant="ghost" size="sm" className="h-6 text-[11px]" onClick={() => act(markAllRead)}>Mark all read</Button>}
               </div>
               <DropdownMenuSeparator />
               <div className="max-h-80 overflow-y-auto">
-                {notifications.slice(0, 8).map(n => (
-                  <div key={n.id} className={cn("px-2.5 py-2 border-b border-border/50 last:border-0", !n.read && "bg-primary/5")} onClick={() => markRead(n.id)}>
-                    <div className="text-[13px] font-medium leading-tight">{n.title}</div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">{n.detail}</div>
-                    <div className="flex items-center justify-between mt-1.5">
-                      <span className="text-[10px] text-muted-foreground">{formatDistanceToNow(parseISO(n.time), { addSuffix: true })}</span>
-                      <NotifQuickOpen jobId={n.jobId} clientId={n.clientId} />
+                {notifications.length === 0 && <p className="px-2.5 py-4 text-center text-[12px] text-muted-foreground">No notifications yet.</p>}
+                {notifications.slice(0, 8).map(n => {
+                  const id = String(n["id"]);
+                  const destination = notificationDestination(n);
+                  const created = n["created_at"] ? String(n["created_at"]) : "";
+                  return (
+                    <div key={id} className={cn("px-2.5 py-2 border-b border-border/50 last:border-0", !n["read_at"] && "bg-primary/5")}>
+                      <div className="text-[13px] font-medium leading-tight">{String(n["title"] ?? "Notification")}</div>
+                      <div className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">{String(n["body"] ?? n["detail"] ?? "")}</div>
+                      <div className="flex items-center justify-between gap-2 mt-1.5">
+                        <span className="text-[10px] text-muted-foreground">{created ? formatDistanceToNow(parseISO(created), { addSuffix: true }) : ""}</span>
+                        <span className="flex items-center gap-2">
+                          {!n["read_at"] && <button type="button" className="text-[11px] text-muted-foreground hover:underline" onClick={() => act(() => markRead(id))}>Mark read</button>}
+                          {destination && <Link to={destination.to} params={{ id: destination.id }} onClick={() => act(() => markRead(id))} className="text-[11px] text-primary hover:underline">Open →</Link>}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild><Link to="/notifications" className="text-xs">View all</Link></DropdownMenuItem>
@@ -227,7 +239,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild><Link to="/settings"><Settings className="mr-2 h-3.5 w-3.5" />Settings</Link></DropdownMenuItem>
               <DropdownMenuItem asChild><Link to="/activity"><Activity className="mr-2 h-3.5 w-3.5" />Activity log</Link></DropdownMenuItem>
-              <DropdownMenuItem onClick={async () => { await queryClient.cancelQueries(); queryClient.clear(); setSession(null); await supabase.auth.signOut(); navigate({ to: session.platformAdmin ? "/super-admin" : "/stgl", replace: true }); }}>
+              <DropdownMenuItem onClick={async () => { await queryClient.cancelQueries(); queryClient.clear(); setSession(null); await supabase.auth.signOut(); navigate({ to: staffEntrancePath(readStaffEntrance()), replace: true }); }}>
                 <LogOut className="mr-2 h-3.5 w-3.5" />Sign out
               </DropdownMenuItem>
             </DropdownMenuContent>

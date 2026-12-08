@@ -31,15 +31,31 @@ export function staffPortalCopy(portal: StaffPortal) {
         accountTitle: "Create Super Admin account",
         description: "Restricted to approved Spruceland Super Admin accounts.",
         eyebrow: "Super Administration",
-        otherPortal: "stgl" as const,
-        otherLabel: "STGL Owner & staff sign-in",
       }
     : {
         title: "STGL Owner & staff sign-in",
         accountTitle: "Create staff account",
         description: "For approved Owners, Administrators and operational staff.",
         eyebrow: "STGL Operations Console",
-        otherPortal: "super-admin" as const,
-        otherLabel: "Super Admin sign-in",
       };
+}
+
+const ENTRANCE_KEY = "spruceland.staff.entrance";
+
+/** Each staff audience has its own sign-in address; signed-out visitors return to the one they used. */
+export function staffEntrancePath(portal: StaffPortal): "/stgl" | "/super-admin" {
+  return portal === "super-admin" ? "/super-admin" : "/stgl";
+}
+
+export function rememberStaffEntrance(portal: StaffPortal) {
+  try { localStorage.setItem(ENTRANCE_KEY, portal); } catch { /* storage unavailable */ }
+}
+
+export function readStaffEntrance(): StaffPortal {
+  try { return localStorage.getItem(ENTRANCE_KEY) === "super-admin" ? "super-admin" : "stgl"; } catch { return "stgl"; }
+}
+
+/** First screen after sign-in: Super Admins manage people and access, STGL staff open operations. */
+export function staffHomePath(portal: StaffPortal, session: Pick<Session, "canInvite">): "/invitations" | "/dashboard" {
+  return portal === "super-admin" && session.canInvite ? "/invitations" : "/dashboard";
 }

@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { SessionProvider, useSession, ROLE_LABELS } from "@/lib/session";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveStaffSession } from "@/lib/staff-auth";
 import { clientOrganizations, readPortalAccess } from "@/lib/portal-access";
-import { staffPortalCopy, type StaffPortal } from "@/lib/staff-portal";
+import { rememberStaffEntrance, staffEntrancePath, staffHomePath, staffPortalCopy, type StaffPortal } from "@/lib/staff-portal";
 import { runSplash } from "@/components/brand/SplashHost";
 
 const LOGO_URL = "/spruceland-logo.png";
@@ -29,7 +29,7 @@ function LoginPage({ portal }: { portal: StaffPortal }) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const entrance = portal === "super-admin" ? "/super-admin" : "/stgl";
+  const entrance = staffEntrancePath(portal);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,12 +63,13 @@ function LoginPage({ portal }: { portal: StaffPortal }) {
           return;
         }
         throw new Error(portal === "super-admin"
-          ? "This entrance is restricted to Super Admin accounts. Use the STGL or Client entrance for your assigned access."
-          : "This entrance requires an STGL staff role. Use the Super Admin or Client entrance if that is your assigned access.");
+          ? "This address is restricted to approved Super Admin accounts."
+          : "This address is for approved STGL Owners, Administrators and staff only.");
       }
+      rememberStaffEntrance(portal);
       setSession(session);
       await runSplash({ name: session.name, brand: "stgl", subtitle: portal === "super-admin" ? "Signed in as Super Admin." : `Signed in as ${ROLE_LABELS[session.role]}.` });
-      await navigate({ to: "/dashboard" });
+      await navigate({ to: staffHomePath(portal, session) });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Sign-in failed");
     } finally {
@@ -110,11 +111,6 @@ function LoginPage({ portal }: { portal: StaffPortal }) {
                 </> : <button type="button" className="text-primary font-medium" onClick={() => setMode("signin")}>Back to sign in</button>}
               </div>
             </form>
-            <div className="mt-5 pt-4 border-t border-border grid gap-2 text-xs text-center text-muted-foreground">
-              <Link to={copy.otherPortal === "super-admin" ? "/super-admin" : "/stgl"} className="text-primary font-medium">{copy.otherLabel}</Link>
-              <Link to="/client" className="text-primary font-medium">Client Portal sign-in</Link>
-              <Link to="/" className="hover:text-foreground">All portal entrances</Link>
-            </div>
           </CardContent>
         </Card>
       </div>

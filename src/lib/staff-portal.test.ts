@@ -38,3 +38,18 @@ describe("separate staff portal entrances", () => {
     expect(sessionForStaffPortal(access(false, null), "any")).toBeNull();
   });
 });
+
+describe("separate staff addresses", () => {
+  it("gives each staff audience its own sign-in address", async () => {
+    const { staffEntrancePath } = await import("@/lib/staff-portal");
+    expect(staffEntrancePath("super-admin")).toBe("/super-admin");
+    expect(staffEntrancePath("stgl")).toBe("/stgl");
+  });
+
+  it("opens people and access for Super Admins and operations for STGL staff", async () => {
+    const { staffHomePath } = await import("@/lib/staff-portal");
+    expect(staffHomePath("super-admin", { canInvite: true })).toBe("/invitations");
+    expect(staffHomePath("stgl", { canInvite: true })).toBe("/dashboard");
+    expect(staffHomePath("super-admin", { canInvite: false })).toBe("/dashboard");
+  });
+});

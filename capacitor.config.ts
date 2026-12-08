@@ -5,7 +5,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 const flavor = (process.env["CAP_FLAVOR"] ?? "technician") as "technician" | "yalelo";
 const SITE = process.env["CAP_SITE_URL"] ?? "https://spruceland.lovable.app";
 const apps = {
-  technician: { appId: "com.sprucelandiq.technician", appName: "STGL Technician", start: "/login?app=technician" },
+  technician: { appId: "com.sprucelandiq.technician", appName: "STGL Technician", start: "/stgl?app=technician" },
   yalelo: { appId: "com.sprucelandiq.yalelo", appName: "Yalelo Store Manager", start: "/client?app=yalelo" },
 } as const;
 

@@ -6,6 +6,11 @@
 - Calendar automation settings are disabled and the daily calendar schedule is inactive; neither was changed.
 - Authorized portal/department and physical APK calendar acceptance remain pending. See [calendar checkpoint and test checklist](backend-implementation/08-calendar-ui-checkpoint.md).
 
+## Update — December 9, 2026
+- Separate sign-in addresses installed and browser-checked: `/client`, `/stgl`, `/super-admin`; the main address opens Client sign-in. Unit suite 59/59.
+- Live notification inbox, company details form and drawn digital signature installed; saves checked as dry runs only.
+- **Blocker:** the hosted database is paused because the workspace has no Cloud credits. Sign-in, data and email delivery do not work until credits are added and the database is resumed. Temporary test-account access removal is waiting on this.
+
 ## Historical build snapshot — November 25, 2026
 
 ## How to build and download the APKs

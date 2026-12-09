@@ -1,6 +1,6 @@
 # Spruceland IQ — Eight-stage development tracker
 
-Updated: 2026-12-02. The live database is the source of truth; repository migrations are not a complete baseline.
+Updated: 2026-12-09. The live database is the source of truth; repository migrations are not a complete baseline.
 
 ## Status definitions
 - **Installed:** implementation exists; this does not imply acceptance testing has passed.
@@ -17,6 +17,28 @@ Updated: 2026-12-02. The live database is the source of truth; repository migrat
 | 6 | Notifications, dashboards, settings, Super Admin | Email/push dispatchers, inbox/outbox backend; invitation sending | Prior email-provider acceptance reported | Real-device push; live dashboard/inbox/settings and Super Admin acceptance; calendar automation approval and validation |
 | 7 | Portal UI and native apps | STGL Owner/staff console, Client portal, Super Admin access foundations; two Capacitor flavors with shared web UI | Android pipeline success reported by owner; historical UI/unit checks | Real-account departmental permissions; desktop/mobile review; APK calendar and lifecycle acceptance |
 | 8 | Production acceptance and release | Build workflow and handover documentation | No complete production acceptance claim | Full schema backup; Dev/Staging/Prod separation; security/acceptance matrix; release approval |
+
+## Portal entrances checkpoint — December 8–9
+
+### Installed
+- Main address opens Client sign-in; no portal chooser is shown to visitors.
+- Separate sign-in addresses: `/client` (clients), `/stgl` (STGL Owner, Admin, staff), `/super-admin` (Super Admin only). Sign-in pages do not link to each other; `/login` redirects for the installed apps. Each entrance admits only server-verified matching access.
+- Live notification inbox in the console bell; sample pop-up alerts removed.
+- Company details form reads and saves through the existing branding functions.
+- Drawn digital signature on job completion; completion without a drawn signature is refused in the UI.
+
+### Tested (2026-12-08, sandbox browser + unit suite 59/59)
+- Main address and three entrances show only their own sign-in; signed-out console returns to `/stgl`.
+- Bell shows the real (empty) inbox.
+- Company details load; save and signed job completion verified as rolled-back dry runs only.
+- Super Admin lands on People & invitations.
+
+### Pending
+- Super Admin sign-out returning to `/super-admin`: implemented and unit-tested, browser confirmation not obtained.
+- Real company-details save and real signed job completion by an authorized user.
+- Separate approved people signing in at each entrance (one account currently holds all four leadership roles by owner decision; to be split later).
+- Remove the temporary agent test account's STGL Owner / Super Admin access (`agent-test+ccb8c862@example.com`) — **blocked 2026-12-09: hosted database paused, workspace out of Cloud credits**.
+- Real-device push and APK checks.
 
 ## Calendar checkpoint — December 2
 

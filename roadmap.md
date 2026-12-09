@@ -17,7 +17,10 @@ Current checkpoint and test checklist: `docs/backend-implementation/08-calendar-
 - [ ] Real-account signup/confirmation/invitation, leadership grant/revoke and cross-portal permissions acceptance — requires approved accounts/test assignments.
 - [ ] Real report-media upload/view, repair approval and live printable cards E2E acceptance; earlier interfaces installed but not fully validated.
 - [x] Printable job card page reads real repair cards (staff or client session) — installed; signed-in print check pending approved accounts.
-- [ ] Finish staff report navigation and digital signatures.
+- [x] Staff report navigation and drawn digital signatures — installed; dry-run checked, real signed completion pending.
+- [x] Separate sign-in addresses (`/client`, `/stgl`, `/super-admin`), main address opens Client sign-in — browser-checked 2026-12-08.
+- [x] Live notification inbox in the bell; company details form — installed; real save pending.
+- [ ] Remove temporary agent test account access and confirm Super Admin sign-out in a browser — hosted database paused (Cloud credits required).
 - [ ] Finish equipment upload/import/transfer/completion interfaces against validated existing functions.
 - [ ] Connect remaining demo dashboard/client/store/financial surfaces to real authorized data.
 - [ ] Complete live dashboards, notification inbox/settings and Super Admin operational coverage.

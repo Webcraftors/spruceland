@@ -31,6 +31,7 @@ import { Route as AppOrdersRouteImport } from './routes/_app.orders'
 import { Route as AppPermissionsRouteImport } from './routes/_app.permissions'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppTeamRouteImport } from './routes/_app.team'
+import { Route as ClientSlugRouteImport } from './routes/client_.$slug'
 import { Route as ClientAppRouteImport } from './routes/client_.app'
 import { Route as JobcardIdRouteImport } from './routes/jobcard.$id'
 import { Route as AppClientTicketsIndexRouteImport } from './routes/_app.client-tickets.index'
@@ -158,6 +159,11 @@ const AppTeamRoute = AppTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => AppRoute,
 } as any)
+const ClientSlugRoute = ClientSlugRouteImport.update({
+  id: '/client_/$slug',
+  path: '/client/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ClientAppRoute = ClientAppRouteImport.update({
   id: '/client_/app',
   path: '/client/app',
@@ -269,6 +275,7 @@ export interface FileRoutesByFullPath {
   '/permissions': typeof AppPermissionsRoute
   '/settings': typeof AppSettingsRoute
   '/team': typeof AppTeamRoute
+  '/client/$slug': typeof ClientSlugRoute
   '/client/app': typeof ClientAppRouteWithChildren
   '/jobcard/$id': typeof JobcardIdRoute
   '/client-tickets/$id': typeof AppClientTicketsIdRoute
@@ -309,6 +316,7 @@ export interface FileRoutesByTo {
   '/permissions': typeof AppPermissionsRoute
   '/settings': typeof AppSettingsRoute
   '/team': typeof AppTeamRoute
+  '/client/$slug': typeof ClientSlugRoute
   '/jobcard/$id': typeof JobcardIdRoute
   '/client-tickets/$id': typeof AppClientTicketsIdRoute
   '/clients/$id': typeof AppClientsIdRoute
@@ -350,6 +358,7 @@ export interface FileRoutesById {
   '/_app/permissions': typeof AppPermissionsRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/team': typeof AppTeamRoute
+  '/client_/$slug': typeof ClientSlugRoute
   '/client_/app': typeof ClientAppRouteWithChildren
   '/jobcard/$id': typeof JobcardIdRoute
   '/_app/client-tickets/$id': typeof AppClientTicketsIdRoute
@@ -392,6 +401,7 @@ export interface FileRouteTypes {
     | '/permissions'
     | '/settings'
     | '/team'
+    | '/client/$slug'
     | '/client/app'
     | '/jobcard/$id'
     | '/client-tickets/$id'
@@ -432,6 +442,7 @@ export interface FileRouteTypes {
     | '/permissions'
     | '/settings'
     | '/team'
+    | '/client/$slug'
     | '/jobcard/$id'
     | '/client-tickets/$id'
     | '/clients/$id'
@@ -472,6 +483,7 @@ export interface FileRouteTypes {
     | '/_app/permissions'
     | '/_app/settings'
     | '/_app/team'
+    | '/client_/$slug'
     | '/client_/app'
     | '/jobcard/$id'
     | '/_app/client-tickets/$id'
@@ -500,6 +512,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   StglRoute: typeof StglRoute
   SuperAdminRoute: typeof SuperAdminRoute
+  ClientSlugRoute: typeof ClientSlugRoute
   ClientAppRoute: typeof ClientAppRouteWithChildren
   JobcardIdRoute: typeof JobcardIdRoute
   ApiPublicPortalInvitationsRoute: typeof ApiPublicPortalInvitationsRoute
@@ -662,6 +675,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/team'
       preLoaderRoute: typeof AppTeamRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/client_/$slug': {
+      id: '/client_/$slug'
+      path: '/client/$slug'
+      fullPath: '/client/$slug'
+      preLoaderRoute: typeof ClientSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/client_/app': {
       id: '/client_/app'
@@ -893,6 +913,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   StglRoute: StglRoute,
   SuperAdminRoute: SuperAdminRoute,
+  ClientSlugRoute: ClientSlugRoute,
   ClientAppRoute: ClientAppRouteWithChildren,
   JobcardIdRoute: JobcardIdRoute,
   ApiPublicPortalInvitationsRoute: ApiPublicPortalInvitationsRoute,

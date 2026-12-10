@@ -1,11 +1,12 @@
 import { clientAuth } from "@/lib/client-auth";
 import { readPortalAccess, clientOrganizations } from "@/lib/portal-access";
+import { organizationsForEntrance } from "@/lib/client-entrance";
 import type { ClientSession } from "@/domain/types";
 
-export async function resolveClientSession(selection?: { clientId?: string; locationId?: string }): Promise<ClientSession | null> {
+export async function resolveClientSession(selection?: { clientId?: string; locationId?: string; slug?: string | null }): Promise<ClientSession | null> {
   const access = await readPortalAccess(clientAuth);
   if (!access) return null;
-  const organizations = clientOrganizations(access);
+  const organizations = organizationsForEntrance(clientOrganizations(access), selection?.slug ?? null);
   const org = organizations.find(o => o.id === selection?.clientId) ?? organizations[0];
   if (!org) return null;
   const location = org.locations.find(l => l.id === selection?.locationId) ?? org.locations[0];

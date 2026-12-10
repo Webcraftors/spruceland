@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { clientSessionRepo } from "@/repositories/portal-repo";
 import { resolveClientSession } from "@/lib/client-session";
 import { clientAuth } from "@/lib/client-auth";
+import { readClientEntrance } from "@/lib/client-entrance";
 import { pageMeta } from "@/lib/meta";
 import { ClientSessionCtx } from "@/components/portal/shared";
 import { cn } from "@/lib/utils";
@@ -13,8 +14,9 @@ export const Route = createFileRoute("/client_/app")({
   head: () => pageMeta("Client workspace — Spruceland IQ", "Your authorized company and store workspace."),
   beforeLoad: async () => {
     const selection = clientSessionRepo.get();
-    const clientSession = await resolveClientSession(selection ? { clientId: selection.clientId, ...(selection.locationId ? { locationId: selection.locationId } : {}) } : undefined);
-    if (!clientSession) throw redirect({ to: "/client", replace: true });
+    const slug = readClientEntrance();
+    const clientSession = await resolveClientSession({ slug, ...(selection ? { clientId: selection.clientId, ...(selection.locationId ? { locationId: selection.locationId } : {}) } : {}) });
+    if (!clientSession) throw slug ? redirect({ to: "/client/$slug", params: { slug }, replace: true }) : redirect({ to: "/client", replace: true });
     clientSessionRepo.set(clientSession);
     return { clientSession };
   },
@@ -34,7 +36,7 @@ function ClientLayout() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const path = useRouterState({ select: r => r.location.pathname });
-  const signOut = async () => { await queryClient.cancelQueries(); queryClient.clear(); clientSessionRepo.set(null); await clientAuth.auth.signOut(); await navigate({ to: "/client", replace: true }); };
+  const signOut = async () => { await queryClient.cancelQueries(); queryClient.clear(); clientSessionRepo.set(null); await clientAuth.auth.signOut(); const slug = readClientEntrance(); if (slug) await navigate({ to: "/client/$slug", params: { slug }, replace: true }); else await navigate({ to: "/client", replace: true }); };
   const active = (to: string, exact?: boolean) => exact ? path === to || path === to + "/" : path.startsWith(to);
 
   return (

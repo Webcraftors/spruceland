@@ -1,6 +1,6 @@
 # Spruceland IQ — Eight-stage development tracker
 
-Updated: 2026-12-09. The live database is the source of truth; repository migrations are not a complete baseline.
+Updated: 2026-12-10. The live database is the source of truth; repository migrations are not a complete baseline.
 
 ## Status definitions
 - **Installed:** implementation exists; this does not imply acceptance testing has passed.
@@ -17,6 +17,29 @@ Updated: 2026-12-09. The live database is the source of truth; repository migrat
 | 6 | Notifications, dashboards, settings, Super Admin | Email/push dispatchers, inbox/outbox backend; invitation sending | Prior email-provider acceptance reported | Real-device push; live dashboard/inbox/settings and Super Admin acceptance; calendar automation approval and validation |
 | 7 | Portal UI and native apps | STGL Owner/staff console, Client portal, Super Admin access foundations; two Capacitor flavors with shared web UI | Android pipeline success reported by owner; historical UI/unit checks | Real-account departmental permissions; desktop/mobile review; APK calendar and lifecycle acceptance |
 | 8 | Production acceptance and release | Build workflow and handover documentation | No complete production acceptance claim | Full schema backup; Dev/Staging/Prod separation; security/acceptance matrix; release approval |
+
+## Synchronization checkpoint — December 10 (portal backend + Client 360 roadmap)
+
+Full reconciliation: [09-portal-client360-reconciliation.md](09-portal-client360-reconciliation.md).
+
+### Installed (owner-reported backend; not re-verified here — hosted database paused)
+- AUDIT-01, PORTAL-01, PORTAL-02-A/B, PORTAL-02-C1/C2/C3.
+- Functions `get_client_portal_access`, `get_client_portal_configuration`, `save_client_portal_configuration`, `can_manage_client_portal`, `enforce_client_portal_configuration`; `get_portal_access` preserved.
+
+### Tested (owner-reported)
+- PORTAL-02-C4-A 26/26, C4-B 45/45, C4-C 40/40, C5-A 42/42.
+- Frontend unit suite 59/59 re-run 2026-12-10 (this session).
+
+### Pending
+- PORTAL-02-C5-B runtime concurrency; PORTAL-02-C5-C final validation.
+- PORTAL-02-D frontend integration — **not started; awaiting explicit instruction**. Frontend still calls `get_portal_access` only; generated types do not yet include the five new functions.
+- Temporary agent test account access removal, Super Admin sign-out browser check — database paused.
+
+### Updated development sequence
+1. PORTAL-02-C5-B → 2. PORTAL-02-C5-C → 3. PORTAL-02-D → 4. CLIENT-360-A → 5. CLIENT-360-B → 6. CLIENT-360-C → 7. PORTAL-03-A → 8. PORTAL-03-B → 9. PORTAL-03-C → 10. CAL-D5-C3 → 11. remaining operational/financial/inventory/HR/ERP → 12. final MVP integration, security testing, APK deployment.
+
+### Standing gates (added)
+No independent migrations; no edits to validated SQL functions; corporate portals stay inactive; maintenance scheduler stays off; no later stage begins without explicit instruction; no mock data in place of operational records.
 
 ## Portal entrances checkpoint — December 8–9
 

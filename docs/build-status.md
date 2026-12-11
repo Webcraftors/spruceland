@@ -11,6 +11,12 @@
 - Live notification inbox, company details form and drawn digital signature installed; saves checked as dry runs only.
 - **Blocker:** the hosted database is paused because the workspace has no Cloud credits. Sign-in, data and email delivery do not work until credits are added and the database is resumed. Temporary test-account access removal is waiting on this.
 
+## Update — December 11, 2026
+- Installed without database changes: dedicated company sign-in addresses `/client/{slug}` (no company list, invitation-only, no fixed Yalelo branding on the web) and move-equipment-between-sites on Equipment & ZMA (existing `transfer_equipment`).
+- Tested: unit suite and signed-out browser checks only. Not tested: anything signed in — the hosted database is still paused (Cloud credits required).
+- Still waiting on the database: per-company branding/activation from portal configuration, temporary test-account access removal, Super Admin sign-out check, real company-details save, real signed job completion, live equipment move.
+- Not built on purpose: bulk equipment import screen — the validated import function's row format is not documented in this repository and must be read from the running database first.
+
 ## Historical build snapshot — November 25, 2026
 
 ## How to build and download the APKs

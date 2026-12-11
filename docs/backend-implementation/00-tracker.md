@@ -92,3 +92,12 @@ No independent migrations; no edits to validated SQL functions; corporate portal
 
 ## Safeguards
 No duplicate backend functions, changes to validated database structures, new grants or permission policies, or activation of calendar automation without approval. Keep installed, tested and pending states separate. Preserve staff-owned breakdown email drafts.
+
+## Checkpoint — 2026-12-11 (frontend only; database paused, no migrations, no validated function changed)
+| Item | Installed | Tested | Pending |
+|---|---|---|---|
+| PORTAL-02-D `/client/{slug}` entrance | Yes — slug-scoped access, no company picker, invitation-only on dedicated addresses | Unit rules; signed-out browser check | Configuration-driven branding/activation, configuration screen, signed-in acceptance |
+| Equipment move between sites | Yes — Equipment & ZMA, existing `transfer_equipment` with record-version check | Unit rules only | Live move by an authorized account |
+| Bulk equipment import UI | No | — | Confirm row format of `create_equipment_import` from the running database first |
+| Test-account access removal, Super Admin sign-out, real saves | — | — | Database must be running |
+| Calendar automation | Disabled, untouched | — | Owner approval |

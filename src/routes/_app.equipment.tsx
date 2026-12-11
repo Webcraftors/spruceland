@@ -9,6 +9,7 @@ import { FormDialog } from "@/components/live/FormDialog";
 import { MaintenanceSchedule } from "@/components/live/MaintenanceSchedule";
 import { supabase } from "@/integrations/supabase/client";
 import type { CalendarRpc } from "@/lib/maintenance-calendar";
+import { transferDestinations, transferProblem, type TransferLocation } from "@/lib/equipment-transfer";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 const staffCalendarRpc: CalendarRpc = async (name, args) => (supabase.rpc as any)(name, args);
@@ -46,15 +47,23 @@ function EquipmentPage() {
     return { actorId: org, userId: String(access["user_id"]), owners };
   });
   const selectedOwner = ownerId || scope.data?.owners.find(owner => owner.id !== scope.data?.actorId)?.id || scope.data?.owners[0]?.id || "";
-  const eq = useLive<{ list: Row[]; compliance: Row[] }>(async (org) => {
-    if (!org || !selectedOwner) return { list: [], compliance: [] };
+  const eq = useLive<{ list: Row[]; compliance: Row[]; locations: TransferLocation[] }>(async (org) => {
+    if (!org || !selectedOwner) return { list: [], compliance: [], locations: [] };
     const [list, compliance] = await Promise.all([
       call<Row[]>("list_equipment", { p_actor_organization_id: org, p_owner_organization_id: selectedOwner, p_limit: 500, p_offset: 0 }),
       call<Row[]>("list_equipment_compliance_status", { p_actor_organization_id: org, p_owner_organization_id: selectedOwner, p_due_within_days: 60 }),
     ]);
-    return { list: list ?? [], compliance: compliance ?? [] };
+    // Sites are only listed for people allowed to manage that company's locations; without that, moving is simply not offered.
+    let locations: TransferLocation[] = [];
+    try { locations = ((await call<Row[]>("get_managed_locations", { p_organization_id: selectedOwner })) ?? []).map(l => ({ id: String(l["id"]), name: String(l["name"]), status: String(l["status"]), city: l["city"] ?? null })); }
+    catch (error) { if (!(error instanceof Error) || !/permission|denied/i.test(error.message)) throw error; }
+    return { list: list ?? [], compliance: compliance ?? [], locations };
   }, [selectedOwner]);
   const [verifying, setVerifying] = useState<Row | null>(null);
+  const [moving, setMoving] = useState<Row | null>(null);
+  const sites = eq.loading ? [] : eq.data?.locations ?? [];
+  const siteName = (id: unknown) => sites.find(l => l.id === id)?.name;
+  const destinations = transferDestinations(sites, moving?.["location_id"]);
   const comp = new Map((eq.loading ? [] : eq.data?.compliance ?? []).map((c) => [c["equipment_id"], c]));
   const list = (eq.loading ? [] : eq.data?.list ?? []).filter((e) => `${e["equipment_name"]} ${e["serial_number"]} ${e["asset_tag"] ?? ""}`.toLowerCase().includes(q.toLowerCase()));
   const count = (s: string) => (eq.loading ? [] : eq.data?.compliance ?? []).filter((c) => c["compliance_status"] === s).length;
@@ -81,13 +90,31 @@ function EquipmentPage() {
             <li key={e["id"]} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <div className="min-w-0">
                 <p className="text-xs font-bold">{e["equipment_name"]} <span className="font-normal text-muted-foreground">S/N {e["serial_number"]}</span> <Pill>{e["lifecycle_status"]}</Pill></p>
+                {siteName(e["location_id"]) && <p className="text-[11px] text-muted-foreground">Site: {siteName(e["location_id"])}</p>}
                 <p className="text-[11px] text-muted-foreground">ZMA: {c ? <><Pill tone={tone(c["compliance_status"]) as any}>{String(c["compliance_status"]).replace("_", " ")}</Pill> {c["valid_until"] && `until ${c["valid_until"]}`}</> : "no record"}</p>
               </div>
-              <Button size="sm" variant="outline" className="h-7 text-[11px]" onClick={() => setVerifying(e)}>Record ZMA verification</Button>
+              <div className="flex flex-wrap gap-1.5">
+                {transferDestinations(sites, e["location_id"]).length > 0 && <Button size="sm" variant="ghost" className="h-7 text-[11px]" onClick={() => setMoving(e)}>Move site</Button>}
+                <Button size="sm" variant="outline" className="h-7 text-[11px]" onClick={() => setVerifying(e)}>Record ZMA verification</Button>
+              </div>
             </li>); })}
         </ul>
       </LiveBlock>
       {scope.data && selectedOwner && <MaintenanceSchedule rpc={staffCalendarRpc} actorId={scope.data.actorId} ownerId={selectedOwner} audience="staff" userId={scope.data.userId} />}
+      <FormDialog open={!!moving} title={`Move ${moving?.["equipment_name"] ?? "equipment"} · S/N ${moving?.["serial_number"] ?? "—"}`} onClose={() => setMoving(null)}
+        fields={[{ name: "to", label: `Move to (now at ${siteName(moving?.["location_id"]) ?? "no site"})`, type: "select", required: true, options: destinations.map(l => ({ value: l.id, label: l.city ? `${l.name} · ${l.city}` : l.name })) },
+          { name: "reason", label: "Reason for the move", required: true }]}
+        onSubmit={async (v) => {
+          try {
+            if (!moving) throw new Error("Select equipment before moving it.");
+            const problem = transferProblem({ destinationId: v["to"] ?? "", reason: v["reason"] ?? "", currentLocationId: moving["location_id"], locations: sites });
+            if (problem) throw new Error(problem);
+            const org = await myOrganizationId();
+            if (!org) throw new Error("Please sign in again.");
+            await call("transfer_equipment", { p_actor_organization_id: org, p_equipment_id: moving["id"], p_destination_location_id: v["to"], p_expected_record_version: moving["record_version"], p_reason: (v["reason"] ?? "").trim() });
+            toast.success("Equipment moved"); void eq.reload();
+          } catch (e) { toast.error((e as Error).message); throw e; }
+        }} />
       <FormDialog open={!!verifying} title={`ZMA verification · ${verifying?.["serial_number"] ?? ""}`} onClose={() => setVerifying(null)}
         fields={[{ name: "on", label: "Verified on", type: "date", required: true }, { name: "until", label: "Valid until", type: "date", required: true },
           { name: "outcome", label: "Outcome", type: "select", required: true, options: [{ value: "passed", label: "Passed" }, { value: "conditional", label: "Conditional" }, { value: "failed", label: "Failed" }] },

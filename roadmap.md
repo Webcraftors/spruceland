@@ -15,7 +15,7 @@ Current checkpoint and test checklist: `docs/backend-implementation/08-calendar-
 
 ## Agreed sequence (2026-12-10) — do not start a step without explicit instruction
 - [ ] PORTAL-02-C5-B runtime concurrency, then C5-C final validation — owner's SQL validation process.
-- [ ] PORTAL-02-D dedicated portal frontend (`/client/{slug}`, branding, activation, no company picker).
+- [~] PORTAL-02-D dedicated portal frontend — installed 2026-12-11: `/client/{slug}` entrance, no company picker or fixed Yalelo branding on the web, invitation-only (no account creation) on dedicated addresses; browser-checked signed out, unit-tested. Pending: branding and activation from `get_client_portal_configuration` / `get_client_portal_access` (generated types need refreshing, database paused), portal configuration screen, signed-in acceptance.
 - [ ] CLIENT-360-A profiles → B history/bulk import → C invitations/account linking.
 - [ ] PORTAL-03-A/B/C public customer backend, hybrid onboarding, public STGL APK.
 - [ ] CAL-D5-C3 → remaining ERP modules → final MVP integration/security/APK deployment.
@@ -29,7 +29,7 @@ Current checkpoint and test checklist: `docs/backend-implementation/08-calendar-
 - [x] Separate sign-in addresses (`/client`, `/stgl`, `/super-admin`), main address opens Client sign-in — browser-checked 2026-12-08.
 - [x] Live notification inbox in the bell; company details form — installed; real save pending.
 - [ ] Remove temporary agent test account access and confirm Super Admin sign-out in a browser — hosted database still paused 2026-12-10 (Cloud credits required). Unit suite 59/59 re-run 2026-12-10.
-- [ ] Finish equipment upload/import/transfer/completion interfaces against validated existing functions.
+- [~] Equipment interfaces — move-between-sites installed 2026-12-11 on Equipment & ZMA using existing `transfer_equipment` and `get_managed_locations` (unit-tested rules; live move untested, database paused). Pending: documents/images upload, bulk import (row format must be confirmed from the validated import function before any screen is built), maintenance completion.
 - [ ] Connect remaining demo dashboard/client/store/financial surfaces to real authorized data.
 - [ ] Complete live dashboards, notification inbox/settings and Super Admin operational coverage.
 - [ ] Physical APK/calendar/push acceptance — devices and published UI required; Android pipeline success owner-reported.

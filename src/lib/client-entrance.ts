@@ -22,3 +22,8 @@ export function rememberClientEntrance(slug: string | null) {
 export function readClientEntrance(): string | null {
   try { return normalizeClientSlug(localStorage.getItem(KEY)); } catch { return null; }
 }
+
+/** Dedicated company addresses are invitation-only; open account creation stays on the shared address until the public app exists. */
+export function entranceAllowsSignup(slug: string | null): boolean {
+  return slug === null;
+}

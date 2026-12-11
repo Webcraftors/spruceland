@@ -8,7 +8,7 @@ import yalelo from "@/assets/brand/yalelo_logo.png.asset.json";
 import { appFlavor } from "@/lib/push/native";
 
 export type SplashBrand = "stgl" | "yalelo";
-export interface SplashOptions { name?: string; subtitle?: string; brand?: SplashBrand }
+export interface SplashOptions { name?: string; subtitle?: string; brand?: SplashBrand; logoUrl?: string; brandName?: string }
 
 /** Minimum time the loading screen stays up, per brand requirement. */
 export const SPLASH_MIN_MS = 5000;
@@ -67,10 +67,10 @@ export function SplashHost() {
         <div role="status" aria-label="Loading" className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background bg-cover bg-bottom px-8 animate-in fade-in"
           style={{ backgroundImage: `url(${bg.url})` }}>
           <div className="flex items-center gap-4">
-            {brand === "yalelo" && <img src={yalelo.url} alt="Yalelo" className="h-24 w-24 sm:h-28 sm:w-28 rounded-3xl shadow-lg" />}
+             {active.logoUrl ? <img src={active.logoUrl} alt={active.brandName ?? "Client"} className="h-24 w-24 sm:h-28 sm:w-28 rounded-3xl object-contain shadow-lg" /> : brand === "yalelo" && <img src={yalelo.url} alt="Yalelo" className="h-24 w-24 sm:h-28 sm:w-28 rounded-3xl shadow-lg" />}
             <img src={stgl.url} alt="Spruceland Technologies" className="h-24 w-24 sm:h-28 sm:w-28 rounded-3xl shadow-lg" />
           </div>
-          <p className="mt-6 text-sm font-semibold text-foreground">{brand === "yalelo" ? "Yalelo × Spruceland" : "Spruceland IQ"}</p>
+           <p className="mt-6 text-sm font-semibold text-foreground">{active.brandName ? `${active.brandName} × Spruceland` : brand === "yalelo" ? "Yalelo × Spruceland" : "Spruceland IQ"}</p>
           <p className="text-xs text-muted-foreground">{active.subtitle ?? "Preparing your workspace…"}</p>
           <div className="mt-6 w-full max-w-xs">
             <Progress value={pct} className="h-2" />
@@ -82,7 +82,7 @@ export function SplashHost() {
         <DialogContent className="max-w-sm text-center">
           <DialogHeader className="items-center">
             <div className="flex gap-2 justify-center">
-              {welcome?.brand === "yalelo" && <img src={yalelo.url} alt="" className="h-12 w-12 rounded-xl" />}
+               {welcome?.logoUrl ? <img src={welcome.logoUrl} alt="" className="h-12 w-12 rounded-xl object-contain" /> : welcome?.brand === "yalelo" && <img src={yalelo.url} alt="" className="h-12 w-12 rounded-xl" />}
               <img src={stgl.url} alt="" className="h-12 w-12 rounded-xl" />
             </div>
             <DialogTitle className="pt-2">Welcome, {welcome?.name?.split(" ")[0]}!</DialogTitle>

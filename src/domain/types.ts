@@ -33,8 +33,15 @@ export interface Asset {
   zmaCertificate: string;
 }
 
+export interface ClientPortalBranding {
+  portalName?: string | null;
+  logoUrl?: string | null;
+  primaryColor?: string | null;
+}
+
 export interface ClientSession {
   userId?: string;
+  portalBranding?: ClientPortalBranding | null;
   locationId?: string;
   canInvite?: boolean;
   clientId: string;

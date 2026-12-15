@@ -1,6 +1,6 @@
 # Spruceland IQ — Eight-stage development tracker
 
-Updated: 2026-12-10. The live database is the source of truth; repository migrations are not a complete baseline.
+Updated: 2026-12-15. The live database is the source of truth; repository migrations are not a complete baseline.
 
 ## Status definitions
 - **Installed:** implementation exists; this does not imply acceptance testing has passed.
@@ -32,7 +32,7 @@ Full reconciliation: [09-portal-client360-reconciliation.md](09-portal-client360
 
 ### Pending
 - PORTAL-02-C5-B runtime concurrency; PORTAL-02-C5-C final validation.
-- PORTAL-02-D frontend integration — **not started; awaiting explicit instruction**. Frontend still calls `get_portal_access` only; generated types do not yet include the five new functions.
+- PORTAL-02-D frontend integration — **partially installed**: dedicated invitation-only entrances and safe optional branding presentation. Frontend still calls `get_portal_access`; dedicated configuration/activation function contracts and generated types need the running database.
 - Temporary agent test account access removal, Super Admin sign-out browser check — database paused.
 
 ### Updated development sequence
@@ -101,3 +101,24 @@ No duplicate backend functions, changes to validated database structures, new gr
 | Bulk equipment import UI | No | — | Confirm row format of `create_equipment_import` from the running database first |
 | Test-account access removal, Super Admin sign-out, real saves | — | — | Database must be running |
 | Calendar automation | Disabled, untouched | — | Owner approval |
+
+
+## Checkpoint — December 15, 2026 (frontend only)
+
+### Installed
+- Client home and ticket lists share authorized report reads with identity/company/site cache keys, retry and explicit stale-report warning on refresh failure.
+- Removed local ticket/equipment/calendar fallback records from all client operational routes; profile no longer publishes sample company contacts/help-desk numbers.
+- Breakdown reporting uses existing reporting/media functions only; equipment loading failure is distinct from an empty registered-equipment list and can be retried.
+- Safe optional branding from the authenticated selected organization flows to workspace colors, logo and welcome splash. Neutral defaults remain when fields are absent.
+
+### Tested
+- 73/73 unit tests passed; regression checks include separate cache entries, no local-data fallback, rejection propagation and safe branding values.
+- Signed-out `/`, `/client/yalelo`, `/stgl`, `/super-admin` at 1001×555 and 390×844: correct entrances, no horizontal overflow, no browser runtime errors.
+- **Mocked-network browser dry run only:** sign-in → configured workspace/report → tickets → refresh failure/retry → ZMA schedule → profile → dedicated-address sign-out, desktop and phone sizes. No real account, database save, permission enforcement or email/push delivery was verified by this dry run.
+- Latest preview compilation: build OK.
+
+### Pending / unchanged gates
+- Dedicated `get_client_portal_access` / `get_client_portal_configuration` integration and configuration management await validated signatures/results and refreshed generated types from the running backend. Optional presentation is not proof of database-configured branding or activation enforcement.
+- Database was previously reported paused; no resume or live query attempted in this session. Real accounts, saves, temporary test-account access removal and live transfer/signature acceptance remain blocked.
+- Physical phone/push acceptance, company particulars, Client 360, public onboarding and remaining ERP work remain pending.
+- No migrations, validated SQL edits, corporate portal activation, calendar automation or provider changes.

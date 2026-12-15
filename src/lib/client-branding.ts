@@ -7,7 +7,7 @@ const text = (value: unknown): string | null => typeof value === "string" && val
 /** Only safe web image URLs are persisted into the locally cached session. */
 export function safePortalLogoUrl(value: unknown): string | null {
   const raw = text(value);
-  if (!raw) return null;
+  if (!raw || /[\\\u0000-\u0020]/.test(raw)) return null;
   if (raw.startsWith("/") && !raw.startsWith("//") && !raw.includes("..")) return raw;
   try {
     const url = new URL(raw);

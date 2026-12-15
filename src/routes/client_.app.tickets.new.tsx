@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { clientAuth } from "@/lib/client-auth";
 import { uploadReportMedia } from "@/lib/repair-records";
 import { validateReportMedia } from "@/lib/report-media";
@@ -10,9 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { listLiveScales, reportLiveBreakdown, type LiveScale } from "@/lib/client-breakdowns";
-import { ticketsRepo } from "@/repositories/portal-repo";
 import { usePortalSession, Card } from "@/components/portal/shared";
-import { assetsForSite, departmentsFor } from "@/data/portal";
+import { Input } from "@/components/ui/input";
 import { FAULT_CATEGORIES, PRIORITIES, type Attachment, type FaultCategory, type TicketPriority } from "@/domain/types";
 import { pageMeta } from "@/lib/meta";
 import { cn } from "@/lib/utils";
@@ -25,10 +25,20 @@ export const Route = createFileRoute("/client_/app/tickets/new")({
 function NewTicket() {
   const { session: s } = usePortalSession();
   const navigate = useNavigate();
-  const demoAssets = useMemo(() => assetsForSite(s.clientId, s.site), [s.clientId, s.site]);
+  const queryClient = useQueryClient();
   const [liveAssets, setLiveAssets] = useState<LiveScale[] | null>(null);
-  useEffect(() => { if (s.userId) listLiveScales(s.clientId, s.locationId).then(setLiveAssets).catch(() => setLiveAssets([])); }, [s.userId, s.clientId, s.locationId]);
-  const assets: typeof demoAssets = s.userId ? ((liveAssets ?? []) as unknown as typeof demoAssets) : demoAssets;
+  const [equipmentError, setEquipmentError] = useState("");
+  const [equipmentLoading, setEquipmentLoading] = useState(true);
+  const [equipmentAttempt, setEquipmentAttempt] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    setEquipmentLoading(true); setEquipmentError(""); setLiveAssets(null); setAssetId("");
+    listLiveScales(s.clientId, s.locationId).then(data => { if (!cancelled) setLiveAssets(data); })
+      .catch(() => { if (!cancelled) setEquipmentError("Equipment could not be loaded. Please try again."); })
+      .finally(() => { if (!cancelled) setEquipmentLoading(false); });
+    return () => { cancelled = true; };
+  }, [s.clientId, s.locationId, equipmentAttempt]);
+  const assets = liveAssets ?? [];
   const [assetId, setAssetId] = useState("");
   const [department, setDepartment] = useState(s.department);
   const [fault, setFault] = useState<FaultCategory | "">("");
@@ -59,28 +69,18 @@ function NewTicket() {
     e.preventDefault();
     if (!asset || !fault || description.trim().length < 5) { toast.error("Choose the scale, the fault and describe the problem."); return; }
     setBusy(true);
-    if (s.userId) {
-      try {
+    try {
         requestKey.current ??= crypto.randomUUID();
         const report = savedReportId.current ? { id: savedReportId.current } : await reportLiveBreakdown({ organizationId: s.clientId, equipmentId: asset.id, locationId: s.locationId, fault, priority, requestKey: requestKey.current,
           contactName: s.employeeName, description: `${asset.make} ${asset.model} (S/N ${asset.serial}) · ${department}\n${description.trim()}` });
         if (!report?.id) throw new Error("The report could not be saved.");
         savedReportId.current = report.id;
+        void queryClient.invalidateQueries({ queryKey: ["client-reports", s.userId, s.clientId] });
         for (const f of files) await uploadReportMedia(clientAuth, report.id, f.id, f.file);
         toast.success("Breakdown reported. Spruceland has been notified.");
         navigate({ to: "/client/app/tickets/$id", params: { id: report.id } });
-      } catch (err) { toast.error((err as Error).message); setBusy(false); }
-      return;
-    }
-    const t = await ticketsRepo.create({
-      clientId: s.clientId, clientName: s.clientName, site: s.site, department,
-      asset: { id: asset.id, make: asset.make, model: asset.model, serial: asset.serial, type: asset.type },
-      fault, priority, description: description.trim(),
-      attachments: files.map(({ file, ...f }) => ({ ...f, preview: undefined })),
-      reportedBy: { name: s.employeeName, employeeRef: s.employeeRef },
-    });
-    toast.success(`Ticket ${t.id} raised. Spruceland has been notified.`);
-    navigate({ to: "/client/app/tickets/$id", params: { id: t.id } });
+    } catch (err) { toast.error(err instanceof Error ? err.message : "The report could not be saved."); }
+    finally { setBusy(false); }
   };
 
   return (
@@ -95,11 +95,13 @@ function NewTicket() {
 
       <div className="space-y-2">
         <Label>Which scale?</Label>
-        <Select value={assetId} onValueChange={v => { setAssetId(v); const a = assets.find(x => x.id === v); if (a?.department) setDepartment(a.department); }}>
+        <Select disabled={equipmentLoading || !!equipmentError || busy} value={assetId} onValueChange={v => { setAssetId(v); const a = assets.find(x => x.id === v); if (a?.department) setDepartment(a.department); }}>
           <SelectTrigger className="h-12"><SelectValue placeholder="Select equipment" /></SelectTrigger>
           <SelectContent>{assets.map(a => <SelectItem key={a.id} value={a.id}>{a.make} {a.model} · {a.department} · {a.serial}</SelectItem>)}</SelectContent>
         </Select>
-        {s.userId && liveAssets?.length === 0 && <p className="text-xs text-muted-foreground">No scales are registered at your store yet. Ask Spruceland to add them under Equipment & ZMA.</p>}
+        {equipmentLoading && <p role="status" className="text-xs text-muted-foreground">Loading equipment…</p>}
+        {equipmentError && <div className="space-y-2"><p role="alert" className="text-xs text-destructive">{equipmentError}</p><Button type="button" variant="outline" size="sm" onClick={() => setEquipmentAttempt(n => n + 1)}>Try again</Button></div>}
+        {!equipmentLoading && !equipmentError && liveAssets?.length === 0 && <p className="text-xs text-muted-foreground">No scales are registered at your store yet. Ask Spruceland to add them under Equipment & ZMA.</p>}
         {asset && (
           <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted/50 p-3 text-xs">
             <Field k="Make" v={asset.make} /><Field k="Model" v={asset.model} /><Field k="Serial no." v={asset.serial} /><Field k="Type" v={`${asset.type} · ${asset.capacity}`} />
@@ -109,23 +111,20 @@ function NewTicket() {
 
       <div className="space-y-2">
         <Label>Department</Label>
-        <Select value={department} onValueChange={setDepartment}>
-          <SelectTrigger className="h-12"><SelectValue /></SelectTrigger>
-          <SelectContent>{departmentsFor(s.clientId).map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent>
-        </Select>
+        <Input aria-label="Department" value={department} onChange={event => setDepartment(event.target.value)} disabled={busy} />
       </div>
 
       <div className="space-y-2">
         <Label>What's wrong?</Label>
         <div className="flex flex-wrap gap-2">
-          {FAULT_CATEGORIES.map(f => <button type="button" key={f} onClick={() => setFault(f)} className={cn("rounded-full border px-3 h-8 text-xs", fault === f ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border")}>{f}</button>)}
+          {FAULT_CATEGORIES.map(f => <Button variant="outline" type="button" key={f} onClick={() => setFault(f)} className={cn("rounded-full border px-3 h-8 text-xs", fault === f ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border")}>{f}</Button>)}
         </div>
       </div>
 
       <div className="space-y-2">
         <Label>How badly is it affecting work?</Label>
         <div className="grid grid-cols-4 gap-2">
-          {PRIORITIES.map(p => <button type="button" key={p} onClick={() => setPriority(p)} className={cn("rounded-lg border h-10 text-xs font-semibold", priority === p ? (p === "Critical" ? "bg-destructive text-destructive-foreground border-destructive" : "bg-primary text-primary-foreground border-primary") : "bg-card border-border")}>{p}</button>)}
+          {PRIORITIES.map(p => <Button variant="outline" type="button" key={p} onClick={() => setPriority(p)} className={cn("rounded-lg border h-10 text-xs font-semibold", priority === p ? (p === "Critical" ? "bg-destructive text-destructive-foreground border-destructive" : "bg-primary text-primary-foreground border-primary") : "bg-card border-border")}>{p}</Button>)}
         </div>
       </div>
 
@@ -140,7 +139,7 @@ function NewTicket() {
           {files.map(f => (
             <div key={f.id} className="relative aspect-square rounded-lg border border-border bg-muted overflow-hidden grid place-items-center">
               {f.preview && f.kind === "image" ? <img src={f.preview} alt={f.name} className="h-full w-full object-cover" /> : <div className="text-center p-1"><Video className="h-5 w-5 mx-auto text-muted-foreground" /><div className="text-[9px] truncate">{f.name}</div></div>}
-              <button type="button" aria-label="Remove" onClick={() => setFiles(p => p.filter(x => x.id !== f.id))} className="absolute top-1 right-1 h-6 w-6 grid place-items-center rounded-full bg-background/90"><X className="h-3 w-3" /></button>
+              <Button variant="ghost" size="icon" type="button" aria-label="Remove" onClick={() => setFiles(p => p.filter(x => x.id !== f.id))} className="absolute top-1 right-1 h-6 w-6 grid place-items-center rounded-full bg-background/90"><X className="h-3 w-3" /></Button>
             </div>
           ))}
           {files.length < 6 && (
@@ -152,7 +151,7 @@ function NewTicket() {
         </div>
       </div>
 
-      <Button type="submit" disabled={busy} className="w-full h-12 text-base font-semibold">Raise ticket</Button>
+      <Button type="submit" disabled={busy || equipmentLoading || !!equipmentError || !asset} className="w-full h-12 text-base font-semibold">Raise ticket</Button>
     </form>
   );
 }

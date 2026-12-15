@@ -33,7 +33,7 @@ export function ClientSignIn({ slug = null }: { slug?: string | null }) {
     if (!session) throw new Error("No client portal access. Accept an invitation or use your approved administrator email.");
     clientSessionRepo.set(session);
     rememberClientEntrance(slug);
-    await runSplash({ name: session.employeeName, brand: yaleloApp ? "yalelo" : "stgl", subtitle: `${session.clientName} · ${session.site.name}` });
+    await runSplash({ name: session.employeeName, brand: yaleloApp ? "yalelo" : "stgl", ...(session.portalBranding?.logoUrl ? { logoUrl: session.portalBranding.logoUrl } : {}), brandName: session.portalBranding?.portalName ?? session.clientName, subtitle: `${session.clientName} · ${session.site.name}` });
     await navigate({ to: "/client/app" });
   }
   async function submit(e: React.FormEvent) {

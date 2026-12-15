@@ -12,6 +12,8 @@ describe("client portal branding", () => {
     expect(safePortalLogoUrl("//evil.example/logo.png")).toBeNull();
     expect(safePortalLogoUrl("http://cdn.example.com/logo.png")).toBeNull();
     expect(safePortalLogoUrl("/client-logo.png")).toBe("/client-logo.png");
+    expect(safePortalLogoUrl("/\\evil.example/logo.png")).toBeNull();
+    expect(safePortalLogoUrl("/\nevil.example/logo.png")).toBeNull();
   });
   it("accepts only three or six digit hex colors", () => {
     expect(safePortalColor("#aB3")).toBe("#aabb33");

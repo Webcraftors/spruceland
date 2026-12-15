@@ -21,6 +21,16 @@ Current checkpoint and test checklist: `docs/backend-implementation/08-calendar-
 - [ ] CAL-D5-C3 → remaining ERP modules → final MVP integration/security/APK deployment.
 - See `docs/backend-implementation/09-portal-client360-reconciliation.md`.
 
+## Current continuation — December 15, 2026 (frontend only)
+- [x] Remove local/demo records from client home, tickets, ticket details, reporting and schedule; remove invented contact details from profile.
+- [x] Share identity/company/site-keyed report reads between home and tickets; preserve loaded reports with a visible refresh-failure warning and retry.
+- [x] Apply safe optional branding from the authenticated selected organization to the workspace and welcome screen; keep neutral fallback branding.
+- [x] Add clear equipment loading/failure/retry states and use only the existing backend reporting/upload functions.
+- [x] Run 73 unit tests and signed-out desktop/phone browser checks; fixture-only workspace/report/retry/schedule/profile/sign-out checks passed.
+- [ ] Read and enforce portal configuration/activation through the validated dedicated functions — paused backend and undocumented function contracts/generated types block this. No portal activation performed.
+- [ ] Real-account sign-in/sign-out, real reporting/saves, temporary access cleanup — paused backend.
+- [ ] Physical APK/push acceptance — phone and published app required.
+
 ## Remaining application work
 - [ ] Real-account signup/confirmation/invitation, leadership grant/revoke and cross-portal permissions acceptance — requires approved accounts/test assignments.
 - [ ] Real report-media upload/view, repair approval and live printable cards E2E acceptance; earlier interfaces installed but not fully validated.

@@ -17,6 +17,13 @@
 - Still waiting on the database: per-company branding/activation from portal configuration, temporary test-account access removal, Super Admin sign-out check, real company-details save, real signed job completion, live equipment move.
 - Not built on purpose: bulk equipment import screen — the validated import function's row format is not documented in this repository and must be read from the running database first.
 
+## Update — December 15, 2026
+- Client home, reports, reporting, schedule and profile no longer substitute sample records or invented contacts for operational data.
+- Workspace and welcome screen accept safe optional branding from the authenticated selected organization. Dedicated configuration/activation functions are still not connected; verified contracts and a running backend are needed.
+- Report refresh failure shows a warning while preserving previously loaded reports; equipment has distinct loading, failure, retry and empty states.
+- Verified: 73/73 unit tests, signed-out desktop/phone entrances, and an isolated **mocked-network** workspace/navigation/retry/sign-out dry run. Preview compilation OK. Not verified: real authorization, real saves or phone push.
+- No database changes or automation activation. Remaining blockers and eight-stage status are in the authoritative tracker.
+
 ## Historical build snapshot — November 25, 2026
 
 ## How to build and download the APKs

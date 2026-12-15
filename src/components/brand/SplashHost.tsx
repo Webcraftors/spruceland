@@ -29,6 +29,7 @@ export function SplashHost() {
   const [active, setActive] = useState<(SplashOptions & { resolve: () => void }) | null>(null);
   const [pct, setPct] = useState(0);
   const [welcome, setWelcome] = useState<SplashOptions | null>(null);
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
   const raf = useRef(0);
 
   useEffect(() => {
@@ -52,7 +53,7 @@ export function SplashHost() {
       if (p < 100) raf.current = requestAnimationFrame(tick);
       else setTimeout(() => {
         active.resolve();
-        if (active.name) setWelcome(active);
+        if (active.name) { setWelcome(active); setWelcomeOpen(true); }
         setActive(null);
       }, 250);
     };
@@ -78,7 +79,7 @@ export function SplashHost() {
           </div>
         </div>
       )}
-      <Dialog open={!!welcome} onOpenChange={o => !o && setWelcome(null)}>
+      <Dialog open={welcomeOpen} onOpenChange={setWelcomeOpen}>
         <DialogContent className="max-w-sm text-center">
           <DialogHeader className="items-center">
             <div className="flex gap-2 justify-center">
@@ -88,7 +89,7 @@ export function SplashHost() {
             <DialogTitle className="pt-2">Welcome, {welcome?.name?.split(" ")[0]}!</DialogTitle>
             <DialogDescription>{welcome?.subtitle ?? "You're signed in and ready to go."}</DialogDescription>
           </DialogHeader>
-          <DialogFooter><Button className="w-full" onClick={() => setWelcome(null)}>Get started</Button></DialogFooter>
+          <DialogFooter><Button className="w-full" onClick={() => setWelcomeOpen(false)}>Get started</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </>

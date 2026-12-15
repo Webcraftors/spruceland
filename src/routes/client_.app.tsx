@@ -7,6 +7,7 @@ import { clientAuth } from "@/lib/client-auth";
 import { readClientEntrance } from "@/lib/client-entrance";
 import { pageMeta } from "@/lib/meta";
 import { ClientSessionCtx } from "@/components/portal/shared";
+import { clientBrandStyle } from "@/lib/client-branding";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/client_/app")({
@@ -41,9 +42,9 @@ function ClientLayout() {
 
   return (
     <ClientSessionCtx.Provider value={{ session: s, signOut }}>
-      <div className="min-h-dvh bg-muted/30 md:flex">
+      <div className="min-h-dvh bg-muted/30 md:flex" style={clientBrandStyle(s.portalBranding)}>
         <aside className="hidden md:flex md:w-60 shrink-0 flex-col border-r border-border bg-card p-4 sticky top-0 h-dvh">
-          <img src="/spruceland-logo.png" alt="Spruceland" className="h-9 w-auto self-start" />
+          <img src={s.portalBranding?.logoUrl ?? "/spruceland-logo.png"} alt={s.portalBranding?.portalName ?? s.clientName} className="h-9 max-w-full object-contain self-start" />
           <div className="mt-1 text-[10px] uppercase tracking-widest text-muted-foreground">Client Portal</div>
           <Link to="/client/app/tickets/new" className="mt-6 flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground h-10 text-sm font-semibold"><Plus className="h-4 w-4" />Raise ticket</Link>
           <nav className="mt-4 space-y-1">
@@ -63,7 +64,7 @@ function ClientLayout() {
 
         <div className="flex-1 min-w-0">
           <header className="md:hidden sticky top-0 z-20 bg-card/95 backdrop-blur border-b border-border px-4 h-14 flex items-center gap-3" style={{ paddingTop: "env(safe-area-inset-top)" }}>
-            <img src="/spruceland-logo.png" alt="Spruceland" className="h-7 w-auto" />
+            <img src={s.portalBranding?.logoUrl ?? "/spruceland-logo.png"} alt={s.portalBranding?.portalName ?? s.clientName} className="h-7 max-w-[40%] object-contain" />
             <div className="ml-auto text-right min-w-0">
               <div className="text-xs font-semibold truncate max-w-[50vw]">{s.site.name}</div>
               <div className="text-[10px] text-muted-foreground truncate">{s.clientName}</div>

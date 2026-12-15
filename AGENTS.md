@@ -27,3 +27,6 @@
 - Client accounts report breakdowns through report_breakdown via the separate client auth client; demo tickets remain only for demo sessions without userId (why: keep client session isolated).
 - Read maintenance schedules through the existing owner-scoped RPC using the appropriate audience client and shared read-only adapter/presentation; preserve database-derived statuses and paginate results so lifecycle rules and APK views cannot drift.
 - Discover staff equipment owner choices only through existing portal-access and authorized service-relationship reads; never pass a null owner to equipment/calendar functions because those functions require explicit tenant scope.
+
+- Client home and ticket lists share an identity/organization/location-keyed query and display only authorized backend reports; never use local ticket seeds as an availability fallback.
+- Normalize optional branding only from the authenticated selected organization; configuration reads/activation await verified backend contracts, not URL parameters or hardcoded customer mappings.

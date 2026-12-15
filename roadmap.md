@@ -2,6 +2,7 @@
 
 Authoritative eight-stage status: `docs/backend-implementation/00-tracker.md`.
 Current checkpoint and test checklist: `docs/backend-implementation/08-calendar-ui-checkpoint.md`.
+Active ordered build plan for remaining MVP scope: `docs/mvp-build-plan-2026-12-15.md`.
 
 ## Current slice — maintenance calendar alignment (December 2, 2026)
 - [x] Record calendar/lifecycle installation, replacement/cancellation integration, owner-reported CAL-D5-C2 20/20 and CAL-D5-C3 pending.

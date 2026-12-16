@@ -184,3 +184,8 @@ Verified: `tsc --noEmit` clean, `vite build` clean (default/technician/yalelo), 
 5. Confirm the two flagged unknowns: `get_equipment_configuration`'s section keys, and whether
    `save_equipment_manufacturer` / `_model` / `_maintenance_type` accept a null id to create.
 6. Then work the real-account acceptance list that has been queued since the pause.
+
+## Update — December 16, 2026 (plan only)
+New active plan: `docs/remaining-build-plan-2026-12-16.md` — code audit of live vs demo screens, the financials
+module design (quotes, invoices, credit notes, payments, statements, ZRA Smart Invoice), a Sage feature pick list,
+build phases, and the Supabase three-environment migration steps. No code or database changes.

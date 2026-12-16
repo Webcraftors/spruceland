@@ -5,7 +5,7 @@ authoritative record of what is installed, tested and pending. `roadmap.md` link
 (`docs/architecture.md`, `docs/domain-model.md`, `docs/access-matrix.md`, `docs/backend-contract.md`,
 `docs/README.md`) describe an earlier pre-backend phase and are stale/aspirational in places — they record
 original design intent, not current status. Where they conflict with the tracker, the tracker wins. The active
-build plan is `docs/mvp-build-plan-2026-12-15.md`; keep it updated as work lands instead of letting it drift like
+build plan is `docs/remaining-build-plan-2026-12-16.md` (supersedes `mvp-build-plan-2026-12-15.md`); keep it updated as work lands instead of letting it drift like
 the older docs did.
 
 ## What this is

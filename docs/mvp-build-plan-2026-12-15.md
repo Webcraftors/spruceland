@@ -1,5 +1,7 @@
 # MVP completion plan — 2026-12-15
 
+> Superseded on 2026-12-16 by [`remaining-build-plan-2026-12-16.md`](remaining-build-plan-2026-12-16.md). Kept as history.
+
 Authoritative status: `backend-implementation/00-tracker.md`. This document is the ordered work plan for
 finishing the remaining MVP scope end-to-end while the hosted database is paused, and for what happens once it's
 resumed. See `CLAUDE.md` for the standing rules (no independent migrations, no mock data as operational data,

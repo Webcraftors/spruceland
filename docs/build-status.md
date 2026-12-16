@@ -102,5 +102,26 @@ account is actually refused by every new function server-side (the UI hides the 
 `/organizations` route shows a restricted message, but that's the client-side half only) once the
 database is back.
 
-Still demo / not yet built: Client 360, Knowledge base, Financials (placeholder only — no financial
-definitions from the owner yet). See `docs/mvp-build-plan-2026-12-15.md` for the current order.
+Still demo / not yet built: Knowledge base. See `docs/mvp-build-plan-2026-12-15.md` for the current order.
+
+## Update — December 16, 2026 (continued): Client 360 and an honest Financials placeholder
+
+- **Client 360** (`/clients`, `/clients/$id`) — replaced `src/data/clients.ts` with real client
+  organizations (`get_portal_access` / `clientOrganizations()`). Detail page: Equipment & compliance
+  (`list_equipment` / `list_equipment_compliance_status` / `list_equipment_maintenance_schedule`,
+  actor=STGL + owner=this client), Breakdowns & jobs (`list_breakdowns` / `list_jobs` filtered by
+  organization), Sites (reuses the `OrgLocations` component built for Super Admin). Commercial records
+  (contracts/quotations/invoices/payments) stay an explicit "Coming soon" panel — no financial
+  definitions yet, so no numbers are fabricated there either.
+- **Financials** (`/financials`) — this page was presenting fully invented numbers
+  (`src/data/financials.ts`: revenue, profit margin, MRR/ARR, mileage) as if they were real, in
+  charts that looked exactly like the live screens elsewhere in the app. That's worse than showing
+  nothing, so it's now an honest "Coming soon" panel naming exactly what's blocking it (see Epic 5 in
+  the build plan) instead of a convincing fake dashboard.
+
+Verified: `tsc --noEmit` clean, `vite build` clean (default/technician/yalelo), unit suite 73/73
+unchanged. Not verified: live data (database still paused).
+
+Still demo / not yet built: Knowledge base (needs a new content table + functions — net-new backend
+design, not something to guess at while the database is paused and nothing can be tested against it;
+worth a short scoping conversation with the owner before building).

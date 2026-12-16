@@ -13,6 +13,21 @@ no table grants, etc.) that every epic below must respect.
   matching the convention already used in `build-status.md`.
 - Each epic below lists its **DB-blocked** items separately so progress doesn't quietly get overstated.
 
+## Progress — December 16, 2026
+Before building, every route's actual rendered component was read (not just doc claims) to avoid
+duplicating work. That surfaced two corrections: Dashboard/Jobs/Inventory/Orders/Equipment were already
+live (several docs still called Dashboards "demo" — stale), and Super Admin had no platform-level screens
+at all, not just incomplete ones. Landed since: **Epic 3** (Team, Permissions) — done, live. **Super Admin**
+— not originally its own epic; added one (Organizations: list, create, members/roles/sites/applications/
+configuration per org) since the gap was real and blocking. **Epic 2** (Client 360) — equipment, compliance,
+maintenance, breakdowns, jobs and sites sections done, live; commercial records still "Coming soon" (needs
+Epic 5). **Epic 5** (Financials) — no backend built (correctly — still blocked on owner definitions), but
+the page no longer presents invented numbers as if real; replaced with an honest placeholder. See
+`docs/build-status.md`'s December 16 entries for exactly which database functions back each screen.
+Remaining: **Epic 6** (Knowledge base) — net-new backend (new table + functions), worth a short scoping
+conversation with the owner before building against a paused database with nothing to test it against.
+Epics 1, 7–11 unchanged from below.
+
 ## Epic order
 
 ### 0. Housekeeping (small, do first)

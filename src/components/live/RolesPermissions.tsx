@@ -4,18 +4,19 @@ import { useLive } from "@/lib/live/api";
 import { LiveBlock, Pill } from "@/components/live/LiveBlock";
 import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/live/FormDialog";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Plus, Trash2 } from "lucide-react";
 import {
-  getManagedRoles, getManagedRolePermissions, createCustomRole, updateCustomRole, deleteCustomRole,
+  getManagedRoles, getManagedRolePermissions, getDelegablePermissions, createCustomRole,
+  updateCustomRole, deleteCustomRole, setRolePermissions, isMissingFunction,
   type ManagedRole, type RolePermission,
 } from "@/lib/live/org-admin";
 
-/** Real custom-role list for one organization. Role *creation* and metadata edits are backed by
- *  create_custom_role / update_custom_role / delete_custom_role. Reading a role's permissions is
- *  backed by get_managed_role_permissions. There is currently no documented function to attach or
- *  detach an individual permission on a role — only a system is expected to define a role's
- *  permission set — so that stays read-only here rather than guessing a write that doesn't exist. */
+/** Custom roles for one organization: list, create, rename, delete, and edit which permissions each
+ *  role carries. Reads use get_managed_roles / get_managed_role_permissions / get_delegable_permissions;
+ *  the permission write uses set_role_permissions from migration 0012, which only accepts permissions
+ *  the caller is themselves allowed to delegate and refuses system and protected roles. */
 export function RolesPermissions({ organizationId }: { organizationId: string }) {
   const { data: roles, error, loading, reload } = useLive<ManagedRole[]>(() => getManagedRoles(organizationId), [organizationId]);
   const [creating, setCreating] = useState(false);
@@ -77,10 +78,34 @@ export function RolesPermissions({ organizationId }: { organizationId: string })
 }
 
 function RolePermissionsDialog({ organizationId, role, onClose, onRenamed }: { organizationId: string; role: ManagedRole; onClose: () => void; onRenamed: () => void }) {
-  const { data: permissions, loading, error } = useLive<RolePermission[]>(() => getManagedRolePermissions(organizationId, role.role_id), [organizationId, role.role_id]);
+  const { data: permissions, loading, error, reload } = useLive<RolePermission[]>(() => getManagedRolePermissions(organizationId, role.role_id), [organizationId, role.role_id]);
+  const { data: delegable } = useLive<RolePermission[]>(() => getDelegablePermissions(organizationId).catch(() => []), [organizationId]);
   const [renaming, setRenaming] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [selected, setSelected] = useState<string[] | null>(null);
+  const [busy, setBusy] = useState(false);
   const rows = permissions ?? [];
-  const byModule = rows.reduce<Record<string, RolePermission[]>>((acc, p) => { (acc[p.module] ??= []).push(p); return acc; }, {});
+  const current = rows.map((p) => p.permission_id);
+  const editableRole = !role.is_protected && !role.is_system_role;
+
+  // Editing offers the permissions this caller may delegate, plus whatever the role already holds.
+  const choices = [...(delegable ?? [])];
+  for (const p of rows) if (!choices.some((c) => c.permission_id === p.permission_id)) choices.push(p);
+  const byModule = (editing ? choices : rows).reduce<Record<string, RolePermission[]>>((acc, p) => { (acc[p.module] ??= []).push(p); return acc; }, {});
+  const picked = selected ?? current;
+
+  const save = async () => {
+    const reason = window.prompt("Reason for changing this role's permissions?")?.trim();
+    if (!reason) return;
+    setBusy(true);
+    try {
+      await setRolePermissions({ organizationId, roleId: role.role_id, permissionIds: picked, expectedPermissionIds: current, reason });
+      toast.success("Permissions updated.");
+      setEditing(false); setSelected(null); reload(); onRenamed();
+    } catch (e) {
+      toast.error(e instanceof Error ? (isMissingFunction(e) ? "Permission editing needs migration 0012 applied to the database." : e.message) : "That didn't save.");
+    } finally { setBusy(false); }
+  };
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -88,22 +113,43 @@ function RolePermissionsDialog({ organizationId, role, onClose, onRenamed }: { o
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between gap-2">
             {role.role_name}
-            {!role.is_protected && !role.is_system_role && <Button size="sm" variant="outline" onClick={() => setRenaming(true)}>Edit</Button>}
+            <span className="flex gap-1.5">
+              {editableRole && <Button size="sm" variant="outline" onClick={() => setRenaming(true)}>Rename</Button>}
+              {editableRole && <Button size="sm" variant={editing ? "outline" : "default"} onClick={() => { setEditing((e) => !e); setSelected(null); }}>{editing ? "Cancel" : "Edit permissions"}</Button>}
+            </span>
           </DialogTitle>
         </DialogHeader>
         {error && <p className="text-xs text-destructive">{error}</p>}
         {loading && !rows.length && <p className="text-xs text-muted-foreground">Loading…</p>}
-        {!loading && !rows.length && !error && <p className="text-xs text-muted-foreground">No permissions granted to this role.</p>}
+        {!loading && !rows.length && !error && !editing && <p className="text-xs text-muted-foreground">No permissions granted to this role.</p>}
+        {!editableRole && <p className="text-[11px] text-muted-foreground">System and protected roles are defined by the platform and can't be re-permissioned here.</p>}
         <div className="max-h-80 space-y-3 overflow-y-auto">
           {Object.entries(byModule).map(([module, perms]) => (
             <div key={module}>
               <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{module}</p>
               <ul className="mt-1 space-y-1">
-                {perms.map((p) => <li key={p.permission_id} className="text-xs"><span className="font-medium">{p.permission_code}</span>{p.description && <span className="text-muted-foreground"> — {p.description}</span>}</li>)}
+                {perms.map((p) => (
+                  <li key={p.permission_id} className="text-xs">
+                    {editing ? (
+                      <label className="flex items-start gap-2 rounded-md border border-border p-1.5">
+                        <Checkbox checked={picked.includes(p.permission_id)} onCheckedChange={(c) => setSelected(c ? [...picked, p.permission_id] : picked.filter((x) => x !== p.permission_id))} />
+                        <span><span className="font-medium">{p.permission_code}</span>{p.description && <span className="block text-muted-foreground">{p.description}</span>}</span>
+                      </label>
+                    ) : (
+                      <><span className="font-medium">{p.permission_code}</span>{p.description && <span className="text-muted-foreground"> — {p.description}</span>}</>
+                    )}
+                  </li>
+                ))}
               </ul>
             </div>
           ))}
         </div>
+        {editing && (
+          <DialogFooter>
+            <Button size="sm" variant="outline" onClick={() => { setEditing(false); setSelected(null); }}>Cancel</Button>
+            <Button size="sm" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save permissions"}</Button>
+          </DialogFooter>
+        )}
       </DialogContent>
       {renaming && (
         <FormDialog

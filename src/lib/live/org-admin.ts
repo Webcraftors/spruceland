@@ -113,6 +113,15 @@ export function deleteCustomRole(args: { organizationId: string; roleId: string;
   return call("delete_custom_role", { p_organization_id: args.organizationId, p_role_id: args.roleId, p_reason: args.reason });
 }
 
+/** Assign permissions to a custom role (migration 0012). The database only accepts permissions the
+ *  caller is themselves allowed to delegate, and refuses system/protected roles. */
+export function setRolePermissions(args: { organizationId: string; roleId: string; permissionIds: string[]; expectedPermissionIds: string[]; reason: string }) {
+  return call("set_role_permissions", {
+    p_organization_id: args.organizationId, p_role_id: args.roleId,
+    p_permission_ids: args.permissionIds, p_expected_permission_ids: args.expectedPermissionIds, p_reason: args.reason,
+  });
+}
+
 // ---- Locations / sites ------------------------------------------------------
 
 export interface ManagedLocation extends Row {

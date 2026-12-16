@@ -165,5 +165,22 @@ shape and degrade gracefully; and `save_equipment_manufacturer` / `_model` / `_m
 a required id whose null-means-create reading is conventional but unverified — a wrong guess fails
 loudly on the call rather than writing bad data.
 
+**Role permission assignment** (`0012_set_role_permissions.sql`, also not applied): the last gap in
+Super Admin CRUD — a role could be created but never given permissions, because no function exposed
+that write. `set_role_permissions` only accepts permissions the caller is themselves allowed to
+delegate (`can_delegate_permission`), refuses system and protected roles, takes an expected-value
+check for concurrency, and records before/after sets in the audit log. The Permissions screen now
+has an "Edit permissions" mode backed by it. This is also the route to letting specific technicians
+edit knowledge-base articles: add a `knowledge.manage` permission and grant it to a role.
+
 Verified: `tsc --noEmit` clean, `vite build` clean (default/technician/yalelo), unit suite 81/81
 (8 new tests). Not verified: anything needing a live call.
+
+### Apply order once the database is resumed
+1. Remove the temporary agent test account's elevated access (blocked since 2026-12-09).
+2. Apply `0010_audit_and_department_reads.sql`, `0011_knowledge_base.sql`, `0012_set_role_permissions.sql`.
+3. Create the private `knowledge-attachments` storage bucket and the two policies at the foot of 0011.
+4. Regenerate `src/integrations/supabase/types.ts` against the live schema.
+5. Confirm the two flagged unknowns: `get_equipment_configuration`'s section keys, and whether
+   `save_equipment_manufacturer` / `_model` / `_maintenance_type` accept a null id to create.
+6. Then work the real-account acceptance list that has been queued since the pause.

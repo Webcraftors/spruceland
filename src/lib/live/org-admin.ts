@@ -373,6 +373,64 @@ export function resolveEquipmentChangeRequest(args: { actorOrganizationId: strin
   return call("resolve_equipment_change_request", { p_actor_organization_id: args.actorOrganizationId, p_request_id: args.requestId, p_decision: args.decision, p_reason: args.reason });
 }
 
+// ---- Knowledge base (migration 0011; not applied while the database is paused) ----
+
+export interface KnowledgeSummary extends Row {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+  summary: string | null;
+  status: string;
+  revision: number;
+  updated_at: string;
+  updated_by_name: string | null;
+  attachment_count: number;
+  open_corrections: number;
+}
+
+export interface KnowledgeArticle extends KnowledgeSummary {
+  body: string;
+  can_manage: boolean;
+  attachments: { id: string; object_key: string; file_name: string; mime_type: string | null; size_bytes: number | null; created_at: string }[];
+  revisions: { revision: number; note: string | null; edited_at: string; edited_by_name: string | null }[];
+  corrections: { id: string; note: string; status: string; created_at: string; submitted_by_name: string | null; resolution_note: string | null }[];
+}
+
+export function listKnowledgeArticles(opts: { search?: string; category?: string; status?: string } = {}) {
+  return call<KnowledgeSummary[]>("list_knowledge_articles", { p_search: opts.search || null, p_category: opts.category || null, p_status: opts.status || null, p_limit: 100, p_offset: 0 });
+}
+
+export function getKnowledgeArticle(articleId: string) {
+  return call<KnowledgeArticle>("get_knowledge_article", { p_article_id: articleId });
+}
+
+export function saveKnowledgeArticle(args: { articleId?: string | null; title: string; category: string; summary: string; body: string; status: string; note?: string }) {
+  return call<KnowledgeArticle>("save_knowledge_article", { p_article_id: args.articleId ?? null, p_title: args.title, p_category: args.category, p_summary: args.summary, p_body: args.body, p_status: args.status, p_note: args.note ?? null });
+}
+
+export function setKnowledgeArticleStatus(args: { articleId: string; status: string; reason: string }) {
+  return call("set_knowledge_article_status", { p_article_id: args.articleId, p_status: args.status, p_reason: args.reason });
+}
+
+export function registerKnowledgeAttachment(args: { articleId: string; objectKey: string; fileName: string; mimeType?: string; sizeBytes?: number }) {
+  return call("register_knowledge_attachment", { p_article_id: args.articleId, p_object_key: args.objectKey, p_file_name: args.fileName, p_mime_type: args.mimeType ?? null, p_size_bytes: args.sizeBytes ?? null });
+}
+
+export function archiveKnowledgeAttachment(args: { attachmentId: string; reason: string }) {
+  return call("archive_knowledge_attachment", { p_attachment_id: args.attachmentId, p_reason: args.reason });
+}
+
+export function submitKnowledgeCorrection(args: { articleId: string; note: string }) {
+  return call("submit_knowledge_correction", { p_article_id: args.articleId, p_note: args.note });
+}
+
+export function resolveKnowledgeCorrection(args: { correctionId: string; decision: "accepted" | "declined"; note?: string }) {
+  return call("resolve_knowledge_correction", { p_correction_id: args.correctionId, p_decision: args.decision, p_note: args.note ?? null });
+}
+
+export const KNOWLEDGE_BUCKET = "knowledge-attachments";
+
 // ---- Client 360 read-only composition (equipment, compliance, breakdowns, jobs, maintenance) ----
 // Equipment/compliance/maintenance are owned by the client but serviced by STGL, so each call needs
 // both the acting organization (the signed-in staff member's own org) and the owning organization

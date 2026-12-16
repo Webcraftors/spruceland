@@ -1,7 +1,6 @@
 import { createFileRoute, Outlet, redirect, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { SessionProvider } from "@/lib/session";
-import { StoreProvider } from "@/lib/store";
 import { resolveStaffSession } from "@/lib/staff-auth";
 import { readStaffEntrance, staffEntrancePath } from "@/lib/staff-portal";
 import { Button } from "@/components/ui/button";
@@ -22,9 +21,7 @@ function StaffLayout() {
   const { staffSession } = Route.useRouteContext();
   return (
     <SessionProvider key={JSON.stringify(staffSession)} initialSession={staffSession}>
-        <StoreProvider>
-          <AppShell><Outlet /></AppShell>
-        </StoreProvider>
+        <AppShell><Outlet /></AppShell>
     </SessionProvider>
   );
 }

@@ -38,6 +38,24 @@ added and it's resumed:
   shape isn't documented in this repo, say so and block on it rather than guessing (this has bitten the project
   before: bulk equipment import was deliberately left unbuilt for exactly this reason).
 
+### Uncertain features: the rule
+Authoring a *new* function is fine; guessing an *existing* one's undocumented contract is not.
+Concretely, when something isn't certain:
+1. **Existing function, undocumented shape** — don't guess a write against it. Either block and say
+   so (bulk import), or, if the uncertainty is read-only, handle it defensively so a different shape
+   degrades instead of silently showing nothing (`EquipmentConfiguration` matches its sections by
+   row shape rather than by key name).
+2. **Missing function entirely** — author it as a new numbered migration following the shipped
+   conventions (SECURITY DEFINER, `search_path=''`, caller checked with the existing permission
+   helpers, no table grants, EXECUTE revoked from PUBLIC/anon), and have the UI detect its absence
+   (`isMissingFunction` in `src/lib/live/org-admin.ts`) and show a setup notice, not an error.
+3. **A guess that can't be avoided** — only take it when a wrong guess fails loudly on the call
+   rather than writing bad data, comment it at the call site, and list it in `build-status.md` as
+   needing confirmation once the database runs.
+4. **Deletes** — nothing hard-deletes. Records are deactivated, suspended or archived so the audit
+   trail stays intact (owner's decision, 2026-12-16). Don't add new destructive deletes.
+5. **Genuinely ambiguous product decisions** — ask the owner rather than quietly picking for them.
+
 ## Standing gates (carried over from the tracker — do not violate without explicit owner approval)
 - No ad-hoc/independent migrations outside the agreed build-plan sequence; no edits to already-validated SQL
   functions (append a new revision/function instead of rewriting one that's shipped).

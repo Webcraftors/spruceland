@@ -122,6 +122,48 @@ Still demo / not yet built: Knowledge base. See `docs/mvp-build-plan-2026-12-15.
 Verified: `tsc --noEmit` clean, `vite build` clean (default/technician/yalelo), unit suite 73/73
 unchanged. Not verified: live data (database still paused).
 
-Still demo / not yet built: Knowledge base (needs a new content table + functions — net-new backend
-design, not something to guess at while the database is paused and nothing can be tested against it;
-worth a short scoping conversation with the owner before building).
+## Update — December 16, 2026 (continued): Super Admin CRUD, audit trail, knowledge base
+
+Owner decisions taken this session: write the missing SQL rather than wait; archive/suspend rather
+than hard-delete anywhere; knowledge base is STGL-internal with attachments and search.
+
+**New SQL — committed, NOT applied (database still paused).** Apply both with the rest of the
+pending work once it is resumed, then regenerate `src/integrations/supabase/types.ts`:
+- `0010_audit_and_department_reads.sql` — `list_audit_logs` and `list_managed_departments`. Both
+  tables already existed and were already being written to; neither had a read function, so the
+  audit trail and department management had nothing to call.
+- `0011_knowledge_base.sql` — `knowledge_articles` (+ append-only revisions), `knowledge_attachments`,
+  `knowledge_corrections`, full-text search (tsvector + GIN), and the functions over them. Also
+  needs a private `knowledge-attachments` storage bucket and the two storage policies at the foot
+  of the file.
+
+**Built, on already-documented functions:**
+- Audit trail with before/after values, actor, IP and record-type filter — replaces the Activity
+  page's browser-local feed, and appears as a tab on every organization and client.
+- Departments (create, rename, re-parent, deactivate) and member portal-access / site / department
+  assignment on the Team screen.
+- Equipment reference data: categories, types, manufacturers, models, conditions, maintenance types,
+  site types — reachable per-organization from Super Admin and for your own org from Settings.
+- Notification settings: in-app/email/push per event with editable recipients (pending since Step 6).
+- Equipment change requests: review, approve, reject with recorded reasons.
+- Knowledge base: searchable articles with step-by-step bodies, private file attachments, append-only
+  edit history, and a correction queue any staff member can flag into and managers resolve.
+
+**Global search fixed**: the header search was querying the in-memory demo store and navigating to
+ids that don't exist in the database — every result was a dead end. It now searches live jobs,
+client organizations and inventory.
+
+**Demo layer removed**: with the last real consumers gone, `src/lib/store.tsx`, `src/lib/scope.ts`,
+`src/lib/export.ts`, the orphaned CRUD dialogs and `src/data/{jobs,inventory,notifications,financials,sops}.ts`
+were deleted, and ~640 lines of dead demo code were stripped out of the jobs/inventory/orders routes
+(each already rendered only its Live component). `src/data/{portal,technicians,clients,audit}.ts` and
+`portal-repo` stay: they back the deliberate demo client session documented in AGENTS.md.
+
+**Two things to confirm once the database runs** (both noted in code comments):
+`get_equipment_configuration` returns an undocumented Json shape, so its sections are matched by row
+shape and degrade gracefully; and `save_equipment_manufacturer` / `_model` / `_maintenance_type` take
+a required id whose null-means-create reading is conventional but unverified — a wrong guess fails
+loudly on the call rather than writing bad data.
+
+Verified: `tsc --noEmit` clean, `vite build` clean (default/technician/yalelo), unit suite 81/81
+(8 new tests). Not verified: anything needing a live call.

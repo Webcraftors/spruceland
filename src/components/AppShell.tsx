@@ -10,7 +10,6 @@ import {
 import { useEffect, useState, type ReactNode } from "react";
 import { useSession, ROLE_LABELS, can, type Module, type Location } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
-import { useStore } from "@/lib/store";
 const LOGO_URL = "/spruceland-logo.png";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -54,7 +53,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const { setActingAs } = useStore();
   const { notifications, unread, markAllRead, markRead } = useRealNotifications();
   const act = (action: () => Promise<void>) => { action().catch(e => toast.error(e instanceof Error ? e.message : "Could not update notifications.")); };
 
@@ -65,9 +63,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     } catch {}
   }, []);
 
-  useEffect(() => {
-    if (session) setActingAs({ name: session.name, role: ROLE_LABELS[session.role] });
-  }, [session, setActingAs]);
 
   if (!session) {
     if (typeof window !== "undefined") navigate({ to: staffEntrancePath(readStaffEntrance()) });

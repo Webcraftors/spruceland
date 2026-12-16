@@ -9,6 +9,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OrgLocations } from "@/components/live/OrgLocations";
 import { ClientEquipment } from "@/components/live/ClientEquipment";
 import { ClientActivity } from "@/components/live/ClientActivity";
+import { EquipmentChangeRequests } from "@/components/live/EquipmentChangeRequests";
+import { OrgDepartments } from "@/components/live/OrgDepartments";
+import { AuditTrail } from "@/components/live/AuditTrail";
 
 export const Route = createFileRoute("/_app/clients/$id")({
   head: () => pageMeta("Client — Spruceland IQ", "Client organization profile, equipment, compliance and service activity."),
@@ -36,15 +39,21 @@ function ClientDetail() {
 
       {!actorLoading && actorOrganizationId && client && (
         <Tabs defaultValue="equipment">
-          <TabsList>
+          <TabsList className="flex-wrap">
             <TabsTrigger value="equipment">Equipment & compliance</TabsTrigger>
             <TabsTrigger value="activity">Breakdowns & jobs</TabsTrigger>
+            <TabsTrigger value="requests">Change requests</TabsTrigger>
             <TabsTrigger value="sites">Sites</TabsTrigger>
+            <TabsTrigger value="departments">Departments</TabsTrigger>
+            <TabsTrigger value="audit">Audit</TabsTrigger>
             <TabsTrigger value="commercial">Commercial</TabsTrigger>
           </TabsList>
           <TabsContent value="equipment" className="mt-3"><ClientEquipment actorOrganizationId={actorOrganizationId} clientOrganizationId={id} /></TabsContent>
           <TabsContent value="activity" className="mt-3"><ClientActivity clientOrganizationId={id} /></TabsContent>
+          <TabsContent value="requests" className="mt-3"><EquipmentChangeRequests actorOrganizationId={actorOrganizationId} ownerOrganizationId={id} /></TabsContent>
           <TabsContent value="sites" className="mt-3"><OrgLocations organizationId={id} /></TabsContent>
+          <TabsContent value="departments" className="mt-3"><OrgDepartments organizationId={id} /></TabsContent>
+          <TabsContent value="audit" className="mt-3"><AuditTrail organizationId={id} title="Client audit trail" /></TabsContent>
           <TabsContent value="commercial" className="mt-3">
             <div className="rounded-xl border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
               Contracts, quotations, invoices and payments are coming soon — they need confirmed revenue/tax/billing

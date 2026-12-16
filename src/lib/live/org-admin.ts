@@ -220,6 +220,159 @@ export function canManageOrganization(organizationId: string) {
   return call<boolean>("can_manage_organization", { p_organization_id: organizationId });
 }
 
+// ---- Audit trail (migration 0010; not applied while the database is paused) ----
+
+export interface AuditEntry extends Row {
+  id: string;
+  created_at: string;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  organization_id: string | null;
+  organization_name: string | null;
+  actor_user_id: string | null;
+  actor_name: string | null;
+  ip_address: string | null;
+  old_values: unknown;
+  new_values: unknown;
+  metadata: unknown;
+}
+
+export function listAuditLogs(opts: { organizationId?: string | null; entityType?: string | null; action?: string | null; actorUserId?: string | null; limit?: number; offset?: number } = {}) {
+  return call<AuditEntry[]>("list_audit_logs", {
+    p_organization_id: opts.organizationId ?? null,
+    p_entity_type: opts.entityType ?? null,
+    p_action: opts.action ?? null,
+    p_actor_user_id: opts.actorUserId ?? null,
+    p_limit: opts.limit ?? 200,
+    p_offset: opts.offset ?? 0,
+  });
+}
+
+/** True when the error means the function isn't in the database yet (migration 0010 unapplied). */
+export function isMissingFunction(error: unknown) {
+  const message = error instanceof Error ? error.message : String(error ?? "");
+  return /PGRST202|does not exist|could not find the function|42883|schema cache/i.test(message);
+}
+
+// ---- Departments (reads need migration 0010; writes already exist) ----
+
+export interface ManagedDepartment extends Row {
+  id: string;
+  name: string;
+  description: string | null;
+  status: string;
+  parent_department_id: string | null;
+  parent_name: string | null;
+  member_count: number;
+}
+
+export function listManagedDepartments(organizationId: string, includeInactive = true) {
+  return call<ManagedDepartment[]>("list_managed_departments", { p_organization_id: organizationId, p_include_inactive: includeInactive });
+}
+
+export function createDepartment(args: { organizationId: string; name: string; description?: string; parentDepartmentId?: string }) {
+  return call("create_department", { p_organization_id: args.organizationId, p_name: args.name, p_description: args.description, p_parent_department_id: args.parentDepartmentId });
+}
+
+export function updateDepartment(args: { organizationId: string; departmentId: string; name: string; description: string; parentDepartmentId: string | null }) {
+  return call("update_department", { p_organization_id: args.organizationId, p_department_id: args.departmentId, p_name: args.name, p_description: args.description, p_parent_department_id: args.parentDepartmentId });
+}
+
+export function setDepartmentStatus(args: { organizationId: string; departmentId: string; status: string; reason: string }) {
+  return call("set_department_status", { p_organization_id: args.organizationId, p_department_id: args.departmentId, p_status: args.status, p_reason: args.reason });
+}
+
+// ---- Member application and resource assignments ----
+
+export function setMemberApplications(args: { organizationId: string; memberId: string; applicationIds: string[]; expectedApplicationIds: string[]; reason: string }) {
+  return call("set_member_applications", { p_organization_id: args.organizationId, p_member_id: args.memberId, p_application_ids: args.applicationIds, p_expected_application_ids: args.expectedApplicationIds, p_reason: args.reason });
+}
+
+export function setMemberResourceAssignments(args: { organizationId: string; memberId: string; departmentIds: string[]; expectedDepartmentIds: string[]; locationIds: string[]; expectedLocationIds: string[]; reason: string }) {
+  return call("set_member_resource_assignments", {
+    p_organization_id: args.organizationId, p_member_id: args.memberId,
+    p_department_ids: args.departmentIds, p_expected_department_ids: args.expectedDepartmentIds,
+    p_location_ids: args.locationIds, p_expected_location_ids: args.expectedLocationIds, p_reason: args.reason,
+  });
+}
+
+// ---- Equipment reference data (configuration) ----
+// get_equipment_configuration returns an untyped Json document whose key names are not documented
+// in this repository, so the reader below discovers sections at runtime instead of assuming them.
+// The save_* functions below ARE fully documented, so editing works regardless of the read shape.
+
+export function getEquipmentConfiguration(organizationId: string, includeInactive = true) {
+  return call<Record<string, unknown>>("get_equipment_configuration", { p_organization_id: organizationId, p_include_inactive: includeInactive });
+}
+
+export function saveEquipmentCategory(args: { organizationId: string; categoryCode: string; displayName: string; description?: string; sortOrder?: number; status?: string }) {
+  return call("save_equipment_category", { p_organization_id: args.organizationId, p_category_code: args.categoryCode, p_display_name: args.displayName, p_description: args.description, p_sort_order: args.sortOrder, p_status: args.status });
+}
+
+export function saveEquipmentType(args: { organizationId: string; typeCode: string; displayName: string; categoryId: string; description?: string; sortOrder?: number; status?: string }) {
+  return call("save_equipment_type", { p_organization_id: args.organizationId, p_type_code: args.typeCode, p_display_name: args.displayName, p_category_id: args.categoryId, p_description: args.description, p_sort_order: args.sortOrder, p_status: args.status });
+}
+
+export function saveEquipmentCondition(args: { organizationId: string; conditionCode: string; displayName: string; description?: string; sortOrder?: number; status?: string }) {
+  return call("save_equipment_condition", { p_organization_id: args.organizationId, p_condition_code: args.conditionCode, p_display_name: args.displayName, p_description: args.description, p_sort_order: args.sortOrder, p_status: args.status });
+}
+
+export function saveLocationTypeConfig(args: { organizationId: string; typeCode: string; displayName: string; description?: string; sortOrder?: number; status?: string }) {
+  return call("save_location_type", { p_organization_id: args.organizationId, p_type_code: args.typeCode, p_display_name: args.displayName, p_description: args.description, p_sort_order: args.sortOrder, p_status: args.status });
+}
+
+/** manufacturer/model/maintenance-type take a required id. Passing null for a new record is the
+ *  conventional upsert reading but is NOT documented anywhere in this repo — a wrong guess fails
+ *  loudly on the call rather than writing bad data, and must be confirmed once the database runs. */
+export function saveEquipmentManufacturer(args: { organizationId: string; manufacturerId: string | null; manufacturerName: string; description?: string; websiteUrl?: string; status?: string }) {
+  return call("save_equipment_manufacturer", { p_organization_id: args.organizationId, p_manufacturer_id: args.manufacturerId, p_manufacturer_name: args.manufacturerName, p_description: args.description, p_website_url: args.websiteUrl, p_status: args.status });
+}
+
+export function saveEquipmentModel(args: { organizationId: string; modelId: string | null; modelName: string; manufacturerId: string; equipmentTypeId: string; modelNumber?: string; description?: string; status?: string }) {
+  return call("save_equipment_model", { p_organization_id: args.organizationId, p_model_id: args.modelId, p_model_name: args.modelName, p_manufacturer_id: args.manufacturerId, p_equipment_type_id: args.equipmentTypeId, p_model_number: args.modelNumber, p_description: args.description, p_status: args.status });
+}
+
+export function saveEquipmentMaintenanceType(args: { organizationId: string; maintenanceTypeId: string | null; typeCode: string; displayName: string; description?: string; defaultIntervalValue?: number; defaultIntervalUnit?: string; sortOrder?: number; status?: string }) {
+  return call("save_equipment_maintenance_type", { p_organization_id: args.organizationId, p_maintenance_type_id: args.maintenanceTypeId, p_type_code: args.typeCode, p_display_name: args.displayName, p_description: args.description, p_default_interval_value: args.defaultIntervalValue, p_default_interval_unit: args.defaultIntervalUnit, p_sort_order: args.sortOrder, p_status: args.status });
+}
+
+export function canManageEquipmentConfiguration(organizationId: string) {
+  return call<boolean>("can_manage_equipment_configuration", { p_organization_id: organizationId });
+}
+
+// ---- Notification settings ----
+
+export interface NotificationSetting extends Row {
+  event_type: string;
+  in_app: boolean;
+  email: boolean;
+  push: boolean;
+  email_recipients: string[];
+}
+
+export function listNotificationSettings() {
+  return call<NotificationSetting[]>("list_notification_settings");
+}
+
+export function saveNotificationSetting(args: { eventType: string; inApp: boolean; email: boolean; push: boolean; emailRecipients: string[] }) {
+  return call("save_notification_setting", { p_event_type: args.eventType, p_in_app: args.inApp, p_email: args.email, p_push: args.push, p_email_recipients: args.emailRecipients });
+}
+
+// ---- Equipment change requests ----
+
+export function listEquipmentChangeRequests(actorOrganizationId: string, ownerOrganizationId: string, status?: string) {
+  return call<Row[]>("list_equipment_change_requests", { p_actor_organization_id: actorOrganizationId, p_owner_organization_id: ownerOrganizationId, p_status: status ?? null, p_limit: 100, p_offset: 0 });
+}
+
+export function reviewEquipmentChangeRequest(args: { actorOrganizationId: string; requestId: string; reason: string }) {
+  return call("review_equipment_change_request", { p_actor_organization_id: args.actorOrganizationId, p_request_id: args.requestId, p_reason: args.reason });
+}
+
+export function resolveEquipmentChangeRequest(args: { actorOrganizationId: string; requestId: string; decision: string; reason: string }) {
+  return call("resolve_equipment_change_request", { p_actor_organization_id: args.actorOrganizationId, p_request_id: args.requestId, p_decision: args.decision, p_reason: args.reason });
+}
+
 // ---- Client 360 read-only composition (equipment, compliance, breakdowns, jobs, maintenance) ----
 // Equipment/compliance/maintenance are owned by the client but serviced by STGL, so each call needs
 // both the acting organization (the signed-in staff member's own org) and the owning organization

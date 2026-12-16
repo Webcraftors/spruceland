@@ -14,6 +14,9 @@ import { RolesPermissions } from "@/components/live/RolesPermissions";
 import { OrgLocations } from "@/components/live/OrgLocations";
 import { OrgApplications } from "@/components/live/OrgApplications";
 import { OrgConfiguration } from "@/components/live/OrgConfiguration";
+import { OrgDepartments } from "@/components/live/OrgDepartments";
+import { EquipmentConfiguration } from "@/components/live/EquipmentConfiguration";
+import { AuditTrail } from "@/components/live/AuditTrail";
 
 export const Route = createFileRoute("/_app/organizations/$id")({
   head: () => pageMeta("Organization — Spruceland IQ", "Manage one organization's members, roles, sites and configuration."),
@@ -67,18 +70,24 @@ function OrganizationDetail() {
       {org && <p className="text-xs text-muted-foreground">/{org.slug}</p>}
 
       <Tabs defaultValue="members">
-        <TabsList>
+        <TabsList className="flex-wrap">
           <TabsTrigger value="members">Members</TabsTrigger>
           <TabsTrigger value="roles">Roles</TabsTrigger>
+          <TabsTrigger value="departments">Departments</TabsTrigger>
           <TabsTrigger value="sites">Sites</TabsTrigger>
           <TabsTrigger value="applications">Applications</TabsTrigger>
+          <TabsTrigger value="equipment">Equipment data</TabsTrigger>
           <TabsTrigger value="configuration">Configuration</TabsTrigger>
+          <TabsTrigger value="audit">Audit</TabsTrigger>
         </TabsList>
         <TabsContent value="members" className="mt-3"><TeamMembers organizationId={id} /></TabsContent>
         <TabsContent value="roles" className="mt-3"><RolesPermissions organizationId={id} /></TabsContent>
+        <TabsContent value="departments" className="mt-3"><OrgDepartments organizationId={id} /></TabsContent>
         <TabsContent value="sites" className="mt-3"><OrgLocations organizationId={id} /></TabsContent>
         <TabsContent value="applications" className="mt-3"><OrgApplications organizationId={id} /></TabsContent>
+        <TabsContent value="equipment" className="mt-3"><EquipmentConfiguration organizationId={id} /></TabsContent>
         <TabsContent value="configuration" className="mt-3"><OrgConfiguration organizationId={id} /></TabsContent>
+        <TabsContent value="audit" className="mt-3"><AuditTrail organizationId={id} title="Organization audit trail" /></TabsContent>
       </Tabs>
     </div>
   );

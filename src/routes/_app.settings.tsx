@@ -9,6 +9,9 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { toast } from "sonner";
 import { CompanyBrandingSettings } from "@/components/live/CompanyBrandingSettings";
+import { NotificationSettings } from "@/components/live/NotificationSettings";
+import { EquipmentConfiguration } from "@/components/live/EquipmentConfiguration";
+import { useMyOrganizationId } from "@/lib/live/api";
 
 export const Route = createFileRoute("/_app/settings")({
   head: () => pageMeta("Settings — Spruceland IQ", "Spruceland account profile and notification preferences."),
@@ -57,6 +60,24 @@ function SettingsPage() {
       </Card>
 
       <CompanyBrandingSettings />
+
+      <NotificationSettings />
+
+      <EquipmentReferenceData />
+    </div>
+  );
+}
+
+/** Equipment reference data for the signed-in staff member's own organization. Super Admins can
+ *  reach the same editor for any organization from Organizations → Equipment data. */
+function EquipmentReferenceData() {
+  const { organizationId, loading } = useMyOrganizationId();
+  if (loading || !organizationId) return null;
+  return (
+    <div className="space-y-2">
+      <h2 className="text-sm font-bold">Equipment reference data</h2>
+      <p className="text-xs text-muted-foreground">Categories, types, manufacturers, models, conditions and maintenance types used when registering equipment.</p>
+      <EquipmentConfiguration organizationId={organizationId} />
     </div>
   );
 }

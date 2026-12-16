@@ -219,3 +219,28 @@ export function resetOrganizationSetting(args: { organizationId: string; setting
 export function canManageOrganization(organizationId: string) {
   return call<boolean>("can_manage_organization", { p_organization_id: organizationId });
 }
+
+// ---- Client 360 read-only composition (equipment, compliance, breakdowns, jobs, maintenance) ----
+// Equipment/compliance/maintenance are owned by the client but serviced by STGL, so each call needs
+// both the acting organization (the signed-in staff member's own org) and the owning organization
+// (the client being viewed) — exactly the pattern already used on the Equipment & ZMA page.
+
+export function listEquipmentForOwner(actorOrganizationId: string, ownerOrganizationId: string, opts: { limit?: number; offset?: number } = {}) {
+  return call<Row[]>("list_equipment", { p_actor_organization_id: actorOrganizationId, p_owner_organization_id: ownerOrganizationId, p_limit: opts.limit ?? 200, p_offset: opts.offset ?? 0 });
+}
+
+export function listEquipmentComplianceForOwner(actorOrganizationId: string, ownerOrganizationId: string, dueWithinDays = 60) {
+  return call<Row[]>("list_equipment_compliance_status", { p_actor_organization_id: actorOrganizationId, p_owner_organization_id: ownerOrganizationId, p_due_within_days: dueWithinDays });
+}
+
+export function listMaintenanceScheduleForOwner(actorOrganizationId: string, ownerOrganizationId: string, opts: { limit?: number } = {}) {
+  return call<Row[]>("list_equipment_maintenance_schedule", { p_actor_organization_id: actorOrganizationId, p_owner_organization_id: ownerOrganizationId, p_limit: opts.limit ?? 100 });
+}
+
+export function listBreakdownsForOrganization(organizationId: string, opts: { limit?: number; status?: string } = {}) {
+  return call<Row[]>("list_breakdowns", { p_organization_id: organizationId, p_status: opts.status ?? null, p_limit: opts.limit ?? 100, p_offset: 0 });
+}
+
+export function listJobsForOrganization(organizationId: string, opts: { limit?: number } = {}) {
+  return call<Row[]>("list_jobs", { p_organization_id: organizationId, p_view: "all", p_limit: opts.limit ?? 100, p_offset: 0 });
+}

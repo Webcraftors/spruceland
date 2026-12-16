@@ -5,7 +5,7 @@ import {
   Ticket, LayoutDashboard, Briefcase, Users2, Package, ShoppingCart,
   DollarSign, HardHat, BookOpen, Bell, Settings, Shield, LogOut, Menu, Search, MapPin, Sun, Moon, MoreHorizontal,
   Activity, PanelLeftClose, PanelLeftOpen,
-  Scale, UserPlus,
+  Scale, UserPlus, Building2,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useSession, ROLE_LABELS, can, type Module, type Location } from "@/lib/session";
@@ -82,7 +82,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     });
   };
 
-  const items = [...NAV.filter(n => can(session.role, n.module)), ...(session.canInvite ? [{ to: "/invitations", label: "People & invitations", icon: UserPlus, module: "team" as Module }] : [])];
+  const items = [
+    ...NAV.filter(n => can(session.role, n.module)),
+    ...(session.canInvite ? [{ to: "/invitations", label: "People & invitations", icon: UserPlus, module: "team" as Module }] : []),
+    ...(session.platformAdmin ? [{ to: "/organizations", label: "Organizations", icon: Building2, module: "organizations" as Module }] : []),
+  ];
   const bottom = BOTTOM_ORDER.map(to => items.find(i => i.to === to)).filter(Boolean) as typeof items;
   const moreItems = items.filter(i => !BOTTOM_ORDER.includes(i.to));
 

@@ -22,7 +22,8 @@ export interface Session {
 
 export type Module =
   | "dashboard" | "jobs" | "clients" | "inventory" | "orders"
-  | "financials" | "team" | "knowledge" | "notifications" | "settings" | "permissions" | "activity";
+  | "financials" | "team" | "knowledge" | "notifications" | "settings" | "permissions" | "activity"
+  | "organizations";
 
 export const PERMISSIONS: Record<Role, Module[]> = {
   owner:         ["dashboard","jobs","clients","inventory","orders","financials","team","knowledge","notifications","settings","permissions","activity"],

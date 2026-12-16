@@ -1,6 +1,16 @@
 # Spruceland IQ — Eight-stage development tracker
 
-Updated: 2026-12-15. The live database is the source of truth; repository migrations are not a complete baseline.
+Updated: 2026-12-16. The live database is the source of truth; repository migrations are not a complete baseline.
+
+## Checkpoint — December 16, 2026 (frontend only, database still paused)
+Super Admin had no platform-level screens at all (STGL console reused verbatim); Team and Permissions were
+demo data. All three are now installed against already-documented, already-typed database functions — see
+`docs/build-status.md`'s December 16 entry for exactly which functions back Team, Permissions and the new
+Super Admin → Organizations screens (members, roles, sites, applications, configuration per organization).
+Dashboards/Jobs/Inventory/Orders/Equipment were found to already be live when the code was read — the
+"demo" status several planning docs still carried for Dashboards was stale, not current. Tested: full
+type-check, three build modes, unit suite 73/73 — not tested: anything needing a live call (database
+paused). Still demo: Client 360, Knowledge base, Financials.
 
 ## Status definitions
 - **Installed:** implementation exists; this does not imply acceptance testing has passed.

@@ -27,6 +27,14 @@ function friendly(msg: string) {
   return msg;
 }
 
+/** Resolves the signed-in staff member's own organization id once (memoized by myOrganizationId). */
+export function useMyOrganizationId() {
+  const [organizationId, setOrganizationId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => { void myOrganizationId().then(setOrganizationId).finally(() => setLoading(false)); }, []);
+  return { organizationId, loading };
+}
+
 /** Load a live list; returns rows, loading, error and reload. */
 export function useLive<T = Row[]>(load: (orgId: string | null) => Promise<T>, deps: unknown[] = []) {
   const [data, setData] = useState<T | null>(null);

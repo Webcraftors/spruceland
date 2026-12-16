@@ -28,6 +28,7 @@ import { Route as AppJobsRouteImport } from './routes/_app.jobs'
 import { Route as AppKnowledgeRouteImport } from './routes/_app.knowledge'
 import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
 import { Route as AppOrdersRouteImport } from './routes/_app.orders'
+import { Route as AppOrganizationsRouteImport } from './routes/_app.organizations'
 import { Route as AppPermissionsRouteImport } from './routes/_app.permissions'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppTeamRouteImport } from './routes/_app.team'
@@ -39,6 +40,7 @@ import { Route as AppClientTicketsIdRouteImport } from './routes/_app.client-tic
 import { Route as AppClientsIdRouteImport } from './routes/_app.clients.$id'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
 import { Route as AppKnowledgeSlugRouteImport } from './routes/_app.knowledge.$slug'
+import { Route as AppOrganizationsIdRouteImport } from './routes/_app.organizations.$id'
 import { Route as ApiPublicPortalInvitationsRouteImport } from './routes/api/public/portal-invitations'
 import { Route as ApiPublicProvisionLeadershipRouteImport } from './routes/api/public/provision-leadership'
 import { Route as ClientAppIndexRouteImport } from './routes/client_.app.index'
@@ -144,6 +146,11 @@ const AppOrdersRoute = AppOrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOrganizationsRoute = AppOrganizationsRouteImport.update({
+  id: '/organizations',
+  path: '/organizations',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPermissionsRoute = AppPermissionsRouteImport.update({
   id: '/permissions',
   path: '/permissions',
@@ -198,6 +205,11 @@ const AppKnowledgeSlugRoute = AppKnowledgeSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => AppKnowledgeRoute,
+} as any)
+const AppOrganizationsIdRoute = AppOrganizationsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AppOrganizationsRoute,
 } as any)
 const ApiPublicPortalInvitationsRoute =
   ApiPublicPortalInvitationsRouteImport.update({
@@ -272,6 +284,7 @@ export interface FileRoutesByFullPath {
   '/knowledge': typeof AppKnowledgeRouteWithChildren
   '/notifications': typeof AppNotificationsRoute
   '/orders': typeof AppOrdersRoute
+  '/organizations': typeof AppOrganizationsRouteWithChildren
   '/permissions': typeof AppPermissionsRoute
   '/settings': typeof AppSettingsRoute
   '/team': typeof AppTeamRoute
@@ -282,6 +295,7 @@ export interface FileRoutesByFullPath {
   '/clients/$id': typeof AppClientsIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
   '/knowledge/$slug': typeof AppKnowledgeSlugRoute
+  '/organizations/$id': typeof AppOrganizationsIdRoute
   '/api/public/portal-invitations': typeof ApiPublicPortalInvitationsRoute
   '/api/public/provision-leadership': typeof ApiPublicProvisionLeadershipRoute
   '/client/app/people': typeof ClientAppPeopleRoute
@@ -313,6 +327,7 @@ export interface FileRoutesByTo {
   '/knowledge': typeof AppKnowledgeRouteWithChildren
   '/notifications': typeof AppNotificationsRoute
   '/orders': typeof AppOrdersRoute
+  '/organizations': typeof AppOrganizationsRouteWithChildren
   '/permissions': typeof AppPermissionsRoute
   '/settings': typeof AppSettingsRoute
   '/team': typeof AppTeamRoute
@@ -322,6 +337,7 @@ export interface FileRoutesByTo {
   '/clients/$id': typeof AppClientsIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
   '/knowledge/$slug': typeof AppKnowledgeSlugRoute
+  '/organizations/$id': typeof AppOrganizationsIdRoute
   '/api/public/portal-invitations': typeof ApiPublicPortalInvitationsRoute
   '/api/public/provision-leadership': typeof ApiPublicProvisionLeadershipRoute
   '/client/app/people': typeof ClientAppPeopleRoute
@@ -355,6 +371,7 @@ export interface FileRoutesById {
   '/_app/knowledge': typeof AppKnowledgeRouteWithChildren
   '/_app/notifications': typeof AppNotificationsRoute
   '/_app/orders': typeof AppOrdersRoute
+  '/_app/organizations': typeof AppOrganizationsRouteWithChildren
   '/_app/permissions': typeof AppPermissionsRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/team': typeof AppTeamRoute
@@ -365,6 +382,7 @@ export interface FileRoutesById {
   '/_app/clients/$id': typeof AppClientsIdRoute
   '/_app/jobs/$id': typeof AppJobsIdRoute
   '/_app/knowledge/$slug': typeof AppKnowledgeSlugRoute
+  '/_app/organizations/$id': typeof AppOrganizationsIdRoute
   '/api/public/portal-invitations': typeof ApiPublicPortalInvitationsRoute
   '/api/public/provision-leadership': typeof ApiPublicProvisionLeadershipRoute
   '/client_/app/people': typeof ClientAppPeopleRoute
@@ -398,6 +416,7 @@ export interface FileRouteTypes {
     | '/knowledge'
     | '/notifications'
     | '/orders'
+    | '/organizations'
     | '/permissions'
     | '/settings'
     | '/team'
@@ -408,6 +427,7 @@ export interface FileRouteTypes {
     | '/clients/$id'
     | '/jobs/$id'
     | '/knowledge/$slug'
+    | '/organizations/$id'
     | '/api/public/portal-invitations'
     | '/api/public/provision-leadership'
     | '/client/app/people'
@@ -439,6 +459,7 @@ export interface FileRouteTypes {
     | '/knowledge'
     | '/notifications'
     | '/orders'
+    | '/organizations'
     | '/permissions'
     | '/settings'
     | '/team'
@@ -448,6 +469,7 @@ export interface FileRouteTypes {
     | '/clients/$id'
     | '/jobs/$id'
     | '/knowledge/$slug'
+    | '/organizations/$id'
     | '/api/public/portal-invitations'
     | '/api/public/provision-leadership'
     | '/client/app/people'
@@ -480,6 +502,7 @@ export interface FileRouteTypes {
     | '/_app/knowledge'
     | '/_app/notifications'
     | '/_app/orders'
+    | '/_app/organizations'
     | '/_app/permissions'
     | '/_app/settings'
     | '/_app/team'
@@ -490,6 +513,7 @@ export interface FileRouteTypes {
     | '/_app/clients/$id'
     | '/_app/jobs/$id'
     | '/_app/knowledge/$slug'
+    | '/_app/organizations/$id'
     | '/api/public/portal-invitations'
     | '/api/public/provision-leadership'
     | '/client_/app/people'
@@ -655,6 +679,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOrdersRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/organizations': {
+      id: '/_app/organizations'
+      path: '/organizations'
+      fullPath: '/organizations'
+      preLoaderRoute: typeof AppOrganizationsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/permissions': {
       id: '/_app/permissions'
       path: '/permissions'
@@ -731,6 +762,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/knowledge/$slug'
       preLoaderRoute: typeof AppKnowledgeSlugRouteImport
       parentRoute: typeof AppKnowledgeRoute
+    }
+    '/_app/organizations/$id': {
+      id: '/_app/organizations/$id'
+      path: '/$id'
+      fullPath: '/organizations/$id'
+      preLoaderRoute: typeof AppOrganizationsIdRouteImport
+      parentRoute: typeof AppOrganizationsRoute
     }
     '/api/public/portal-invitations': {
       id: '/api/public/portal-invitations'
@@ -840,6 +878,17 @@ const AppKnowledgeRouteWithChildren = AppKnowledgeRoute._addFileChildren(
   AppKnowledgeRouteChildren,
 )
 
+interface AppOrganizationsRouteChildren {
+  AppOrganizationsIdRoute: typeof AppOrganizationsIdRoute
+}
+
+const AppOrganizationsRouteChildren: AppOrganizationsRouteChildren = {
+  AppOrganizationsIdRoute: AppOrganizationsIdRoute,
+}
+
+const AppOrganizationsRouteWithChildren =
+  AppOrganizationsRoute._addFileChildren(AppOrganizationsRouteChildren)
+
 interface AppRouteChildren {
   AppActivityRoute: typeof AppActivityRoute
   AppClientsRoute: typeof AppClientsRouteWithChildren
@@ -852,6 +901,7 @@ interface AppRouteChildren {
   AppKnowledgeRoute: typeof AppKnowledgeRouteWithChildren
   AppNotificationsRoute: typeof AppNotificationsRoute
   AppOrdersRoute: typeof AppOrdersRoute
+  AppOrganizationsRoute: typeof AppOrganizationsRouteWithChildren
   AppPermissionsRoute: typeof AppPermissionsRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppTeamRoute: typeof AppTeamRoute
@@ -871,6 +921,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppKnowledgeRoute: AppKnowledgeRouteWithChildren,
   AppNotificationsRoute: AppNotificationsRoute,
   AppOrdersRoute: AppOrdersRoute,
+  AppOrganizationsRoute: AppOrganizationsRouteWithChildren,
   AppPermissionsRoute: AppPermissionsRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppTeamRoute: AppTeamRoute,

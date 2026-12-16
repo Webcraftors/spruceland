@@ -57,3 +57,50 @@
 
 ## Needed from the owner
 - STGL job-card company details; team & staff email addresses; GitHub connection + Android signing secrets in GitHub; a real phone to test push.
+
+## Update — December 16, 2026 (code audit + Super Admin, Team, Permissions now live)
+
+Before building anything this session, the actual `component:` rendered by every `_app.*` and portal
+route was read (not just doc claims, several of which had drifted). Corrected picture:
+
+- **Already live, no change needed** (confirmed by reading the code, not just the docs): Dashboard
+  (`job_dashboard_summary`/`list_jobs`), Jobs (Kanban/calendar/grid), Inventory, Orders, Equipment & ZMA,
+  People & invitations, Settings' company branding block, the client portal screens. The September/November
+  planning docs and the Dec 10 reconciliation doc both still listed "Dashboards" as demo — that was stale;
+  it has been live since the Jobs/Inventory/Orders work landed.
+- **Genuinely still demo at the start of this session**: Team, Permissions, Client 360 (clients list +
+  detail), Knowledge base, Financials.
+- **Missing outright, not just demo**: Super Admin had zero platform-level screens — signing in landed on
+  the same STGL console reused, plus "People & invitations" when the account could invite. No cross-tenant
+  organization view, no portal activation/configuration management existed anywhere.
+
+Built this session, all against already-documented, already-typed database functions (no undocumented
+contract was guessed — see `src/lib/live/org-admin.ts` for exactly which functions back each screen):
+
+- **Team** (`/team`) — real member list, status (active/suspended), and role assignment, via
+  `get_managed_members` / `set_member_status` / `set_member_roles` / `get_assignable_member_roles`.
+- **Permissions** (`/permissions`) — real organization roles: list, create, rename, delete custom roles,
+  and view each role's permission set, via `get_managed_roles` / `create_custom_role` /
+  `update_custom_role` / `delete_custom_role` / `get_managed_role_permissions`. Attaching/detaching an
+  individual permission on a role is **not** built — no documented function exposes that write yet, so it
+  stays read-only rather than guessing one.
+- **Super Admin → Organizations** (`/organizations`, new nav item shown only when `session.platformAdmin`
+  is true) — platform-wide organization list (from `get_portal_access`, which already returns every
+  organization for a platform admin), create-new-client-organization, and a per-organization detail page
+  with tabs for Members and Roles (reusing the Team/Permissions components, now parameterized by
+  organization id instead of hardcoded to STGL), Sites (`get_managed_locations` / `create_location` /
+  `set_location_status`), Applications (`get_managed_organization_applications` /
+  `set_organization_application_status`), and Configuration (`get_organization_configuration` /
+  `set_organization_setting` / `reset_organization_setting`).
+
+**Tested**: full TypeScript type-check clean (`bunx tsc --noEmit`), `vite build` clean for the default,
+`technician` and `yalelo` modes, unit suite 73/73 unchanged. **Not tested**: anything that needs a live
+call — the database is still paused, so none of the above has been exercised against real data, real
+member/role rows, or real permission denial. Verify set_member_status/set_member_roles concurrency
+(expected-value checks), set_organization_application_status concurrency, and that a non-platform-admin
+account is actually refused by every new function server-side (the UI hides the nav item and the
+`/organizations` route shows a restricted message, but that's the client-side half only) once the
+database is back.
+
+Still demo / not yet built: Client 360, Knowledge base, Financials (placeholder only — no financial
+definitions from the owner yet). See `docs/mvp-build-plan-2026-12-15.md` for the current order.

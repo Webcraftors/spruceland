@@ -1,5 +1,9 @@
 # Backend integration contract
 
+> **Historical design document (pre-backend phase).** It records the original design intent, not current status.
+> For what is built and tested see [`backend-implementation/00-tracker.md`](backend-implementation/00-tracker.md) and
+> [`build-status.md`](build-status.md); for the active plan see [`remaining-build-plan-2026-12-16.md`](remaining-build-plan-2026-12-16.md).
+
 ## Existing ticket adapter
 `ticketsRepo` currently exposes async `list`, `get`, `create`, `assign`, `startWork`, `resolve`, `signOff`, `dispute` and `ensureSiteSeed`. Hooks subscribe to a synchronous browser snapshot. Client sessions use `get`/`set`, not real auth. Asset reads are currently sample functions, not a completed AssetsRepo.
 

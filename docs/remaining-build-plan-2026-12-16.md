@@ -32,17 +32,12 @@ Every route's rendered component was read, and every remaining import of `src/da
 | Notifications, invitations | `/notifications`, `/invitations`, `/invite` | |
 | Client portal | `/client`, `/client/{slug}`, `/client/app/*` | Home, tickets (via `report_breakdown`), schedule, profile, people |
 
-### Still demo / mock, deliberately
-| Item | Where | Status |
-|---|---|---|
-| Demo client session (no `userId`) | `src/repositories/portal-repo.ts` (localStorage), `src/data/portal.ts`, `src/data/technicians.ts` | Documented in `AGENTS.md`: demo tickets only for demo sessions. Real client accounts use `report_breakdown`. |
-| Demo job card | `/jobcard/$id` when the id is not a UUID | Serves the demo session above. |
-| `src/data/audit.ts` | type import only, used by `src/domain/ticket-audit.ts` | Type, not data on screen. |
-| `src/data/clients.ts` | **no importers** | Orphaned. Delete in Phase 0. |
-
-**Decision needed (Phase 0):** keep the demo client session for presentations, or remove it before the client
-MVP demo so nothing on screen can be mistaken for live data. Recommended: keep it, but behind an explicit
-"Demo mode" banner and a build flag that is off in production.
+### Demo / mock data
+Correction (2026-12-17): the first audit said a "demo client session" was still reachable. It is not — client
+sessions only come from `resolveClientSession` (real sign-in). The last demo surface was the non-UUID branch of
+`/jobcard/$id`, reading localStorage tickets that nothing created any more; **removed in Phase 0**. What remains in
+`src/data/{portal,clients,technicians,audit}.ts` and `ticketsRepo` in `portal-repo.ts` is used only by unit tests
+(ticket workflow and audit rules), never by a screen.
 
 ### "Coming soon" placeholders (not built)
 - `/financials` — whole module.
@@ -229,7 +224,7 @@ New permission keys (assigned to roles with the existing Permissions screen and 
 | `jobs.completed.view` | Completed jobs and job cards (for billing) without job-management rights. |
 
 Suggested default roles (editable):
-- **Accountant** — everything above except, optionally, `documents.manage`; sees completed jobs and all revenue.
+- **Accountant** — everything above: creates, sends and issues quotes and invoices, records payments, sees completed jobs and all revenue.
 - **Admin** — `documents.view/manage/issue`, `payments.record`, `jobs.completed.view`; **no** `revenue.view`, so no
   dashboard, totals or reports.
 - **Owner / Super Admin** — everything.
@@ -339,9 +334,9 @@ Each phase ends with: `bun run lint`, `bun run build` (+ technician/yalelo), `bu
 (`build-status.md`, tracker, this file), commit + push to `main`. "Done" before the database resumes means
 type-checked, built, unit-tested and checked against a mocked network — never "tested live".
 
-### Phase 0 — Clean-up and consistency
-- Delete orphaned `src/data/clients.ts`; demo client session behind a "Demo mode" banner and a production-off flag.
-- Mark stale early-phase docs as historical.
+### Phase 0 — Clean-up and consistency — **done 2026-12-17**
+- Removed the last demo screen path (`/jobcard/<non-uuid>`) and the unused demo seeding in `portal-repo.ts`.
+- Marked the five early-phase docs as historical with a pointer to the tracker and this plan.
 
 ### Phase 1 — Finance foundation and settings
 - Migration `0013_finance_foundation.sql`: section 4 settings, tax codes, bank accounts, terms, price items,
@@ -400,7 +395,12 @@ Answered 2026-12-17: plan approved; Sage pick list approved; VAT status unknown 
 uploaded sample; numbering, bank details and currency configurable; Accountant sees completed jobs + financials,
 Admins can issue but not see company revenue.
 
-Still open:
+Answered 2026-12-17 (second round): support **both** Sage Business Cloud and Sage 50 / Pastel; the Accountant **can
+create and send** quotes and invoices; **only revenue aggregates are hidden** from Admins; build the assistant and the
+owner adds the Anthropic API key later; the platform is developed by **AfriTech Systems Limited**; clients get the
+assistant **read-only from day one** (help with setup and how to use the app).
+
+Previously open (now answered):
 1. Which Sage product does STGL use: Sage Business Cloud Accounting (online) or Sage 50 / Pastel (desktop)? And may we
    have a Sage sandbox or test company to build against?
 2. Should the Accountant also be able to create and send quotes/invoices, or view only?

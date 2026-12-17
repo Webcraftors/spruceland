@@ -1,12 +1,12 @@
 /**
- * Portal data layer. Every screen talks to these async functions only.
- * Current implementation: browser localStorage (demo). To connect the backend,
- * re-implement the same functions against Lovable Cloud / an API — screens stay unchanged.
+ * Client session selection cache (`clientSessionRepo`, used by the live client portal) plus the
+ * original localStorage ticket workflow (`ticketsRepo`). No screen reads `ticketsRepo` any more —
+ * real client tickets go through `report_breakdown` / `list_breakdowns` — it is kept only as the
+ * reference implementation exercised by `portal-repo.test.ts` and the ticket-workflow domain rules.
  */
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import type { ClientSession, Ticket, TicketStatus, Resolution } from "@/domain/types";
 import { canTransition, validateSignOff, type SignOffInput } from "@/domain/ticket-workflow";
-import { seedTicketsForSite } from "@/data/portal";
 import { techById } from "@/data/technicians";
 
 const TICKETS_KEY = "spruceland.portal.tickets.v1";
@@ -29,8 +29,6 @@ function save(next: Ticket[]) {
 if (typeof window !== "undefined") {
   window.addEventListener("storage", (e) => { if (e.key === TICKETS_KEY) { cache = null; listeners.forEach(l => l()); } });
 }
-function subscribe(l: () => void) { listeners.add(l); return () => { listeners.delete(l); }; }
-const EMPTY: Ticket[] = [];
 
 function update(id: string, fn: (t: Ticket) => Ticket) {
   const list = load();
@@ -96,20 +94,7 @@ export const ticketsRepo = {
     if (reason.trim().length < 5) throw new Error("Tell us what is still wrong.");
     return update(id, t => { move(t, "In Progress"); t.activity.push({ at: now(), actor, side: "client", text: `Sign-off declined: ${reason}` }); return t; });
   },
-  /** Demo only: give a site a realistic history the first time someone signs in there. */
-  async ensureSiteSeed(s: ClientSession) {
-    const list = load();
-    if (list.some(t => t.clientId === s.clientId && t.site.name === s.site.name)) return;
-    const seeds = seedTicketsForSite(s.clientId, s.clientName, s.site, { name: s.employeeName, employeeRef: s.employeeRef })
-      .filter(t => !list.some(x => x.id === t.id));
-    save([...seeds, ...list]);
-  },
 };
-
-/** Live list of tickets; empty during SSR and before hydration. */
-export function useTickets(): Ticket[] {
-  return useSyncExternalStore(subscribe, () => (typeof window === "undefined" ? EMPTY : load()), () => EMPTY);
-}
 
 export const clientSessionRepo = {
   get(): ClientSession | null { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch { return null; } },

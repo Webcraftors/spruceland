@@ -1,5 +1,9 @@
 # Intended production access
 
+> **Historical design document (pre-backend phase).** It records the original design intent, not current status.
+> For what is built and tested see [`backend-implementation/00-tracker.md`](backend-implementation/00-tracker.md) and
+> [`build-status.md`](build-status.md); for the active plan see [`remaining-build-plan-2026-12-16.md`](remaining-build-plan-2026-12-16.md).
+
 This matrix is an integration proposal, not permissions currently enforced by the mock browser sessions.
 
 | Audience | Site tickets/assets | Report breakdown | Assign | Repair report | Approve repair | Finance |

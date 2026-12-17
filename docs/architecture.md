@@ -1,5 +1,9 @@
 # Architecture
 
+> **Historical design document (pre-backend phase).** It records the original design intent, not current status.
+> For what is built and tested see [`backend-implementation/00-tracker.md`](backend-implementation/00-tracker.md) and
+> [`build-status.md`](build-status.md); for the active plan see [`remaining-build-plan-2026-12-16.md`](remaining-build-plan-2026-12-16.md).
+
 ## Portal boundaries
 - `/`: portal chooser, not authorization.
 - `/client`: mock employee onboarding with company → province → site and employee details.

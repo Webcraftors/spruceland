@@ -1,5 +1,9 @@
 # Spruceland operational UI
 
+> **Historical design document (pre-backend phase).** It records the original design intent, not current status.
+> For what is built and tested see [`backend-implementation/00-tracker.md`](backend-implementation/00-tracker.md) and
+> [`build-status.md`](build-status.md); for the active plan see [`remaining-build-plan-2026-12-16.md`](remaining-build-plan-2026-12-16.md).
+
 ## Current delivery
 The internal operations console and client-store portal still use mock data and unverified demo sign-in. Client tickets and the client session persist in this browser; internal CRUD data remains in React memory. Lovable Cloud is now connected and the Stage 1 leadership provisioning endpoint is implemented independently of the UI. Operational data, native applications, remote uploads and live notifications are not integrated yet. These are production-intended screens, not a production-secure system yet.
 

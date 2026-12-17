@@ -256,8 +256,11 @@ Detail and evidence: [10-financials.md](backend-implementation/10-financials.md)
 - **Tested:** unit suite (file paths/types, occurrence id, portal config shape rules), type check, build. No browser
   check signed in and nothing live.
 - **Needs confirmation when the database runs (guesses that fail loudly, not silently):**
-  - `get_client_portal_configuration(p_organization_id)` / `save_client_portal_configuration(p_organization_id,
-    p_configuration)` parameter names. The save only sends back keys the database returned.
+  - **UNVERIFIED — check first when the database is back:** `get_client_portal_configuration(p_organization_id)` /
+    `save_client_portal_configuration(p_organization_id, p_configuration)`. These parameter names are a guess (the
+    live signatures are not in this repo or the generated types), against the rule not to guess existing contracts.
+    The save only sends back keys the database returned and fails with "could not find the function" if the names
+    are wrong. Confirm the real signatures, then fix `src/lib/live/portal-config.ts` before anyone uses Client 360 → Portal.
   - Schedule rows' occurrence id key (`occurrence_id`, else `id`); a wrong id is refused by the jobs foreign key.
 - **Still held:** closing the calendar occurrence when its job closes (`record_equipment_service` service-details
   format undocumented; calendar writes wait for CAL-D5-C3); gallery images via `register_equipment_image` (return

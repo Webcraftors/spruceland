@@ -390,6 +390,9 @@ Record: `docs/backend-implementation/10-financials.md`. Actual migration files: 
 Security/RLS matrix per portal (including the assistant's permission boundaries), phone/tablet/desktop review,
 real-device APK + push, client demo script, release approval.
 
+### Proposed, not approved — Centralized email threads ("STGL Mail")
+Plan only (2026-12-17): `docs/email-threads-plan-2026-12-17.md`. Phases M1–M3 slot in after Phase 7 once Mwando answers its questions; nothing built.
+
 ---
 
 ## 10. Things that cannot be finished without the live database (or outside accounts)

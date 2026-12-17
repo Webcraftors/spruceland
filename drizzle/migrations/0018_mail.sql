@@ -702,7 +702,7 @@ BEGIN
   'messages', coalesce((SELECT jsonb_agg(jsonb_build_object('id', m.id, 'message_id', m.message_id, 'from_address', m.from_address, 'from_name', m.from_name,
      'to', m.to_addresses, 'cc', m.cc_addresses, 'bcc', m.bcc_addresses, 'reply_to', m.reply_to, 'subject', m.subject, 'sent_at', m.sent_at, 'received_at', m.received_at,
      'direction', m.direction, 'text_body', m.text_body, 'html_body', m.html_body, 'clean_text', m.clean_text, 'is_auto', m.is_auto, 'is_bulk', m.is_bulk,
-     'has_raw', m.raw_storage_path IS NOT NULL, 'merged_from', CASE WHEN m.thread_id <> t.id THEN m.thread_id END,
+     'has_raw', m.raw_storage_path IS NOT NULL, 'raw_path', m.raw_storage_path, 'merged_from', CASE WHEN m.thread_id <> t.id THEN m.thread_id END,
      'mailboxes', coalesce((SELECT jsonb_agg(jsonb_build_object('address', a.address, 'kind', a.kind, 'received_as', mb.received_as)) FROM public.mail_message_mailboxes mb JOIN public.mail_accounts a ON a.id = mb.account_id WHERE mb.message_id = m.id), '[]'::jsonb),
      'attachments', coalesce((SELECT jsonb_agg(jsonb_build_object('id', x.id, 'filename', x.filename, 'content_type', x.content_type, 'size_bytes', x.size_bytes, 'status', x.status, 'storage_path', x.storage_path, 'content_id', x.content_id, 'disposition', x.disposition) ORDER BY x.created_at) FROM public.mail_attachments x WHERE x.message_id = m.id), '[]'::jsonb)
     ) ORDER BY coalesce(m.sent_at, m.received_at)) FROM public.mail_messages m WHERE m.thread_id = ANY (fam)), '[]'::jsonb),
@@ -1043,7 +1043,7 @@ $$;
 
 -- Conversations waiting for the AI pass, with what the model needs. Respects: assistant on, mail AI on,
 -- the shared monthly limit (assistant + mail), and private conversations (skipped unless allowed).
-CREATE OR REPLACE FUNCTION public.mail_ai_queue(p_limit integer DEFAULT 10) RETURNS jsonb
+CREATE OR REPLACE FUNCTION public.mail_ai_queue(p_limit integer DEFAULT 10, p_thread_id uuid DEFAULT NULL) RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
 DECLARE v_org uuid := public.stgl_organization_id(); s public.mail_settings%ROWTYPE; v_ai jsonb; a public.assistant_settings%ROWTYPE; v_used bigint; v_n integer := least(greatest(coalesce(p_limit, 10), 1), 50);
 BEGIN
@@ -1056,6 +1056,7 @@ BEGIN
  RETURN jsonb_build_object('settings', v_ai, 'organization_id', v_org, 'monthly_token_limit', a.monthly_token_limit, 'month_usage', v_used, 'reason', null,
   'items', coalesce((SELECT jsonb_agg(public.mail_ai_context(t.id, (v_ai->>'max_messages')::int)) FROM (
     SELECT t.id FROM public.mail_threads t WHERE t.organization_id = v_org AND t.ai_pending AND t.merged_into_thread_id IS NULL
+     AND (p_thread_id IS NULL OR t.id = public.mail_thread_root(p_thread_id))
      AND (NOT t.is_private OR (v_ai->>'include_private')::boolean) ORDER BY t.last_message_at DESC LIMIT v_n) t), '[]'::jsonb));
 END $$;
 
@@ -1186,7 +1187,7 @@ BEGIN
   'public.mail_thread_family(uuid)','public.mail_thread_root(uuid)','public.mail_user_can_view(uuid,uuid)','public.mail_can_view(uuid)',
   'public.mail_visible_thread(uuid,uuid)','public.mail_entity_label(text,uuid)','public.mail_put_link(uuid,uuid,text,uuid,text,text,numeric,text,boolean)',
   'public.mail_auto_link(uuid,uuid,text[])','public.mail_account_json(public.mail_accounts,text,boolean)','public.mail_links_json(uuid,boolean)',
-  'public.mail_ingest_message(jsonb)','public.mail_ai_month_usage(uuid)','public.mail_ai_queue(integer)','public.mail_ai_context(uuid,integer)',
+  'public.mail_ingest_message(jsonb)','public.mail_ai_month_usage(uuid)','public.mail_ai_queue(integer,uuid)','public.mail_ai_context(uuid,integer)',
   'public.mail_ai_record(uuid,jsonb,jsonb)','public.mail_ai_fail(uuid,text,jsonb)']
  LOOP
   EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated', f);

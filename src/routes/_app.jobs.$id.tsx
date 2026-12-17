@@ -6,6 +6,7 @@ import { call, useLive, type Row } from "@/lib/live/api";
 import { LiveBlock, Pill } from "@/components/live/LiveBlock";
 import { RepairCardContent } from "@/components/live/RepairRecord";
 import type { RepairCard } from "@/lib/repair-records";
+import { EntityEmails } from "@/components/mail/EntityEmails";
 
 export const Route = createFileRoute("/_app/jobs/$id")({
   head: ({ params }) => pageMeta(`Job ${params.id} — Spruceland IQ`, "Live job details, technician activity and repair cards."),
@@ -28,5 +29,6 @@ function JobDetail() {
         <section><h2 className="text-sm font-bold">Job history</h2>{events.length ? <ol className="mt-2 space-y-2">{events.map((event, i) => <li key={`${event["created_at"]}-${i}`} className="border-l-2 border-primary/30 pl-3 text-xs"><p className="font-semibold capitalize">{String(event["action"]).replaceAll("_", " ")}</p><p className="text-muted-foreground">{event["created_at"] ? new Date(String(event["created_at"])).toLocaleString() : ""}{event["reason"] ? ` · ${event["reason"]}` : ""}</p></li>)}</ol> : <p className="mt-2 text-xs text-muted-foreground">No recorded events.</p>}</section>
       </div>}
     </LiveBlock>
+    <EntityEmails entityType="job" entityId={id} title="Emails about this job" />
   </div>;
 }

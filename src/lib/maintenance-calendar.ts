@@ -31,3 +31,10 @@ export function filterCalendar(rows: CalendarRow[], search: string, status: stri
       && (!month || calendarText(row, "scheduled_month").slice(0, 7) === month || (!row["scheduled_month"] && calendarText(row, "due_on").slice(0, 7) === month));
   });
 }
+
+/** A service job linked to a calendar occurrence (jobs.maintenance_occurrence_id, migrations 0003/0004). */
+export interface OccurrenceJob { id: string; reference: string; status: string; technician_name?: string | null }
+
+/** Occurrence id from a schedule row, read by shape (occurrence_id, else id). A wrong id makes
+ *  create_job fail on its foreign key to equipment_maintenance_occurrences; it can't mislink. */
+export const occurrenceIdOf = (row: CalendarRow) => calendarText(row, "occurrence_id") || calendarText(row, "id");

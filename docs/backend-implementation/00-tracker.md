@@ -2,6 +2,12 @@
 
 Updated: 2026-12-17. The live database is the source of truth; repository migrations are not a complete baseline.
 
+## Checkpoint — December 17, 2026 (Phase 7, frontend only)
+Installed: equipment photo/document uploads; service jobs from calendar occurrences (completed with the signed job
+card); Client 360 → Portal setup/activation screen (shape-driven read; save parameter names unconfirmed); client-app
+push for every client company. No migration. Not tested live. Occurrence closure on job completion stays held
+(CAL-D5-C3 and undocumented `record_equipment_service` details).
+
 ## Checkpoint — December 17, 2026 (Phase 6, partly)
 Scannable ZRA QR on printed documents; the assistant points staff to Sage and to template-from-sample. The ZRA VSDC
 connector is **blocked** on ZRA's official VSDC API specification (not guessed). No new migration.

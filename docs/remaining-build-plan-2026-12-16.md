@@ -384,6 +384,9 @@ Record: `docs/backend-implementation/10-financials.md`. Actual migration files: 
   automation stays off until CAL-D5-C3 is validated and approved.
 
 ### Phase 8 — Database resume, migration to Supabase, three environments (when credits are added)
+> **Superseded 2026-12-17:** owner chose own Supabase (AfriTech org) + Vercel with **two** environments
+> (Dev/Staging, Prod). See `supabase-vercel-migration-plan-2026-12-17.md`; steps below kept for history.
+
 1. Resume Lovable Cloud; remove the temporary agent test account's elevated access.
 2. Full schema + data backup (`pg_dump`) as the true baseline.
 3. Apply `0010`→latest; regenerate `src/integrations/supabase/types.ts`; confirm the flagged unknowns.

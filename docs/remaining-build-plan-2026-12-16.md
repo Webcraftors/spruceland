@@ -5,7 +5,10 @@ installed/tested status is still `backend-implementation/00-tracker.md` and `bui
 in `CLAUDE.md` (no hard deletes, function-only tables, never guess an existing function's contract, migrations
 committed but not applied until the owner says the database is back).
 
-This is a plan only. Nothing in it is built yet unless the "Where we are" section says so.
+**Approved by the owner on 2026-12-17**, including the recommended Sage pick list, with four additions folded in below:
+everything configurable rather than hardcoded (section 4), two-way Sage sync (section 6), a revenue-visibility
+permission scope (section 5) and a context-aware AI assistant in every portal (section 7). Nothing in this plan is
+built yet unless the "Where we are" section says so.
 
 ---
 
@@ -171,111 +174,238 @@ Invoiced vs collected this month, outstanding debtors, overdue list, top clients
 revenue by service type (repair, calibration, ZMA verification, parts). All computed from real documents —
 nothing on this page until documents exist.
 
-**Recommended MVP set:** A1–A5, A7, A8, A11–A13, B1–B4, D1, D3, E4, E5-lite, G, plus D2 if STGL will invoice
-from this app. That covers "quote → job → invoice → payment → statement" end to end.
+**Agreed MVP set (owner, 2026-12-17):** A1–A5, A7, A8, A11–A13, B1–B4, D1, D3, E4, E5-lite, G. D2 (ZRA Smart
+Invoice) is built but **switched off by configuration** until STGL confirms its VAT status. Sage sync (section 6) is
+added on top.
 
 ---
 
-## 4. Financials data model (new migrations, design only)
+## 4. Configurable, not hardcoded
+
+Owner rule: anything a business could reasonably change must be a setting, not code. Every item below is stored per
+organization, edited in **Settings → Finance** (STGL) or from Super Admin for any organization, audited on change,
+and read by the server functions — the UI never decides tax or numbering itself.
+
+| Setting | Detail |
+|---|---|
+| VAT registration | On/off. Off = no VAT lines, documents titled "Invoice" not "Tax invoice", ZRA disabled. On = TPIN required, VAT lines shown. |
+| Tax codes | Add/rename/retire codes and rates (e.g. STD 16%, ZERO, EXEMPT). Rate changes take an effective date; issued documents keep the rate they were issued with. |
+| ZRA Smart Invoice | On/off, VSDC URL, branch id, device serial. Off by default. |
+| Document numbering | Per document type: prefix, pattern (`{PREFIX}-{YYYY}-{SEQ:4}`), **starting number** (so STGL can continue from its current invoice/receipt numbers), yearly or never reset. Gapless. |
+| Currencies | Base currency, enabled currencies, exchange rate per document (manual entry for MVP). |
+| Bank accounts | Several accounts (bank, branch, account no., SWIFT, mobile-money number), choose which print on which document/currency. |
+| Payment terms | Named terms (e.g. 30 days, on receipt), default per client. |
+| Quote validity | Default expiry days. |
+| Service catalogue | Callout fee, labour rate, calibration, ZMA verification, travel/mileage rate — all price items, editable, per currency. |
+| Document templates | See below. |
+| Terms & footers | Per document type. |
+| Payment methods | Cash, bank transfer, mobile money, cheque, card — list editable. |
+| Approval thresholds | Optional: quotes/invoices above an amount need a second approver. |
+| Reminders (phase 2) | Days before/after due date. |
+
+### Document templates from an uploaded sample
+The owner can upload STGL's current quote, invoice or receipt (PDF or photo) in Settings → Finance → Templates:
+1. The file is stored privately and shown beside a live preview.
+2. The AI assistant (section 7) reads the sample and proposes a template: logo position, colours, which header
+   fields appear and where, table columns, totals block, bank-details block, footer text. The owner adjusts and saves.
+3. A template is a structured layout (sections, fields, colours, fonts), not a copy of the PDF, so every document
+   renders consistently, prints cleanly and can carry the ZRA QR code when that is on.
+Exact pixel-for-pixel reproduction of an arbitrary PDF is not promised; matching its structure, branding and wording is.
+
+---
+
+## 5. Permissions: who sees what
+
+New permission keys (assigned to roles with the existing Permissions screen and `set_role_permissions`):
+
+| Key | Allows |
+|---|---|
+| `finance.documents.view` | See quotes, invoices, credit notes, payments (individual documents and their amounts). |
+| `finance.documents.manage` | Create and edit drafts, send quotes. |
+| `finance.documents.issue` | Issue invoices and credit notes (final, numbered). |
+| `finance.payments.record` | Record and allocate payments. |
+| `finance.revenue.view` | **Company-wide totals**: finance dashboard, revenue, aged debtors, statements across clients, VAT summary, exports. |
+| `finance.settings.manage` | Section 4 settings, templates, Sage connection. |
+| `jobs.completed.view` | Completed jobs and job cards (for billing) without job-management rights. |
+
+Suggested default roles (editable):
+- **Accountant** — everything above except, optionally, `documents.manage`; sees completed jobs and all revenue.
+- **Admin** — `documents.view/manage/issue`, `payments.record`, `jobs.completed.view`; **no** `revenue.view`, so no
+  dashboard, totals or reports.
+- **Owner / Super Admin** — everything.
+- **Technician** — none.
+- **Client users** — only their own organization's documents, through client-portal functions.
+
+Enforced in the SQL functions, not just by hiding screens. Note: someone who prepares an invoice necessarily sees that
+invoice's amount; `revenue.view` hides the *aggregates*.
+
+---
+
+## 6. Sage integration (two-way sync)
+
+Which Sage product STGL uses decides how this connects — **owner question**:
+- **Sage Business Cloud Accounting (South Africa region)**: has a REST API (Sage documents the SA/ZA version as its
+  regional v2 API, separate from the v3.1 API used in UK/IE/CA). We connect with OAuth from Settings → Integrations.
+- **Sage 50 / Pastel Partner (desktop)**: no public REST API; Sage integrates it through its SDK on the Windows machine
+  where it runs. That needs a small sync agent installed on STGL's Sage PC, calling our server. More work and more
+  moving parts.
+- **Any Sage product**: CSV export/import (E4) always works as the fallback.
+
+Design (same for any connector):
+- A connector interface (`push`, `pull`, `map`) with one implementation per Sage product, in a server route; Sage
+  credentials stored as server secrets / encrypted settings, never in the browser.
+- **What syncs**: customers ⇄ client organizations, items ⇄ price items/products, invoices and credit notes → Sage,
+  payments ⇄ both ways, tax codes mapped.
+- **Who wins** (configurable per entity): the app is master for quotes/invoices it issued; Sage is master for
+  payments entered in Sage and for its chart of accounts.
+- Sync log table: every record pushed/pulled, its Sage id, status and error, retry button; scheduled sync via the
+  existing cron route plus "Sync now".
+- Duplicate protection by stored external ids; nothing in Sage is deleted from our side.
+
+Cannot be tested without STGL's Sage account (sandbox or live) and the running database.
+
+---
+
+## 7. Context-aware AI assistant (all portals)
+
+### What it does
+A side panel available on every screen in the staff console, client portal, Super Admin and the two mobile apps.
+It can:
+- **Read automatically**: the page the user is on and the record open (job, client, equipment, invoice), lists the
+  user can already see, knowledge-base articles, and any file the user attaches (PDF, image, spreadsheet).
+- **Explain how to use the app**: answers from the knowledge base plus a user guide we write for each screen.
+- **Do things, only after asking**: create a breakdown, draft a quote, assign a job, record a payment, update a
+  client, etc. It shows a confirmation card ("Create quote QT-… for Yalelo, 3 lines, ZMW 4,200 — Confirm / Cancel")
+  and acts only when the user presses Confirm. No exceptions, including archive/suspend.
+
+### How it stays inside each user's permissions
+- The assistant runs on our server (a TanStack server route, like `src/routes/api/public/*`), with the **signed-in
+  user's own session**. Every tool it uses is one of the existing permission-checked SQL functions, called as that
+  user. So it can never see or change more than the user could by clicking — a client sees only their organization,
+  an Admin without `finance.revenue.view` gets no revenue totals.
+- Tools come from one registry, each marked `read` or `write`. Read tools run immediately; write tools return a
+  proposed action to the UI and run only after confirmation, re-checked server-side at that moment.
+- Every action taken through the assistant lands in the audit trail marked "via assistant", with who confirmed it.
+- Text inside records and uploaded files is treated as data, never as instructions to the assistant; combined with
+  confirm-before-write, a malicious document cannot make it change anything on its own.
+
+### Technical choices
+- Model: **Claude Opus 5.5** (`claude-opus-5-5`) through the Anthropic API, streaming replies, with Anthropic's
+  server-side fallback model enabled so a declined request is retried instead of failing. Model, monthly spend cap
+  and on/off are settings (per organization, and per role).
+- We run the tool loop ourselves on the Messages API (not Anthropic's hosted Managed Agents), because every tool must
+  run inside our server with the user's session and every write needs a confirmation step in our UI.
+- Page context: each route registers what it shows (route name, record type and id) so the assistant knows "this
+  page" without scraping the screen.
+- Conversations stored in new tables (`assistant_conversations`, `assistant_messages`, `assistant_actions`), private
+  to the user; retention period configurable; attachments in a private storage bucket.
+- Needs an `ANTHROPIC_API_KEY` server secret per environment. Usage is billed per use by Anthropic; the spend cap
+  setting limits it.
+
+### Rollout
+1. Read-only + how-to help, staff console. 2. Confirmed writes for jobs, breakdowns, clients. 3. Finance tools
+(draft quote/invoice, record payment) and template-from-sample. 4. Client portal and mobile apps.
+Each step ships behind its own setting.
+
+---
+
+## 8. Financials data model (new migrations, design only)
 
 New tables, all RLS on, no table grants, function-only, audited, nothing hard-deleted:
-- `finance_settings` (per organization): default currency, VAT registration, default payment terms, bank details,
-  document footers/terms, numbering prefixes, ZRA branch/device ids.
-- `tax_codes`: code, rate, label (STD 16%, ZERO, EXEMPT), active flag.
-- `price_items`: service catalogue (callout fee, labour hour, calibration, ZMA verification) alongside existing `products`.
-- `sales_documents`: one table for quote / proforma / invoice / credit_note / debit_note with `document_type`,
-  `number` (gapless per type per year), client organization + location, currency, exchange rate, status,
-  issue/due/expiry dates, totals, links (`source_quote_id`, `job_id`, `store_order_id`, `original_invoice_id`),
-  ZRA fields (receipt number, fiscal signature, QR payload, fiscalised_at).
-- `sales_document_revisions`: append-only snapshot of every quote revision; invoices get exactly one.
-- `sales_document_lines`: item/product, description, qty, unit price, discount, tax code, line totals.
-- `payments` + `payment_allocations`: method, reference, amount, currency, allocated to one or many invoices.
-- `document_number_sequences`: gapless numbering per org/type/year with row locks.
+- `finance_settings` (per organization): everything in section 4.
+- `tax_codes` (+ effective-dated rates), `bank_accounts`, `payment_terms`, `payment_methods`.
+- `price_items`: service catalogue alongside existing `products`.
+- `document_templates` (+ uploaded sample file reference).
+- `document_number_sequences`: gapless numbering per org/type/period with row locks, configurable pattern and start.
+- `sales_documents`: quote / proforma / invoice / credit_note / debit_note with `document_type`, `number`, client
+  organization + location, currency, exchange rate, status, issue/due/expiry dates, totals, links
+  (`source_quote_id`, `job_id`, `store_order_id`, `original_invoice_id`), ZRA fields (receipt number, fiscal
+  signature, QR payload, fiscalised_at), template used.
+- `sales_document_revisions` (append-only), `sales_document_lines`.
+- `payments` + `payment_allocations`.
+- `integration_connections`, `integration_sync_log`, `external_ids` (Sage mapping).
 
-Functions (pattern as `0010`–`0012`): `save_quote_draft`, `issue_quote`, `accept_quote` (staff or client),
-`convert_quote_to_invoice`, `create_invoice_from_job`, `create_invoice_from_order`, `issue_invoice` (locks it),
-`create_credit_note`, `record_payment`, `allocate_payment`, `void_draft` (drafts only — issued documents are never
-removed), `list_sales_documents`, `get_sales_document`, `get_client_statement`, `get_aged_debtors`,
-`get_vat_summary`, `get_finance_dashboard`. New permissions: `finance.view`, `finance.manage`, `finance.issue`,
-`finance.payments`, `finance.settings`; clients get read-only access to their own documents through the client
-portal functions.
-
-PDFs: render with the existing print-page approach (`/jobcard/$id` "Print / Save as PDF") for the MVP; server-side
-PDF for email attachments.
+Functions follow `0010`–`0012` conventions: `save_quote_draft`, `issue_quote`, `accept_quote` (staff or client),
+`convert_quote_to_invoice`, `create_invoice_from_job`, `create_invoice_from_order`, `issue_invoice`,
+`create_credit_note`, `record_payment`, `allocate_payment`, `void_draft` (drafts only), `list_sales_documents`,
+`get_sales_document`, `get_client_statement`, `get_aged_debtors`, `get_vat_summary`, `get_finance_dashboard`, plus
+settings save/read functions. Aggregate functions require `finance.revenue.view`.
 
 ---
 
-## 5. Build phases (in order)
+## 9. Build phases (in order)
 
 Each phase ends with: `bun run lint`, `bun run build` (+ technician/yalelo), `bunx vitest run`, docs updated
 (`build-status.md`, tracker, this file), commit + push to `main`. "Done" before the database resumes means
 type-checked, built, unit-tested and checked against a mocked network — never "tested live".
 
-### Phase 0 — Clean-up and consistency (small, first)
-- Delete orphaned `src/data/clients.ts`.
-- Decide demo client session: banner + production-off build flag (recommended) or remove.
-- Mark stale early-phase docs (`architecture.md`, `domain-model.md`, `access-matrix.md`, `backend-contract.md`,
-  `docs/README.md`) as historical at the top, pointing to the tracker.
-- Point `CLAUDE.md` and `roadmap.md` at this plan (done with this commit).
+### Phase 0 — Clean-up and consistency
+- Delete orphaned `src/data/clients.ts`; demo client session behind a "Demo mode" banner and a production-off flag.
+- Mark stale early-phase docs as historical.
 
-### Phase 1 — Financials foundation (needs owner answers from section 7)
-- Migration `0013_finance_foundation.sql`: settings, tax codes, price items, numbering, permissions.
-- Finance settings screen (Settings → Finance) and service catalogue.
+### Phase 1 — Finance foundation and settings
+- Migration `0013_finance_foundation.sql`: section 4 settings, tax codes, bank accounts, terms, price items,
+  numbering, templates, section 5 permission keys.
+- Settings → Finance screens; default Accountant/Admin role templates.
 
 ### Phase 2 — Quotes, invoices, credit notes
-- Migration `0014_sales_documents.sql`.
-- `/financials/quotes`, `/financials/invoices`, `/financials/credit-notes`; document editor with lines, VAT,
-  totals; print/PDF in STGL format; email via Resend.
-- Job → invoice from a completed job card; store order → invoice (replace free-text references).
-- Unit tests for totals, VAT rounding, numbering and status transitions (pure TS helpers, like `ticket-workflow`).
+- Migration `0014_sales_documents.sql`; quote/invoice/credit-note screens; editor with lines, VAT, totals;
+  template-based print/PDF; email via Resend; job → invoice; store order → invoice.
+- Unit tests for totals, VAT rounding, numbering patterns and status transitions.
 
 ### Phase 3 — Payments, statements, reports
-- Migration `0015_payments.sql`; record/allocate payments; statements; aged debtors; VAT summary; finance dashboard
-  replacing the "Coming soon" page; Client 360 Commercial tab; client portal "Invoices & quotes" page with quote
-  acceptance.
-- CSV/Sage export.
+- Migration `0015_payments.sql`; payments and allocation; statements; aged debtors; VAT summary; finance dashboard
+  (revenue-gated); Client 360 Commercial tab; client portal "Invoices & quotes" with online quote acceptance; CSV export.
 
-### Phase 4 — ZRA Smart Invoice (if chosen)
-- Server route calling STGL's VSDC; fiscalise on issue; store receipt number/signature/QR; QR on PDF; credit notes
-  reference the original receipt number. Built against ZRA's published API spec and sandbox; cannot be accepted
-  until STGL's VSDC is registered and running.
+### Phase 4 — AI assistant, stage 1–2
+- Migration `0016_assistant.sql`; server route with tool registry over existing functions; side panel in staff
+  console; page context; attachments; confirm-before-write cards; audit tagging.
 
-### Phase 5 — Finish non-financial gaps
-- Equipment photo/document upload UI on existing functions.
-- Maintenance completion workflow.
-- Portal configuration/activation screen; remove Yalelo special-casing in favour of org configuration.
-- Bulk equipment import — **only after** the row format is read from the running database.
-- Calendar automation stays off until CAL-D5-C3 is validated and approved.
+### Phase 5 — Sage sync
+- Migration `0017_integrations.sql`; connector for STGL's Sage product (after the owner confirms which); mapping,
+  sync log, scheduled + manual sync.
 
-### Phase 6 — Database resume, migration to Supabase, three environments (when credits are added)
+### Phase 6 — Assistant stage 3–4 and ZRA
+- Finance tools and template-from-sample in the assistant; client portal + mobile assistant.
+- ZRA Smart Invoice connector (built, off by setting until STGL confirms VAT registration and a VSDC).
+
+### Phase 7 — Finish non-financial gaps
+- Equipment photo/document upload UI; maintenance completion; portal configuration/activation screen and removal of
+  Yalelo special-casing; bulk import only after its row format is read from the running database; calendar
+  automation stays off until CAL-D5-C3 is validated and approved.
+
+### Phase 8 — Database resume, migration to Supabase, three environments (when credits are added)
 1. Resume Lovable Cloud; remove the temporary agent test account's elevated access.
-2. Take a full schema + data backup (`pg_dump`) — the migration history before Stage 3 was applied manually, so
-   capture a true baseline.
-3. Apply `0010`→latest on the current database; regenerate `src/integrations/supabase/types.ts`; confirm the
-   flagged unknowns (`get_equipment_configuration` keys, null-id creates, import row format, portal config contracts).
+2. Full schema + data backup (`pg_dump`) as the true baseline.
+3. Apply `0010`→latest; regenerate `src/integrations/supabase/types.ts`; confirm the flagged unknowns.
 4. Run the queued real-account acceptance list.
-5. Create Supabase **dev**, **staging**, **prod** projects; restore the baseline schema into each (data only into
-   prod); recreate storage buckets + policies, cron jobs, auth settings (redirect URLs, email templates) and
-   secrets (Resend, OneSignal, ZRA) per environment.
-6. Point each deployment at its own project via environment variables (no secrets in `VITE_*`); promote
-   migrations dev → staging → prod.
-7. Cut production over from Lovable Cloud (auth users migrate with the data dump; plan a short freeze window).
+5. Create Supabase dev, staging and prod projects; restore the baseline into each (data only into prod); recreate
+   storage buckets + policies, cron, auth settings and secrets (Resend, OneSignal, Anthropic, Sage, ZRA) per environment.
+6. Point each deployment at its own project via environment variables (no secrets in `VITE_*`); promote migrations
+   dev → staging → prod.
+7. Cut production over from Lovable Cloud with a short freeze window.
 
-### Phase 7 — Production acceptance (Stage 8)
-Security/RLS matrix per portal, phone/tablet/desktop review, real-device APK + push, client demo script, release approval.
+### Phase 9 — Production acceptance (Stage 8)
+Security/RLS matrix per portal (including the assistant's permission boundaries), phone/tablet/desktop review,
+real-device APK + push, client demo script, release approval.
 
 ---
 
-## 6. Things that cannot be finished without the live database
-Sign-in, every save, RLS denial checks, email/push delivery, VSDC fiscalisation, bulk import, portal configuration
-wiring, and every "tested" claim. Everything else in phases 0–5 can be built now.
+## 10. Things that cannot be finished without the live database (or outside accounts)
+Sign-in, every save, RLS checks, email/push, bulk import, portal configuration wiring, and every "tested" claim.
+Also needs outside accounts: the assistant (Anthropic API key), Sage sync (STGL's Sage login), ZRA (registered VSDC).
 
-## 7. Owner questions (blocking Phase 1)
-1. Pick from the Sage list in section 3 (or accept the recommended MVP set).
-2. Is STGL VAT-registered, and does it already issue ZRA Smart Invoices from another system (Sage)? Should this
-   app fiscalise invoices itself, or export to that system?
-3. A sample of STGL's current quote and invoice (PDF/photo) so the layout, numbering and terms match.
-4. Numbering format (e.g. `QT-2026-0001`, `INV-2026-0001`), payment terms (e.g. 30 days), bank details, currencies (ZMW only, or ZMW + USD).
-5. Standard price list: callout fee, labour rate, calibration, ZMA verification, travel/mileage rate.
-6. Who can issue invoices and record payments (roles).
-7. Still open from the old plan: STGL job-card particulars, HR/ERP scope for MVP, Yalelo Firebase file.
+## 11. Owner questions
+Answered 2026-12-17: plan approved; Sage pick list approved; VAT status unknown → configurable; templates from an
+uploaded sample; numbering, bank details and currency configurable; Accountant sees completed jobs + financials,
+Admins can issue but not see company revenue.
+
+Still open:
+1. Which Sage product does STGL use: Sage Business Cloud Accounting (online) or Sage 50 / Pastel (desktop)? And may we
+   have a Sage sandbox or test company to build against?
+2. Should the Accountant also be able to create and send quotes/invoices, or view only?
+3. Should Admins see the amounts of individual invoices/payments (they must, to prepare them), with only company-wide
+   totals hidden? (Recommended: yes.)
+4. AI assistant budget: OK to use Claude Opus 5.5 with a monthly spend cap you set, and who holds the Anthropic API account?
+5. AI assistant for clients: same as staff (read + confirmed changes on their own data), or read/how-to only at first?
+6. Still open from before: STGL job-card particulars, HR/ERP scope for MVP, Yalelo Firebase file.

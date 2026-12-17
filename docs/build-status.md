@@ -189,3 +189,9 @@ Verified: `tsc --noEmit` clean, `vite build` clean (default/technician/yalelo), 
 New active plan: `docs/remaining-build-plan-2026-12-16.md` — code audit of live vs demo screens, the financials
 module design (quotes, invoices, credit notes, payments, statements, ZRA Smart Invoice), a Sage feature pick list,
 build phases, and the Supabase three-environment migration steps. No code or database changes.
+
+## Update — December 17, 2026 (plan approved, no code changes)
+Owner approved `docs/remaining-build-plan-2026-12-16.md` and the recommended Sage feature set. Added to the plan:
+configurable finance settings and uploaded-sample document templates, revenue-visibility permissions
+(`finance.revenue.view`), two-way Sage sync, and a context-aware AI assistant across all portals (reads freely,
+asks before every change). Open owner questions are in section 11 of the plan.

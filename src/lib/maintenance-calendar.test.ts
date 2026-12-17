@@ -38,3 +38,12 @@ describe("existing maintenance calendar integration", () => {
     expect(filterCalendar(rows, "", "", "2026-12").map(row => row["id"])).toEqual(["calendar", "legacy"]);
   });
 });
+
+describe("occurrenceIdOf", () => {
+  it("prefers occurrence_id, falls back to id", async () => {
+    const { occurrenceIdOf } = await import("@/lib/maintenance-calendar");
+    expect(occurrenceIdOf({ occurrence_id: "o1", id: "x" })).toBe("o1");
+    expect(occurrenceIdOf({ id: "x" })).toBe("x");
+    expect(occurrenceIdOf({})).toBe("");
+  });
+});

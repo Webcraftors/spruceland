@@ -242,3 +242,26 @@ Detail and evidence: [10-financials.md](backend-implementation/10-financials.md)
 - **Tested:** unit suite (QR finder patterns, no payload text in the SVG), type check, build.
 - **Blocked:** ZRA Smart Invoice (VSDC) connector. ZRA's VSDC request/response format must come from ZRA's official
   specification when STGL registers; it is not guessed because fiscal records are legal records. Keep ZRA switched off.
+
+## Update — December 17, 2026 (Phase 7: non-financial gaps; database still paused)
+- **Installed:**
+  - Equipment & ZMA → **Photos & documents** per scale: upload (camera/gallery on phones), view, archive; private
+    bucket `equipment-documents`, path `<owner org>/<equipment>/<file>`, on the documented 0001 functions.
+  - **Maintenance completion:** "Create service job" on each calendar entry raises a maintenance job linked to that
+    occurrence (`create_job`); the entry then shows the job and its status. The technician completes it with the
+    existing signed job card.
+  - Client 360 → **Portal**: the company's sign-in address, its portal settings and an on/off activation switch
+    (confirmed per company; nothing switches on automatically).
+  - Push to the client app now covers every client company's people instead of finding "Yalelo" by name.
+- **Tested:** unit suite (file paths/types, occurrence id, portal config shape rules), type check, build. No browser
+  check signed in and nothing live.
+- **Needs confirmation when the database runs (guesses that fail loudly, not silently):**
+  - **UNVERIFIED — check first when the database is back:** `get_client_portal_configuration(p_organization_id)` /
+    `save_client_portal_configuration(p_organization_id, p_configuration)`. These parameter names are a guess (the
+    live signatures are not in this repo or the generated types), against the rule not to guess existing contracts.
+    The save only sends back keys the database returned and fails with "could not find the function" if the names
+    are wrong. Confirm the real signatures, then fix `src/lib/live/portal-config.ts` before anyone uses Client 360 → Portal.
+  - Schedule rows' occurrence id key (`occurrence_id`, else `id`); a wrong id is refused by the jobs foreign key.
+- **Still held:** closing the calendar occurrence when its job closes (`record_equipment_service` service-details
+  format undocumented; calendar writes wait for CAL-D5-C3); gallery images via `register_equipment_image` (return
+  shape undocumented); bulk import; calendar automation stays off.

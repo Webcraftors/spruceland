@@ -45,7 +45,7 @@ export function invitationEmail(p: { orgName: string; fullName: string | null; a
   };
 }
 
-/** Recipient app selection for push: STGL staff → Technician app, Yalelo → Yalelo app, others → none yet. */
+/** Recipient app selection for push: STGL staff → Technician app, client companies → the client app ("yalelo" flavour), others → none. */
 export function pushAppFor(orgSlugOrType: "stgl" | "yalelo" | "other"): "stgl" | "yalelo" | null {
   return orgSlugOrType === "other" ? null : orgSlugOrType;
 }

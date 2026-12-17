@@ -11,7 +11,6 @@ export async function dispatchPending(limit = 25) {
     .select("*").eq("status", "pending_provider").lt("attempts", 5).order("created_at").limit(limit);
   if (error) throw new Error(error.message);
   const { data: stgl } = await db.from("organizations").select("id").eq("organization_type", "stgl").single();
-  const { data: yal } = await db.from("organizations").select("id").ilike("name", "%yalelo%").maybeSingle();
   const results = { sent: 0, failed: 0, skipped: 0 };
 
   for (const d of rows ?? []) {
@@ -39,10 +38,13 @@ export async function dispatchPending(limit = 25) {
         const ids: string[] = d.recipient_user_ids ?? [];
         const { data: mem } = await db.from("organization_members").select("user_id, organization_id")
           .in("user_id", ids).eq("membership_status", "active");
+        // STGL staff → Technician app; every client company's people → the client app (OneSignal app
+        // "yalelo", the client-flavour APK). Push only reaches people who installed that app, so no client
+        // company is singled out by name any more.
         const groups = { stgl: new Set<string>(), yalelo: new Set<string>() };
         for (const m of mem ?? []) {
           if (m.organization_id === stgl?.id) groups.stgl.add(m.user_id);
-          else if (yal && m.organization_id === yal.id) groups.yalelo.add(m.user_id);
+          else groups.yalelo.add(m.user_id);
         }
         const p = d.payload ?? {};
         const sentApps: string[] = [];

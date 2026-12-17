@@ -7,8 +7,9 @@ import { call, myOrganizationId, useLive, type Row } from "@/lib/live/api";
 import { LiveBlock, Pill } from "@/components/live/LiveBlock";
 import { FormDialog } from "@/components/live/FormDialog";
 import { MaintenanceSchedule } from "@/components/live/MaintenanceSchedule";
+import { EquipmentFiles } from "@/components/live/EquipmentFiles";
 import { supabase } from "@/integrations/supabase/client";
-import type { CalendarRpc } from "@/lib/maintenance-calendar";
+import { occurrenceIdOf, type CalendarRpc, type OccurrenceJob } from "@/lib/maintenance-calendar";
 import { transferDestinations, transferProblem, type TransferLocation } from "@/lib/equipment-transfer";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
@@ -60,6 +61,18 @@ function EquipmentPage() {
     return { list: list ?? [], compliance: compliance ?? [], locations };
   }, [selectedOwner]);
   const [verifying, setVerifying] = useState<Row | null>(null);
+  const [files, setFiles] = useState<Row | null>(null);
+  const [servicing, setServicing] = useState<Row | null>(null);
+  // Service jobs already raised from calendar occurrences (list_jobs is staff-only; others simply see no links).
+  const serviceJobs = useLive<Map<string, OccurrenceJob>>(async () => {
+    const out = new Map<string, OccurrenceJob>();
+    if (!selectedOwner) return out;
+    try {
+      const jobs = await call<Row[]>("list_jobs", { p_view: "all", p_organization_id: selectedOwner, p_limit: 500, p_offset: 0 });
+      for (const j of jobs ?? []) if (j["maintenance_occurrence_id"] && j["status"] !== "cancelled") out.set(String(j["maintenance_occurrence_id"]), { id: String(j["id"]), reference: String(j["reference"]), status: String(j["status"]), technician_name: (j["technician_name"] as string) ?? null });
+    } catch (error) { if (!(error instanceof Error) || !/permission|denied/i.test(error.message)) throw error; }
+    return out;
+  }, [selectedOwner]);
   const [moving, setMoving] = useState<Row | null>(null);
   const sites = eq.loading ? [] : eq.data?.locations ?? [];
   const siteName = (id: unknown) => sites.find(l => l.id === id)?.name;
@@ -95,12 +108,28 @@ function EquipmentPage() {
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {transferDestinations(sites, e["location_id"]).length > 0 && <Button size="sm" variant="ghost" className="h-7 text-[11px]" onClick={() => setMoving(e)}>Move site</Button>}
+                <Button size="sm" variant="ghost" className="h-7 text-[11px]" onClick={() => setFiles(e)}>Photos & documents</Button>
                 <Button size="sm" variant="outline" className="h-7 text-[11px]" onClick={() => setVerifying(e)}>Record ZMA verification</Button>
               </div>
             </li>); })}
         </ul>
       </LiveBlock>
-      {scope.data && selectedOwner && <MaintenanceSchedule rpc={staffCalendarRpc} actorId={scope.data.actorId} ownerId={selectedOwner} audience="staff" userId={scope.data.userId} />}
+      {scope.data && selectedOwner && <MaintenanceSchedule rpc={staffCalendarRpc} actorId={scope.data.actorId} ownerId={selectedOwner} audience="staff" userId={scope.data.userId}
+        jobs={serviceJobs.data ?? undefined} onCreateJob={serviceJobs.error ? undefined : setServicing} />}
+      {files && scope.data && <EquipmentFiles actorOrganizationId={scope.data.actorId} equipment={files} onClose={() => setFiles(null)} />}
+      <FormDialog open={!!servicing} title={`Service job · ${String(servicing?.["equipment_name"] ?? "equipment")}`} onClose={() => setServicing(null)}
+        fields={[{ name: "description", label: "What to do", required: true, initial: [servicing?.["plan_name"], servicing?.["maintenance_type_name"]].filter(Boolean).join(" · ") || "Scheduled maintenance" },
+          { name: "date", label: "Scheduled for", type: "date", initial: String(servicing?.["due_on"] ?? "").slice(0, 10) },
+          { name: "priority", label: "Priority", type: "select", initial: "normal", options: ["low", "normal", "high", "urgent"].map(p => ({ value: p, label: p })) }]}
+        onSubmit={async (v) => {
+          try {
+            if (!servicing) throw new Error("Choose a calendar entry first.");
+            const job = await call<Row>("create_job", { p_organization_id: selectedOwner, p_description: (v["description"] ?? "").trim(), p_job_type: "maintenance",
+              p_equipment_id: servicing["equipment_id"], p_location_id: servicing["location_id"] ?? null, p_scheduled_for: v["date"] || null,
+              p_priority: v["priority"] || "normal", p_maintenance_occurrence_id: occurrenceIdOf(servicing) });
+            toast.success(`Job ${job["reference"] ?? ""} created. Assign a technician from Jobs; they complete it with a signed job card.`); void serviceJobs.reload();
+          } catch (e) { toast.error((e as Error).message); throw e; }
+        }} />
       <FormDialog open={!!moving} title={`Move ${moving?.["equipment_name"] ?? "equipment"} · S/N ${moving?.["serial_number"] ?? "—"}`} onClose={() => setMoving(null)}
         fields={[{ name: "to", label: `Move to (now at ${siteName(moving?.["location_id"]) ?? "no site"})`, type: "select", required: true, options: destinations.map(l => ({ value: l.id, label: l.city ? `${l.name} · ${l.city}` : l.name })) },
           { name: "reason", label: "Reason for the move", required: true }]}

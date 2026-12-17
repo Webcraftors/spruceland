@@ -370,7 +370,15 @@ Record: `docs/backend-implementation/10-financials.md`. Actual migration files: 
 - Finance tools and template-from-sample in the assistant; client portal + mobile assistant.
 - ZRA Smart Invoice connector (built, off by setting until STGL confirms VAT registration and a VSDC).
 
-### Phase 7 — Finish non-financial gaps
+### Phase 7 — Finish non-financial gaps — **built 2026-12-17 (frontend only, no new migration; not live-tested)**
+- Built: equipment photos/documents (Equipment & ZMA → Photos & documents, on 0001's documented functions);
+  maintenance completion via a service job raised from the calendar (`create_job` with the occurrence) and finished
+  with the signed job card; Client 360 → Portal (sign-in address, settings, activation switch read by shape);
+  push no longer finds the client app's company by the name "Yalelo".
+- Still open: closing the calendar occurrence itself when the job closes (`record_equipment_service` details format
+  undocumented, and calendar writes are held until CAL-D5-C3); portal configuration save uses guessed parameter
+  names until the live signature is confirmed; equipment gallery images (`register_equipment_image`, return shape
+  undocumented) not wired; bulk import still blocked; `YALELO_ADMIN_EMAIL_` bootstrap secret kept.
 - Equipment photo/document upload UI; maintenance completion; portal configuration/activation screen and removal of
   Yalelo special-casing; bulk import only after its row format is read from the running database; calendar
   automation stays off until CAL-D5-C3 is validated and approved.

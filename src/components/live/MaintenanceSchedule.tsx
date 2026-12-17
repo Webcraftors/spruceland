@@ -6,15 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { LiveBlock, Pill } from "@/components/live/LiveBlock";
-import { readCalendar, calendarText, filterCalendar, type CalendarRpc } from "@/lib/maintenance-calendar";
+import { readCalendar, calendarText, filterCalendar, occurrenceIdOf, type CalendarRpc, type OccurrenceJob } from "@/lib/maintenance-calendar";
 
 const statuses = ["upcoming", "due_soon", "due_today", "overdue", "paused", "equipment_unavailable", "completed", "skipped", "cancelled"];
 const label = (value: string) => value.replaceAll("_", " ");
 const date = (value: string) => { const parsed = parseISO(value); return isValid(parsed) ? format(parsed, "d MMM yyyy") : "—"; };
 const tone = (value: string): "ok" | "bad" | "warn" | "muted" => value === "completed" ? "ok" : value === "overdue" ? "bad" : ["due_soon", "due_today", "paused", "equipment_unavailable"].includes(value) ? "warn" : "muted";
 
-export function MaintenanceSchedule({ rpc, actorId, ownerId, audience, userId, locationId }: {
+export function MaintenanceSchedule({ rpc, actorId, ownerId, audience, userId, locationId, jobs, onCreateJob }: {
   rpc: CalendarRpc; actorId: string; ownerId: string; audience: "staff" | "client"; userId: string; locationId?: string;
+  jobs?: Map<string, OccurrenceJob>; onCreateJob?: (row: Record<string, unknown>) => void;
 }) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
@@ -49,7 +50,15 @@ export function MaintenanceSchedule({ rpc, actorId, ownerId, audience, userId, l
           {(windowStart || windowEnd) && <p className="text-[11px] text-muted-foreground">Service window: {date(windowStart)} – {date(windowEnd)}</p>}
           {calendarText(row, "cancellation_reason") && <p className="break-words text-xs text-muted-foreground">{calendarText(row, "cancellation_reason")}</p>}
         </div>
-        <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end"><span className="text-xs font-medium">Due {date(calendarText(row, "due_on"))}</span><Pill tone={tone(dueStatus)}>{label(dueStatus)}</Pill></div>
+        <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end"><span className="text-xs font-medium">Due {date(calendarText(row, "due_on"))}</span><Pill tone={tone(dueStatus)}>{label(dueStatus)}</Pill>
+          {(() => {
+            const job = jobs?.get(occurrenceIdOf(row));
+            if (job) return <a href={`/jobs/${job.id}`} className="text-[11px] text-primary underline">Job {job.reference} · {label(job.status)}{job.technician_name ? ` · ${job.technician_name}` : ""}</a>;
+            if (onCreateJob && calendarText(row, "equipment_id") && !["completed", "skipped", "cancelled"].includes(dueStatus))
+              return <Button size="sm" variant="outline" className="h-7 text-[11px]" onClick={() => onCreateJob(row)}>Create service job</Button>;
+            return null;
+          })()}
+        </div>
       </li>;
     })}</ul>
   </LiveBlock>;

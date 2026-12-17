@@ -49,3 +49,23 @@ export function invitationEmail(p: { orgName: string; fullName: string | null; a
 export function pushAppFor(orgSlugOrType: "stgl" | "yalelo" | "other"): "stgl" | "yalelo" | null {
   return orgSlugOrType === "other" ? null : orgSlugOrType;
 }
+
+export interface FinanceEmailDoc {
+  title: string; number: string; clientName: string; currency: string; total: string; balance?: string | null;
+  issueDate?: string | null; dueDate?: string | null; expiryDate?: string | null; company: string;
+  banks: { label: string; bank: string | null; accountName: string | null; accountNumber: string | null; branch: string | null; swift: string | null; mobile: string | null }[];
+}
+
+/** Quotation / invoice / credit note email: summary, bank details and a link to view and print it. */
+export function financeDocumentEmail(d: FinanceEmailDoc, link: string, message?: string | null) {
+  const rows: [string, string][] = [[d.title, d.number], ["For", d.clientName], ["Amount", d.total]];
+  if (d.balance) rows.push(["Balance due", d.balance]);
+  if (d.issueDate) rows.push(["Date", d.issueDate]);
+  if (d.dueDate) rows.push(["Due", d.dueDate]);
+  if (d.expiryDate) rows.push(["Valid until", d.expiryDate]);
+  for (const b of d.banks) rows.push([`Pay to (${b.label})`, [b.bank, b.branch, b.accountName, b.accountNumber && `Acc ${b.accountNumber}`, b.swift && `SWIFT ${b.swift}`, b.mobile && `Mobile money ${b.mobile}`].filter(Boolean).join(", ")]);
+  return {
+    subject: `${d.title} ${d.number} from ${d.company}`,
+    html: layout(`${d.title} ${d.number}`, rows, { label: "View and print", url: link }, message?.trim() || `Please find your ${d.title.toLowerCase()} from ${d.company} below.`),
+  };
+}

@@ -9,6 +9,7 @@ import { readPortalAccess, type PortalOrganization } from "@/lib/portal-access";
 import { updateOrganization, setOrganizationStatus } from "@/lib/live/org-admin";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FinanceSettings } from "@/components/finance/FinanceSettings";
 import { TeamMembers } from "@/components/live/TeamMembers";
 import { RolesPermissions } from "@/components/live/RolesPermissions";
 import { OrgLocations } from "@/components/live/OrgLocations";
@@ -78,6 +79,7 @@ function OrganizationDetail() {
           <TabsTrigger value="applications">Applications</TabsTrigger>
           <TabsTrigger value="equipment">Equipment data</TabsTrigger>
           <TabsTrigger value="configuration">Configuration</TabsTrigger>
+          <TabsTrigger value="finance">Finance settings</TabsTrigger>
           <TabsTrigger value="audit">Audit</TabsTrigger>
         </TabsList>
         <TabsContent value="members" className="mt-3"><TeamMembers organizationId={id} /></TabsContent>
@@ -87,6 +89,7 @@ function OrganizationDetail() {
         <TabsContent value="applications" className="mt-3"><OrgApplications organizationId={id} /></TabsContent>
         <TabsContent value="equipment" className="mt-3"><EquipmentConfiguration organizationId={id} /></TabsContent>
         <TabsContent value="configuration" className="mt-3"><OrgConfiguration organizationId={id} /></TabsContent>
+        <TabsContent value="finance" className="mt-3"><FinanceSettings organizationId={id} /></TabsContent>
         <TabsContent value="audit" className="mt-3"><AuditTrail organizationId={id} title="Organization audit trail" /></TabsContent>
       </Tabs>
     </div>

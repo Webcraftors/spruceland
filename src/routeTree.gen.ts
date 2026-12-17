@@ -34,6 +34,7 @@ import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppTeamRouteImport } from './routes/_app.team'
 import { Route as ClientSlugRouteImport } from './routes/client_.$slug'
 import { Route as ClientAppRouteImport } from './routes/client_.app'
+import { Route as DocumentIdRouteImport } from './routes/document.$id'
 import { Route as JobcardIdRouteImport } from './routes/jobcard.$id'
 import { Route as AppClientTicketsIndexRouteImport } from './routes/_app.client-tickets.index'
 import { Route as AppClientTicketsIdRouteImport } from './routes/_app.client-tickets.$id'
@@ -41,9 +42,11 @@ import { Route as AppClientsIdRouteImport } from './routes/_app.clients.$id'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
 import { Route as AppKnowledgeSlugRouteImport } from './routes/_app.knowledge.$slug'
 import { Route as AppOrganizationsIdRouteImport } from './routes/_app.organizations.$id'
+import { Route as ApiPublicFinanceSendRouteImport } from './routes/api/public/finance-send'
 import { Route as ApiPublicPortalInvitationsRouteImport } from './routes/api/public/portal-invitations'
 import { Route as ApiPublicProvisionLeadershipRouteImport } from './routes/api/public/provision-leadership'
 import { Route as ClientAppIndexRouteImport } from './routes/client_.app.index'
+import { Route as ClientAppBillingRouteImport } from './routes/client_.app.billing'
 import { Route as ClientAppPeopleRouteImport } from './routes/client_.app.people'
 import { Route as ClientAppProfileRouteImport } from './routes/client_.app.profile'
 import { Route as ClientAppScheduleRouteImport } from './routes/client_.app.schedule'
@@ -176,6 +179,11 @@ const ClientAppRoute = ClientAppRouteImport.update({
   path: '/client/app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DocumentIdRoute = DocumentIdRouteImport.update({
+  id: '/document/$id',
+  path: '/document/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JobcardIdRoute = JobcardIdRouteImport.update({
   id: '/jobcard/$id',
   path: '/jobcard/$id',
@@ -211,6 +219,11 @@ const AppOrganizationsIdRoute = AppOrganizationsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => AppOrganizationsRoute,
 } as any)
+const ApiPublicFinanceSendRoute = ApiPublicFinanceSendRouteImport.update({
+  id: '/api/public/finance-send',
+  path: '/api/public/finance-send',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPortalInvitationsRoute =
   ApiPublicPortalInvitationsRouteImport.update({
     id: '/api/public/portal-invitations',
@@ -226,6 +239,11 @@ const ApiPublicProvisionLeadershipRoute =
 const ClientAppIndexRoute = ClientAppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => ClientAppRoute,
+} as any)
+const ClientAppBillingRoute = ClientAppBillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
   getParentRoute: () => ClientAppRoute,
 } as any)
 const ClientAppPeopleRoute = ClientAppPeopleRouteImport.update({
@@ -290,14 +308,17 @@ export interface FileRoutesByFullPath {
   '/team': typeof AppTeamRoute
   '/client/$slug': typeof ClientSlugRoute
   '/client/app': typeof ClientAppRouteWithChildren
+  '/document/$id': typeof DocumentIdRoute
   '/jobcard/$id': typeof JobcardIdRoute
   '/client-tickets/$id': typeof AppClientTicketsIdRoute
   '/clients/$id': typeof AppClientsIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
   '/knowledge/$slug': typeof AppKnowledgeSlugRoute
   '/organizations/$id': typeof AppOrganizationsIdRoute
+  '/api/public/finance-send': typeof ApiPublicFinanceSendRoute
   '/api/public/portal-invitations': typeof ApiPublicPortalInvitationsRoute
   '/api/public/provision-leadership': typeof ApiPublicProvisionLeadershipRoute
+  '/client/app/billing': typeof ClientAppBillingRoute
   '/client/app/people': typeof ClientAppPeopleRoute
   '/client/app/profile': typeof ClientAppProfileRoute
   '/client/app/schedule': typeof ClientAppScheduleRoute
@@ -332,14 +353,17 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsRoute
   '/team': typeof AppTeamRoute
   '/client/$slug': typeof ClientSlugRoute
+  '/document/$id': typeof DocumentIdRoute
   '/jobcard/$id': typeof JobcardIdRoute
   '/client-tickets/$id': typeof AppClientTicketsIdRoute
   '/clients/$id': typeof AppClientsIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
   '/knowledge/$slug': typeof AppKnowledgeSlugRoute
   '/organizations/$id': typeof AppOrganizationsIdRoute
+  '/api/public/finance-send': typeof ApiPublicFinanceSendRoute
   '/api/public/portal-invitations': typeof ApiPublicPortalInvitationsRoute
   '/api/public/provision-leadership': typeof ApiPublicProvisionLeadershipRoute
+  '/client/app/billing': typeof ClientAppBillingRoute
   '/client/app/people': typeof ClientAppPeopleRoute
   '/client/app/profile': typeof ClientAppProfileRoute
   '/client/app/schedule': typeof ClientAppScheduleRoute
@@ -377,14 +401,17 @@ export interface FileRoutesById {
   '/_app/team': typeof AppTeamRoute
   '/client_/$slug': typeof ClientSlugRoute
   '/client_/app': typeof ClientAppRouteWithChildren
+  '/document/$id': typeof DocumentIdRoute
   '/jobcard/$id': typeof JobcardIdRoute
   '/_app/client-tickets/$id': typeof AppClientTicketsIdRoute
   '/_app/clients/$id': typeof AppClientsIdRoute
   '/_app/jobs/$id': typeof AppJobsIdRoute
   '/_app/knowledge/$slug': typeof AppKnowledgeSlugRoute
   '/_app/organizations/$id': typeof AppOrganizationsIdRoute
+  '/api/public/finance-send': typeof ApiPublicFinanceSendRoute
   '/api/public/portal-invitations': typeof ApiPublicPortalInvitationsRoute
   '/api/public/provision-leadership': typeof ApiPublicProvisionLeadershipRoute
+  '/client_/app/billing': typeof ClientAppBillingRoute
   '/client_/app/people': typeof ClientAppPeopleRoute
   '/client_/app/profile': typeof ClientAppProfileRoute
   '/client_/app/schedule': typeof ClientAppScheduleRoute
@@ -422,14 +449,17 @@ export interface FileRouteTypes {
     | '/team'
     | '/client/$slug'
     | '/client/app'
+    | '/document/$id'
     | '/jobcard/$id'
     | '/client-tickets/$id'
     | '/clients/$id'
     | '/jobs/$id'
     | '/knowledge/$slug'
     | '/organizations/$id'
+    | '/api/public/finance-send'
     | '/api/public/portal-invitations'
     | '/api/public/provision-leadership'
+    | '/client/app/billing'
     | '/client/app/people'
     | '/client/app/profile'
     | '/client/app/schedule'
@@ -464,14 +494,17 @@ export interface FileRouteTypes {
     | '/settings'
     | '/team'
     | '/client/$slug'
+    | '/document/$id'
     | '/jobcard/$id'
     | '/client-tickets/$id'
     | '/clients/$id'
     | '/jobs/$id'
     | '/knowledge/$slug'
     | '/organizations/$id'
+    | '/api/public/finance-send'
     | '/api/public/portal-invitations'
     | '/api/public/provision-leadership'
+    | '/client/app/billing'
     | '/client/app/people'
     | '/client/app/profile'
     | '/client/app/schedule'
@@ -508,14 +541,17 @@ export interface FileRouteTypes {
     | '/_app/team'
     | '/client_/$slug'
     | '/client_/app'
+    | '/document/$id'
     | '/jobcard/$id'
     | '/_app/client-tickets/$id'
     | '/_app/clients/$id'
     | '/_app/jobs/$id'
     | '/_app/knowledge/$slug'
     | '/_app/organizations/$id'
+    | '/api/public/finance-send'
     | '/api/public/portal-invitations'
     | '/api/public/provision-leadership'
+    | '/client_/app/billing'
     | '/client_/app/people'
     | '/client_/app/profile'
     | '/client_/app/schedule'
@@ -538,7 +574,9 @@ export interface RootRouteChildren {
   SuperAdminRoute: typeof SuperAdminRoute
   ClientSlugRoute: typeof ClientSlugRoute
   ClientAppRoute: typeof ClientAppRouteWithChildren
+  DocumentIdRoute: typeof DocumentIdRoute
   JobcardIdRoute: typeof JobcardIdRoute
+  ApiPublicFinanceSendRoute: typeof ApiPublicFinanceSendRoute
   ApiPublicPortalInvitationsRoute: typeof ApiPublicPortalInvitationsRoute
   ApiPublicProvisionLeadershipRoute: typeof ApiPublicProvisionLeadershipRoute
   ApiPublicCronDispatchNotificationsRoute: typeof ApiPublicCronDispatchNotificationsRoute
@@ -721,6 +759,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClientAppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/document/$id': {
+      id: '/document/$id'
+      path: '/document/$id'
+      fullPath: '/document/$id'
+      preLoaderRoute: typeof DocumentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/jobcard/$id': {
       id: '/jobcard/$id'
       path: '/jobcard/$id'
@@ -770,6 +815,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOrganizationsIdRouteImport
       parentRoute: typeof AppOrganizationsRoute
     }
+    '/api/public/finance-send': {
+      id: '/api/public/finance-send'
+      path: '/api/public/finance-send'
+      fullPath: '/api/public/finance-send'
+      preLoaderRoute: typeof ApiPublicFinanceSendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/portal-invitations': {
       id: '/api/public/portal-invitations'
       path: '/api/public/portal-invitations'
@@ -789,6 +841,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/client/app/'
       preLoaderRoute: typeof ClientAppIndexRouteImport
+      parentRoute: typeof ClientAppRoute
+    }
+    '/client_/app/billing': {
+      id: '/client_/app/billing'
+      path: '/billing'
+      fullPath: '/client/app/billing'
+      preLoaderRoute: typeof ClientAppBillingRouteImport
       parentRoute: typeof ClientAppRoute
     }
     '/client_/app/people': {
@@ -932,6 +991,7 @@ const AppRouteChildren: AppRouteChildren = {
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface ClientAppRouteChildren {
+  ClientAppBillingRoute: typeof ClientAppBillingRoute
   ClientAppPeopleRoute: typeof ClientAppPeopleRoute
   ClientAppProfileRoute: typeof ClientAppProfileRoute
   ClientAppScheduleRoute: typeof ClientAppScheduleRoute
@@ -942,6 +1002,7 @@ interface ClientAppRouteChildren {
 }
 
 const ClientAppRouteChildren: ClientAppRouteChildren = {
+  ClientAppBillingRoute: ClientAppBillingRoute,
   ClientAppPeopleRoute: ClientAppPeopleRoute,
   ClientAppProfileRoute: ClientAppProfileRoute,
   ClientAppScheduleRoute: ClientAppScheduleRoute,
@@ -966,7 +1027,9 @@ const rootRouteChildren: RootRouteChildren = {
   SuperAdminRoute: SuperAdminRoute,
   ClientSlugRoute: ClientSlugRoute,
   ClientAppRoute: ClientAppRouteWithChildren,
+  DocumentIdRoute: DocumentIdRoute,
   JobcardIdRoute: JobcardIdRoute,
+  ApiPublicFinanceSendRoute: ApiPublicFinanceSendRoute,
   ApiPublicPortalInvitationsRoute: ApiPublicPortalInvitationsRoute,
   ApiPublicProvisionLeadershipRoute: ApiPublicProvisionLeadershipRoute,
   ApiPublicCronDispatchNotificationsRoute:

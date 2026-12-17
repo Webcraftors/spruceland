@@ -13,7 +13,7 @@ Inspection of the frontend only; the hosted database was paused, so backend item
 - **Dedicated client portals:** `/client` is one shared entrance, not `/client/{slug}`. Branding is a fixed Yalelo logo and title. No use yet of `get_client_portal_access` / `get_client_portal_configuration`.
 - **Client 360:** `/clients` and `/clients/$id` exist but read demo data (`src/data/clients.ts`, local store). Equipment, compliance, schedule, breakdown and job-card data are live elsewhere and can be composed into the profile; commercial records (contracts, quotations, invoices, payments) are demo-only.
 - **People and access:** invitations live; departments/roles configuration screens (`/permissions`, `/team`) are demo.
-- **Dashboards / financials / knowledge base:** demo data.
+- **Dashboards / knowledge base:** demo data. **Financials:** live screens since 2026-12-17 (see 10-financials.md; migrations 0013–0015 not yet applied).
 
 ## 3. Remains to be developed
 - PORTAL-02-D: `/client/$slug` entrance, per-organization branding from configuration, activation enforcement, portal configuration screen in Clients, removal of the company picker.

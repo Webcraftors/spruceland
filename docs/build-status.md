@@ -195,3 +195,25 @@ Owner approved `docs/remaining-build-plan-2026-12-16.md` and the recommended Sag
 configurable finance settings and uploaded-sample document templates, revenue-visibility permissions
 (`finance.revenue.view`), two-way Sage sync, and a context-aware AI assistant across all portals (reads freely,
 asks before every change). Open owner questions are in section 11 of the plan.
+
+## Update — December 17, 2026 (Phases 1–3: financials built; database still paused)
+Detail and evidence: [10-financials.md](backend-implementation/10-financials.md).
+- **Installed (code + committed, NOT applied migrations):** `0013_finance_foundation.sql`, `0014_sales_documents_and_payments.sql`,
+  `0015_finance_reports.sql`. Finance settings (VAT on/off, TPIN, tax codes with effective-dated rates, numbering
+  patterns and start numbers, currencies, bank accounts, terms, methods, price list, document templates from an
+  uploaded sample, ZRA settings), quotations/pro-formas, invoices, credit notes, approvals above a threshold,
+  payments with receipt numbers and allocation, completed-jobs billing, reports (overview, aged debtors,
+  statements, VAT summary, CSV), Client 360 → Commercial, client portal → Quotes & invoices (view, accept/decline,
+  statement), printable documents at `/document/<id>`, email via Resend (`/api/public/finance-send`).
+- **Permissions:** Owner and Accountant hold all finance permissions; Admin holds everything except
+  `finance.revenue.view` (no sales/collection totals, no VAT summary). Accountant = Manager base role + Accountant role.
+- **Tested:** type check, production build, unit suite 96/96 (adds money/numbering/CSV/email-template tests) and a
+  **stub-tested** SQL run: the three migrations applied to a throwaway local PostgreSQL 16 with a minimal stand-in
+  for the core schema (`scripts/sql-test/`), then 0013/0014/0015 test scripts passed (permissions per role, gapless
+  numbering, quote revisions keeping their number, approvals, issued documents immutable, credit-note cap, payment
+  allocation/void, revenue hidden from Admin, statements, client access). The stand-in is not the real schema.
+- **Not tested:** anything against the real database (paused), RLS on the hosted project, email delivery, storage
+  upload of template samples, the real `jobs`/`store_orders` columns beyond what `types.ts` shows.
+- **Checked against committed migrations:** `store_orders.payment_status` values (`invoiced`, `partially_paid`, `paid`)
+  are allowed by 0005's CHECK; completed jobs end as `status='closed'` with `completed_at` set (0004), which is what
+  billing reads; client organizations are `organization_type='client'`.

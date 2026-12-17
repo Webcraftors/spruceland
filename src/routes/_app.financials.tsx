@@ -1,36 +1,81 @@
 import { pageMeta } from "@/lib/meta";
-import { createFileRoute } from "@tanstack/react-router";
-import { Card, CardContent } from "@/components/ui/card";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { DollarSign } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useLive, useMyOrganizationId } from "@/lib/live/api";
+import { isMissingFunction } from "@/lib/live/org-admin";
+import { getMyFinancePermissions, has, type FinancePermission } from "@/lib/live/finance";
+import { FinanceSettings, SetupNotice } from "@/components/finance/FinanceSettings";
+import { SalesDocuments } from "@/components/finance/SalesDocuments";
+import { FinanceOverview } from "@/components/finance/FinanceOverview";
+import { Payments } from "@/components/finance/Payments";
+import { BillableJobs } from "@/components/finance/BillableJobs";
+import { FinanceReports } from "@/components/finance/FinanceReports";
+import { SageIntegration } from "@/components/finance/SageIntegration";
+
+const TABS = ["overview", "quotes", "invoices", "credit-notes", "payments", "billing", "reports", "sage", "settings"] as const;
+type Tab = (typeof TABS)[number];
 
 export const Route = createFileRoute("/_app/financials")({
-  head: () => pageMeta("Financials — Spruceland IQ", "Revenue, profit and expense reporting."),
+  head: () => pageMeta("Financials — Spruceland IQ", "Quotations, invoices, credit notes, payments and revenue."),
+  validateSearch: (s: Record<string, unknown>): { tab?: Tab } => ({ tab: TABS.includes(s["tab"] as Tab) ? (s["tab"] as Tab) : undefined }),
   component: FinancialsPage,
 });
 
-/** No financial backend exists yet, and the owner hasn't confirmed how revenue, tax, depreciation
- *  or mileage reimbursement should be calculated (see docs/mvp-build-plan-2026-12-15.md, Epic 5).
- *  Previously this page showed charts built from invented numbers (src/data/financials.ts)
- *  presented as if they were real — that's worse than showing nothing, so it's an honest
- *  placeholder until those definitions exist and a real backend can compute them. */
+/** Financials. What each person sees follows their finance permissions (migration 0013): company
+ *  revenue figures (sales, collections, VAT summary) need finance.revenue.view and are left out of the
+ *  database's answer otherwise; Admins without it still prepare and issue documents, record payments
+ *  and chase debtors. Every number on these screens comes from the database. */
 function FinancialsPage() {
+  const { organizationId, loading } = useMyOrganizationId();
+  const navigate = useNavigate();
+  const { tab } = Route.useSearch();
+  const perms = useLive<FinancePermission[]>(async () => (organizationId ? getMyFinancePermissions(organizationId) : []), [organizationId]);
+
+  if (loading || (perms.loading && !perms.data)) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (!organizationId) return <p className="text-sm text-muted-foreground">No organization found for this account.</p>;
+  if (perms.error && isMissingFunction(perms.error)) return <Shell><SetupNotice migration="0013_finance_foundation.sql" /></Shell>;
+  if (perms.error) return <Shell><p className="text-sm text-destructive">{perms.error}</p></Shell>;
+  const p = perms.data ?? [];
+  if (!p.length) return <Shell><p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">You don't have access to financials. Ask an Owner to give your role a finance permission.</p></Shell>;
+
+  const canDocs = has(p, "finance.documents.view");
+  const visible: Tab[] = [
+    ...(canDocs ? (["overview", "quotes", "invoices", "credit-notes", "payments"] as Tab[]) : []),
+    ...(has(p, "jobs.completed.view") ? (["billing"] as Tab[]) : []),
+    ...(canDocs ? (["reports"] as Tab[]) : []),
+    ...(has(p, "finance.settings.manage") ? (["sage"] as Tab[]) : []),
+    ...(has(p, "finance.settings.manage") || canDocs ? (["settings"] as Tab[]) : []),
+  ];
+  const active = tab && visible.includes(tab) ? tab : visible[0] ?? "settings";
+  const label: Record<Tab, string> = { overview: "Overview", quotes: "Quotations", invoices: "Invoices", "credit-notes": "Credit notes", payments: "Payments", billing: "Ready to bill", reports: "Reports", sage: "Sage", settings: "Settings" };
+
+  return (
+    <Shell>
+      <Tabs value={active} onValueChange={(v) => void navigate({ to: "/financials", search: { tab: v as Tab } })}>
+        <TabsList className="flex-wrap">{visible.map((t) => <TabsTrigger key={t} value={t}>{label[t]}</TabsTrigger>)}</TabsList>
+        <TabsContent value="overview" className="mt-3"><FinanceOverview organizationId={organizationId} /></TabsContent>
+        <TabsContent value="quotes" className="mt-3"><SalesDocuments organizationId={organizationId} kind="quote" permissions={p} /></TabsContent>
+        <TabsContent value="invoices" className="mt-3"><SalesDocuments organizationId={organizationId} kind="invoice" permissions={p} /></TabsContent>
+        <TabsContent value="credit-notes" className="mt-3"><SalesDocuments organizationId={organizationId} kind="credit_note" permissions={p} /></TabsContent>
+        <TabsContent value="payments" className="mt-3"><Payments organizationId={organizationId} permissions={p} /></TabsContent>
+        <TabsContent value="billing" className="mt-3"><BillableJobs organizationId={organizationId} permissions={p} /></TabsContent>
+        <TabsContent value="reports" className="mt-3"><FinanceReports organizationId={organizationId} permissions={p} /></TabsContent>
+        <TabsContent value="sage" className="mt-3"><SageIntegration organizationId={organizationId} /></TabsContent>
+        <TabsContent value="settings" className="mt-3"><FinanceSettings organizationId={organizationId} /></TabsContent>
+      </Tabs>
+    </Shell>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="space-y-3">
       <header>
         <h1 className="flex items-center gap-2 text-xl font-extrabold tracking-tight"><DollarSign className="h-6 w-6 text-primary" />Financials</h1>
-        <p className="text-sm text-muted-foreground">Revenue, profit, recurring income and branch expenses.</p>
+        <p className="text-sm text-muted-foreground">Quotations, invoices, credit notes, payments and revenue.</p>
       </header>
-      <Card className="border-dashed">
-        <CardContent className="p-6 text-center space-y-2">
-          <p className="text-sm font-semibold">Coming soon</p>
-          <p className="mx-auto max-w-md text-xs text-muted-foreground">
-            This page needs confirmed definitions before it can show real figures: recognized vs. collected
-            revenue, recurring contract revenue, tax treatment, depreciation, expense categories and mileage
-            reimbursement per office. Once those are agreed and a backend computes them from real job and
-            order records, this page will replace this placeholder.
-          </p>
-        </CardContent>
-      </Card>
+      {children}
     </div>
   );
 }

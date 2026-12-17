@@ -12,6 +12,7 @@ import { ClientActivity } from "@/components/live/ClientActivity";
 import { EquipmentChangeRequests } from "@/components/live/EquipmentChangeRequests";
 import { OrgDepartments } from "@/components/live/OrgDepartments";
 import { AuditTrail } from "@/components/live/AuditTrail";
+import { ClientCommercial } from "@/components/finance/ClientCommercial";
 
 export const Route = createFileRoute("/_app/clients/$id")({
   head: () => pageMeta("Client — Spruceland IQ", "Client organization profile, equipment, compliance and service activity."),
@@ -54,12 +55,7 @@ function ClientDetail() {
           <TabsContent value="sites" className="mt-3"><OrgLocations organizationId={id} /></TabsContent>
           <TabsContent value="departments" className="mt-3"><OrgDepartments organizationId={id} /></TabsContent>
           <TabsContent value="audit" className="mt-3"><AuditTrail organizationId={id} title="Client audit trail" /></TabsContent>
-          <TabsContent value="commercial" className="mt-3">
-            <div className="rounded-xl border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-              Contracts, quotations, invoices and payments are coming soon — they need confirmed revenue/tax/billing
-              definitions from the owner before real figures can be shown here.
-            </div>
-          </TabsContent>
+          <TabsContent value="commercial" className="mt-3"><ClientCommercial issuerOrganizationId={actorOrganizationId} clientOrganizationId={id} /></TabsContent>
         </Tabs>
       )}
     </div>

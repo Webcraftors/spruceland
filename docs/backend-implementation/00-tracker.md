@@ -1,6 +1,11 @@
 # Spruceland IQ — Eight-stage development tracker
 
-Updated: 2026-12-16. The live database is the source of truth; repository migrations are not a complete baseline.
+Updated: 2026-12-17. The live database is the source of truth; repository migrations are not a complete baseline.
+
+## Checkpoint — December 17, 2026 (financials Phases 1–3, database still paused)
+Financials installed in code with three committed, unapplied migrations (0013–0015); details, permission matrix and
+evidence in [10-financials.md](10-financials.md). Tested: type check, build, unit suite, and a stub-tested local
+PostgreSQL run of the new SQL. Not tested: anything live. Financials is no longer demo.
 
 ## Checkpoint — December 16, 2026 (frontend only, database still paused)
 Super Admin had no platform-level screens at all (STGL console reused verbatim); Team and Permissions were

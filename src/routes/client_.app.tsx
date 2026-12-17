@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState, redirect } from "@tanstack/react-router";
-import { Home, Ticket, CalendarClock, User, Plus, UserPlus } from "lucide-react";
+import { Home, Ticket, CalendarClock, User, Plus, UserPlus, Receipt } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { clientSessionRepo } from "@/repositories/portal-repo";
 import { resolveClientSession } from "@/lib/client-session";
@@ -49,6 +49,7 @@ function ClientLayout() {
           <Link to="/client/app/tickets/new" className="mt-6 flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground h-10 text-sm font-semibold"><Plus className="h-4 w-4" />Raise ticket</Link>
           <nav className="mt-4 space-y-1">
             {s.canInvite && <Link to="/client/app/people" className={cn("flex items-center gap-3 rounded-lg px-3 h-10 text-sm", active("/client/app/people") ? "bg-primary/10 text-primary font-semibold" : "text-muted-foreground hover:bg-muted")}><UserPlus className="h-4 w-4" />People & invitations</Link>}
+            <Link to="/client/app/billing" className={cn("flex items-center gap-3 rounded-lg px-3 h-10 text-sm", active("/client/app/billing") ? "bg-primary/10 text-primary font-semibold" : "text-muted-foreground hover:bg-muted")}><Receipt className="h-4 w-4" />Quotes & invoices</Link>
             {NAV.map(n => (
               <Link key={n.to} to={n.to} className={cn("flex items-center gap-3 rounded-lg px-3 h-10 text-sm", active(n.to, "exact" in n) ? "bg-primary/10 text-primary font-semibold" : "text-muted-foreground hover:bg-muted")}>
                 <n.icon className="h-4 w-4" />{n.label}
@@ -65,7 +66,8 @@ function ClientLayout() {
         <div className="flex-1 min-w-0">
           <header className="md:hidden sticky top-0 z-20 bg-card/95 backdrop-blur border-b border-border px-4 h-14 flex items-center gap-3" style={{ paddingTop: "env(safe-area-inset-top)" }}>
             <img src={s.portalBranding?.logoUrl ?? "/spruceland-logo.png"} alt={s.portalBranding?.portalName ?? s.clientName} className="h-7 max-w-[40%] object-contain" />
-            <div className="ml-auto text-right min-w-0">
+            <Link to="/client/app/billing" aria-label="Quotations and invoices" className="ml-auto grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-muted"><Receipt className="h-5 w-5" /></Link>
+            <div className="text-right min-w-0">
               <div className="text-xs font-semibold truncate max-w-[50vw]">{s.site.name}</div>
               <div className="text-[10px] text-muted-foreground truncate">{s.clientName}</div>
             </div>

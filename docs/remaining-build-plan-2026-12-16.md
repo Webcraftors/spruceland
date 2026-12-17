@@ -338,17 +338,19 @@ type-checked, built, unit-tested and checked against a mocked network — never 
 - Removed the last demo screen path (`/jobcard/<non-uuid>`) and the unused demo seeding in `portal-repo.ts`.
 - Marked the five early-phase docs as historical with a pointer to the tracker and this plan.
 
-### Phase 1 — Finance foundation and settings
+### Phase 1 — Finance foundation and settings — **built 2026-12-17 (stub-tested, not applied)**
 - Migration `0013_finance_foundation.sql`: section 4 settings, tax codes, bank accounts, terms, price items,
   numbering, templates, section 5 permission keys.
 - Settings → Finance screens; default Accountant/Admin role templates.
 
-### Phase 2 — Quotes, invoices, credit notes
+### Phase 2 — Quotes, invoices, credit notes — **built 2026-12-17 (stub-tested, not applied)**
 - Migration `0014_sales_documents.sql`; quote/invoice/credit-note screens; editor with lines, VAT, totals;
   template-based print/PDF; email via Resend; job → invoice; store order → invoice.
 - Unit tests for totals, VAT rounding, numbering patterns and status transitions.
 
-### Phase 3 — Payments, statements, reports
+### Phase 3 — Payments, statements, reports — **built 2026-12-17 (stub-tested, not applied)**
+Record: `docs/backend-implementation/10-financials.md`. Actual migration files: `0013_finance_foundation.sql`,
+`0014_sales_documents_and_payments.sql` (documents and payments together), `0015_finance_reports.sql`.
 - Migration `0015_payments.sql`; payments and allocation; statements; aged debtors; VAT summary; finance dashboard
   (revenue-gated); Client 360 Commercial tab; client portal "Invoices & quotes" with online quote acceptance; CSV export.
 

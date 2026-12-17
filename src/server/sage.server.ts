@@ -1,0 +1,147 @@
+import { z } from "zod/v4";
+import { userClientFromRequest, NO_STORE } from "@/server/user-client.server";
+import {
+  sageRequestFor, sageIdFrom, sageErrorMessage, sageResults, receiptFrom, sageUrl, basicAuth, SageMappingError,
+  type SageSettings, type PendingItem, type SageCall,
+} from "@/lib/integrations/sage-za";
+
+/**
+ * POST /api/public/sage — Sage Business Cloud Accounting sync, run by a signed-in finance user.
+ * Every database step runs AS THAT USER (migration 0017 checks finance.settings.manage /
+ * finance.documents.issue / finance.payments.record). Sage credentials are server secrets:
+ * SAGE_ZA_API_KEY, SAGE_ZA_USERNAME, SAGE_ZA_PASSWORD. Nothing is deleted in Sage.
+ *   op "test"      — sign in to Sage and check the company id
+ *   op "push"      — send pending customers, invoices, credit notes and receipts (one batch)
+ *   op "pull"      — bring in receipts captured in Sage (once each, unallocated)
+ *   op "customers" — list Sage customers so a client can be linked by hand (read-only)
+ */
+const Input = z.object({
+  op: z.enum(["test", "push", "pull", "customers"]),
+  organizationId: z.guid(),
+  connectionId: z.guid(),
+  limit: z.number().int().min(1).max(100).optional(),
+});
+
+const MAX_PAGES = 10; // Sage allows 5,000 calls a day per user; one run stays far below that.
+const json = (body: unknown, status = 200) => Response.json(body, { status, headers: NO_STORE });
+
+interface Connection { id: string; provider: string; status: string; settings: SageSettings; last_pull_at: string | null }
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- functions added in 0017; types regenerate after it is applied
+type Rpc = (fn: string, args: Record<string, unknown>) => Promise<{ data: any; error: { message: string } | null }>;
+
+export type SageFetch = (call: SageCall) => Promise<unknown>;
+
+export function sageFetcher(settings: SageSettings, env: { apiKey: string; user: string; password: string }, fetchImpl: typeof fetch = fetch): SageFetch {
+  return async (call) => {
+    const res = await fetchImpl(sageUrl(settings, env.apiKey, call), {
+      method: call.method,
+      headers: { Authorization: basicAuth(env.user, env.password), Accept: "application/json", ...(call.body ? { "Content-Type": "application/json" } : {}) },
+      body: call.body ? JSON.stringify(call.body) : undefined,
+    });
+    const text = await res.text();
+    let body: unknown = text;
+    try { body = text ? JSON.parse(text) : null; } catch { /* keep text */ }
+    if (!res.ok) throw new Error(sageErrorMessage(res.status, body));
+    return body;
+  };
+}
+
+export async function handleSage(request: Request, fetchImpl: typeof fetch = fetch) {
+  const auth = await userClientFromRequest(request, 4000);
+  if (auth instanceof Response) return auth;
+  let input: z.infer<typeof Input>;
+  try { input = Input.parse(JSON.parse(auth.body)); } catch { return json({ error: "Bad request" }, 400); }
+  const rpc: Rpc = async (fn, args) => {
+    const r = await (auth.client.rpc as unknown as Rpc)(fn, args);
+    return r;
+  };
+  const must = async (fn: string, args: Record<string, unknown>) => {
+    const { data, error } = await rpc(fn, args);
+    if (error) throw Object.assign(new Error(error.message), { db: true });
+    return data;
+  };
+
+  try {
+    const list = (await must("list_integration_connections", { p_organization_id: input.organizationId })) as Connection[];
+    const conn = list.find((c) => c.id === input.connectionId);
+    if (!conn) return json({ error: "Connection not found" }, 404);
+    if (conn.provider !== "sage_business_cloud") return json({ error: "Sage 50 / Pastel syncs through the agent on the Sage computer, not from here." }, 400);
+    if (input.op !== "test" && conn.status !== "active") return json({ error: "Turn the connection on before syncing." }, 400);
+
+    const env = { apiKey: process.env["SAGE_ZA_API_KEY"] ?? "", user: process.env["SAGE_ZA_USERNAME"] ?? "", password: process.env["SAGE_ZA_PASSWORD"] ?? "" };
+    if (!env.apiKey || !env.user || !env.password) {
+      return json({ error: "Sage isn't set up on the server yet: it needs SAGE_ZA_API_KEY, SAGE_ZA_USERNAME and SAGE_ZA_PASSWORD.", setup: true }, 503);
+    }
+    const sage = sageFetcher(conn.settings, env, fetchImpl);
+    const base = { p_organization_id: input.organizationId, p_connection_id: conn.id };
+
+    if (input.op === "test") {
+      try {
+        const companies = sageResults(await sage({ method: "GET", path: "Company/Get" }));
+        const match = companies.find((c) => String(c["ID"]) === String(conn.settings.company_id));
+        const ok = Boolean(match);
+        const message = ok ? `Signed in to Sage. Company: ${String(match?.["Name"] ?? conn.settings.company_id)}` : `Signed in, but company ${conn.settings.company_id ?? "(not set)"} is not one this Sage user can open.`;
+        await must("integration_log_test", { ...base, p_ok: ok, p_message: message, p_details: { companies: companies.length } });
+        return json({ ok, message, companies: companies.map((c) => ({ id: String(c["ID"]), name: String(c["Name"] ?? "") })) });
+      } catch (e) {
+        const message = e instanceof Error ? e.message : "Sage could not be reached";
+        await must("integration_log_test", { ...base, p_ok: false, p_message: message, p_details: {} });
+        return json({ ok: false, message });
+      }
+    }
+
+    if (input.op === "customers") {
+      const out: { id: string; name: string; email: string | null }[] = [];
+      for (let page = 0; page < MAX_PAGES; page++) {
+        // Paging with $skip is Sage's documented list behaviour (100 per page); unconfirmed against STGL's company.
+        const rows = sageResults(await sage({ method: "GET", path: "Customer/Get", query: { $skip: String(page * 100) } }));
+        out.push(...rows.map((r) => ({ id: String(r["ID"]), name: String(r["Name"] ?? ""), email: (r["Email"] as string) ?? null })));
+        if (rows.length < 100) break;
+      }
+      return json({ customers: out });
+    }
+
+    if (input.op === "push") {
+      const pending = (await must("integration_pending", { ...base, p_limit: input.limit ?? 25 })) as { items: PendingItem[] };
+      const results: { entity_type: string; local_id: string; ok: boolean; external_id?: string; message: string }[] = [];
+      for (const item of pending.items) {
+        let externalId: string | undefined, message: string, ok = false;
+        try {
+          const call = sageRequestFor(item, conn.settings);
+          externalId = sageIdFrom(await sage(call));
+          ok = true; message = "Created in Sage";
+        } catch (e) {
+          message = e instanceof SageMappingError ? `Not sent: ${e.message}` : e instanceof Error ? e.message : "Sage did not accept it";
+        }
+        await must("integration_record_result", { ...base, p_entity_type: item.entity_type, p_local_id: item.local_id, p_direction: "push", p_ok: ok, p_external_id: externalId ?? null, p_message: message, p_details: {} });
+        results.push({ entity_type: item.entity_type, local_id: item.local_id, ok, external_id: externalId, message });
+      }
+      const again = (await must("integration_pending", { ...base, p_limit: 1 })) as { items: PendingItem[] };
+      return json({ results, more: again.items.length > 0 });
+    }
+
+    // pull
+    if (conn.settings.sync?.payments_in !== "pull") return json({ error: "Pulling receipts from Sage is switched off for this connection." }, 400);
+    const since = conn.last_pull_at ? new Date(new Date(conn.last_pull_at).getTime() - 7 * 86400000).toISOString().slice(0, 10) : conn.settings.start_date ?? null;
+    const counts = { created: 0, duplicate: 0, unmapped_customer: 0, before_start_date: 0, skipped: 0 };
+    let reachedOld = false;
+    for (let page = 0; page < MAX_PAGES && !reachedOld; page++) {
+      // Newest first so a run reaches recent receipts; the $orderby/$skip parameters are unconfirmed
+      // against STGL's company — if Sage rejects them the run fails loudly and nothing is written.
+      const rows = sageResults(await sage({ method: "GET", path: "CustomerReceipt/Get", query: { includeCustomerDetails: "false", $orderby: "Date desc", $skip: String(page * 100) } }));
+      for (const r of rows) {
+        const receipt = receiptFrom(r);
+        if (!receipt) { counts.skipped++; continue; }
+        if (since && receipt.date < since) { reachedOld = true; continue; }
+        const res = (await must("integration_record_pulled_receipt", { ...base, p_external_id: receipt.externalId, p_customer_external_id: receipt.customerExternalId,
+          p_payment_date: receipt.date, p_amount: receipt.amount, p_currency: conn.settings.sage_currency ?? null, p_reference: receipt.reference })) as { status: keyof typeof counts };
+        counts[res.status] = (counts[res.status] ?? 0) + 1;
+      }
+      if (rows.length < 100) break;
+    }
+    return json({ counts });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Sync failed";
+    return json({ error: /denied|42501/i.test(msg) ? "You don't have access to Sage sync here." : msg }, (e as { db?: boolean }).db ? 400 : 502);
+  }
+}

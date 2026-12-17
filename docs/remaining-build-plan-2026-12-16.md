@@ -359,7 +359,8 @@ Record: `docs/backend-implementation/10-financials.md`. Actual migration files: 
 - Migration `0016_assistant.sql`; server route with tool registry over existing functions; side panel in staff
   console; page context; attachments; confirm-before-write cards; audit tagging.
 
-### Phase 5 — Sage sync
+### Phase 5 — Sage sync — **built 2026-12-17 (stub-tested, not applied; needs Sage credentials; Pastel agent program not built)**
+- Built: `0017_integrations.sql`, Business Cloud connector (`/api/public/sage`), Pastel agent endpoint (`/api/public/sage-agent`), Financials → Sage screen, CSV export. Record: `docs/backend-implementation/12-sage-sync.md`; setup: `docs/integrations/sage-sync.md`.
 - Migration `0017_integrations.sql`; connector for STGL's Sage product (after the owner confirms which); mapping,
   sync log, scheduled + manual sync.
 

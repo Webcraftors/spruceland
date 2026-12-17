@@ -46,6 +46,8 @@ import { Route as ApiPublicAssistantRouteImport } from './routes/api/public/assi
 import { Route as ApiPublicFinanceSendRouteImport } from './routes/api/public/finance-send'
 import { Route as ApiPublicPortalInvitationsRouteImport } from './routes/api/public/portal-invitations'
 import { Route as ApiPublicProvisionLeadershipRouteImport } from './routes/api/public/provision-leadership'
+import { Route as ApiPublicSageRouteImport } from './routes/api/public/sage'
+import { Route as ApiPublicSageAgentRouteImport } from './routes/api/public/sage-agent'
 import { Route as ClientAppIndexRouteImport } from './routes/client_.app.index'
 import { Route as ClientAppBillingRouteImport } from './routes/client_.app.billing'
 import { Route as ClientAppPeopleRouteImport } from './routes/client_.app.people'
@@ -242,6 +244,16 @@ const ApiPublicProvisionLeadershipRoute =
     path: '/api/public/provision-leadership',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicSageRoute = ApiPublicSageRouteImport.update({
+  id: '/api/public/sage',
+  path: '/api/public/sage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSageAgentRoute = ApiPublicSageAgentRouteImport.update({
+  id: '/api/public/sage-agent',
+  path: '/api/public/sage-agent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ClientAppIndexRoute = ClientAppIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -325,6 +337,8 @@ export interface FileRoutesByFullPath {
   '/api/public/finance-send': typeof ApiPublicFinanceSendRoute
   '/api/public/portal-invitations': typeof ApiPublicPortalInvitationsRoute
   '/api/public/provision-leadership': typeof ApiPublicProvisionLeadershipRoute
+  '/api/public/sage': typeof ApiPublicSageRoute
+  '/api/public/sage-agent': typeof ApiPublicSageAgentRoute
   '/client/app/billing': typeof ClientAppBillingRoute
   '/client/app/people': typeof ClientAppPeopleRoute
   '/client/app/profile': typeof ClientAppProfileRoute
@@ -371,6 +385,8 @@ export interface FileRoutesByTo {
   '/api/public/finance-send': typeof ApiPublicFinanceSendRoute
   '/api/public/portal-invitations': typeof ApiPublicPortalInvitationsRoute
   '/api/public/provision-leadership': typeof ApiPublicProvisionLeadershipRoute
+  '/api/public/sage': typeof ApiPublicSageRoute
+  '/api/public/sage-agent': typeof ApiPublicSageAgentRoute
   '/client/app/billing': typeof ClientAppBillingRoute
   '/client/app/people': typeof ClientAppPeopleRoute
   '/client/app/profile': typeof ClientAppProfileRoute
@@ -420,6 +436,8 @@ export interface FileRoutesById {
   '/api/public/finance-send': typeof ApiPublicFinanceSendRoute
   '/api/public/portal-invitations': typeof ApiPublicPortalInvitationsRoute
   '/api/public/provision-leadership': typeof ApiPublicProvisionLeadershipRoute
+  '/api/public/sage': typeof ApiPublicSageRoute
+  '/api/public/sage-agent': typeof ApiPublicSageAgentRoute
   '/client_/app/billing': typeof ClientAppBillingRoute
   '/client_/app/people': typeof ClientAppPeopleRoute
   '/client_/app/profile': typeof ClientAppProfileRoute
@@ -469,6 +487,8 @@ export interface FileRouteTypes {
     | '/api/public/finance-send'
     | '/api/public/portal-invitations'
     | '/api/public/provision-leadership'
+    | '/api/public/sage'
+    | '/api/public/sage-agent'
     | '/client/app/billing'
     | '/client/app/people'
     | '/client/app/profile'
@@ -515,6 +535,8 @@ export interface FileRouteTypes {
     | '/api/public/finance-send'
     | '/api/public/portal-invitations'
     | '/api/public/provision-leadership'
+    | '/api/public/sage'
+    | '/api/public/sage-agent'
     | '/client/app/billing'
     | '/client/app/people'
     | '/client/app/profile'
@@ -563,6 +585,8 @@ export interface FileRouteTypes {
     | '/api/public/finance-send'
     | '/api/public/portal-invitations'
     | '/api/public/provision-leadership'
+    | '/api/public/sage'
+    | '/api/public/sage-agent'
     | '/client_/app/billing'
     | '/client_/app/people'
     | '/client_/app/profile'
@@ -592,6 +616,8 @@ export interface RootRouteChildren {
   ApiPublicFinanceSendRoute: typeof ApiPublicFinanceSendRoute
   ApiPublicPortalInvitationsRoute: typeof ApiPublicPortalInvitationsRoute
   ApiPublicProvisionLeadershipRoute: typeof ApiPublicProvisionLeadershipRoute
+  ApiPublicSageRoute: typeof ApiPublicSageRoute
+  ApiPublicSageAgentRoute: typeof ApiPublicSageAgentRoute
   ApiPublicCronDispatchNotificationsRoute: typeof ApiPublicCronDispatchNotificationsRoute
 }
 
@@ -856,6 +882,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicProvisionLeadershipRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sage': {
+      id: '/api/public/sage'
+      path: '/api/public/sage'
+      fullPath: '/api/public/sage'
+      preLoaderRoute: typeof ApiPublicSageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/sage-agent': {
+      id: '/api/public/sage-agent'
+      path: '/api/public/sage-agent'
+      fullPath: '/api/public/sage-agent'
+      preLoaderRoute: typeof ApiPublicSageAgentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/client_/app/': {
       id: '/client_/app/'
       path: '/'
@@ -1053,6 +1093,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicFinanceSendRoute: ApiPublicFinanceSendRoute,
   ApiPublicPortalInvitationsRoute: ApiPublicPortalInvitationsRoute,
   ApiPublicProvisionLeadershipRoute: ApiPublicProvisionLeadershipRoute,
+  ApiPublicSageRoute: ApiPublicSageRoute,
+  ApiPublicSageAgentRoute: ApiPublicSageAgentRoute,
   ApiPublicCronDispatchNotificationsRoute:
     ApiPublicCronDispatchNotificationsRoute,
 }

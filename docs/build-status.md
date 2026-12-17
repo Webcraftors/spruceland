@@ -226,3 +226,12 @@ Detail and evidence: [10-financials.md](backend-implementation/10-financials.md)
 - **Tested:** type check, build, unit suite 111/111 (mocked network, including confirm-before-change and client
   refusal), stub-tested SQL run of 0013–0016 (all passed).
 - **Not tested:** real model answers (needs the `ANTHROPIC_API_KEY` server secret, owner to add) and anything live.
+
+## Update — December 17, 2026 (Phase 5: Sage sync built; database still paused)
+- **Installed:** Financials → Sage. Sage Business Cloud Accounting: test sign-in, send clients / issued invoices /
+  credit notes / receipts, bring receipts captured in Sage back as unallocated payments, client linking, sync log.
+  Sage 50 / Pastel: connection, agent token and the agent's server endpoint. CSV export for any Sage product.
+  Migration `0017_integrations.sql` committed, **not applied**. Record: `backend-implementation/12-sage-sync.md`.
+- **Tested:** type check, build, unit suite (mocked network), stub-tested SQL run of 0013–0017 (all passed).
+- **Not tested / not built:** no real Sage call yet (needs STGL's Sage API key, user and company); the Windows agent
+  program for Sage 50 / Pastel is not built (needs the Pastel SDK and licence); scheduled sync not switched on.

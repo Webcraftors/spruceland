@@ -44,7 +44,7 @@ function FinancialsPage() {
     ...(canDocs ? (["overview", "quotes", "invoices", "credit-notes", "payments"] as Tab[]) : []),
     ...(has(p, "jobs.completed.view") ? (["billing"] as Tab[]) : []),
     ...(canDocs ? (["reports"] as Tab[]) : []),
-    ...(has(p, "finance.settings.manage") ? (["sage"] as Tab[]) : []),
+    ...(has(p, "finance.settings.manage") || has(p, "finance.documents.issue") ? (["sage"] as Tab[]) : []),
     ...(has(p, "finance.settings.manage") || canDocs ? (["settings"] as Tab[]) : []),
   ];
   const active = tab && visible.includes(tab) ? tab : visible[0] ?? "settings";
@@ -61,7 +61,7 @@ function FinancialsPage() {
         <TabsContent value="payments" className="mt-3"><Payments organizationId={organizationId} permissions={p} /></TabsContent>
         <TabsContent value="billing" className="mt-3"><BillableJobs organizationId={organizationId} permissions={p} /></TabsContent>
         <TabsContent value="reports" className="mt-3"><FinanceReports organizationId={organizationId} permissions={p} /></TabsContent>
-        <TabsContent value="sage" className="mt-3"><SageIntegration organizationId={organizationId} /></TabsContent>
+        <TabsContent value="sage" className="mt-3"><SageIntegration organizationId={organizationId} permissions={p} /></TabsContent>
         <TabsContent value="settings" className="mt-3"><FinanceSettings organizationId={organizationId} /></TabsContent>
       </Tabs>
     </Shell>

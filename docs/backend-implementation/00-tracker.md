@@ -2,6 +2,12 @@
 
 Updated: 2026-12-17. The live database is the source of truth; repository migrations are not a complete baseline.
 
+## Checkpoint — December 17, 2026 (Sage sync, Phase 5, database still paused)
+Sage sync installed in code with committed, unapplied migration 0017; details and evidence in
+[12-sage-sync.md](12-sage-sync.md). Tested: type check, build, unit suite (mocked network), stub-tested local
+PostgreSQL run of 0013–0017. Not tested: any real Sage call (no credentials yet) or live database call. The Sage 50 /
+Pastel agent program is not built (server side is).
+
 ## Checkpoint — December 17, 2026 (AI assistant, Phase 4, database still paused)
 AI assistant installed in code with committed, unapplied migration 0016; details and evidence in
 [11-assistant.md](11-assistant.md). Tested: type check, build, unit suite 111/111 (mocked network), stub-tested

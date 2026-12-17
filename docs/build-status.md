@@ -235,3 +235,10 @@ Detail and evidence: [10-financials.md](backend-implementation/10-financials.md)
 - **Tested:** type check, build, unit suite (mocked network), stub-tested SQL run of 0013–0017 (all passed).
 - **Not tested / not built:** no real Sage call yet (needs STGL's Sage API key, user and company); the Windows agent
   program for Sage 50 / Pastel is not built (needs the Pastel SDK and licence); scheduled sync not switched on.
+
+## Update — December 17, 2026 (Phase 6, partly)
+- **Installed:** scannable ZRA verification QR on printed/PDF documents (drawn in the browser, no outside QR service);
+  the assistant now guides staff to Sage and proposes a document template from an attached sample quotation or invoice.
+- **Tested:** unit suite (QR finder patterns, no payload text in the SVG), type check, build.
+- **Blocked:** ZRA Smart Invoice (VSDC) connector. ZRA's VSDC request/response format must come from ZRA's official
+  specification when STGL registers; it is not guessed because fiscal records are legal records. Keep ZRA switched off.

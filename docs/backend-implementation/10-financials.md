@@ -43,7 +43,8 @@ before Resend is called). Every screen shows a setup notice instead of an error 
 - Not tested: the real database, RLS on the hosted project, storage uploads, email delivery, browser flows signed in.
 
 ## Known limits
-- The ZRA QR on printed documents is a text placeholder until the Phase 6 connector adds a QR encoder.
+- The ZRA QR on printed documents is a real, scannable QR drawn in the browser (`src/lib/finance/qr.ts`, `qrcode-generator`) from the payload ZRA returns (2026-12-17).
+- **ZRA VSDC connector not built (blocked, 2026-12-17):** the request/response format of ZRA's VSDC (`saveSales` etc.) is not published in a form we could verify, and fiscalisation is a legal record, so it is not guessed. Needs ZRA's official VSDC API specification (issued when STGL registers for Smart Invoice) and a sandbox device. Until then keep `zra_enabled` off: with it on, issued invoices would wait in `zra_status = 'pending'` with nothing sending them. The database side (`record_zra_result`, `retry_zra`, fields on documents) is ready.
 - Template-from-sample stores the uploaded sample and lets staff match it with layout settings; automatic reading of
   the sample is an assistant feature (Phase 6).
 - Emails carry a summary, bank details and a link to view/print; no PDF attachment yet.

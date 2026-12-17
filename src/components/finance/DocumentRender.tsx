@@ -1,4 +1,5 @@
 import type { BankAccount, CompanyBranding, TemplateLayout } from "@/lib/live/finance";
+import { qrSvg } from "@/lib/finance/qr";
 import { formatMoney } from "@/lib/finance/money";
 import { DOCUMENT_LABELS, type DocumentType } from "@/lib/finance/numbering";
 
@@ -166,12 +167,6 @@ function ZraQr({ payload }: { payload: string }) {
   return <img alt="ZRA verification QR" className="h-20 w-20" src={`data:image/svg+xml;utf8,${encodeURIComponent(qrSvg(payload))}`} />;
 }
 
-// Minimal placeholder: ZRA's VSDC returns the QR payload; rendering a scannable code needs a QR
-// encoder. Until one is added (Phase 6), print the payload as text so the receipt is still verifiable.
-function qrSvg(payload: string) {
-  const safe = payload.replace(/[<&>]/g, "");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#fff" stroke="#000"/><text x="4" y="40" font-size="6">${safe.slice(0, 22)}</text></svg>`;
-}
 
 export const SAMPLE_DOCUMENT: RenderableDocument = {
   document_type: "invoice", number: "INV-2026-0001", status: "issued", issue_date: new Date().toISOString(), due_date: new Date(Date.now() + 30 * 864e5).toISOString(), expiry_date: null,

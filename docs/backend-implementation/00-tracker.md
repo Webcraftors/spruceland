@@ -2,6 +2,10 @@
 
 Updated: 2026-12-17. The live database is the source of truth; repository migrations are not a complete baseline.
 
+## Checkpoint — December 17, 2026 (Phase 6, partly)
+Scannable ZRA QR on printed documents; the assistant points staff to Sage and to template-from-sample. The ZRA VSDC
+connector is **blocked** on ZRA's official VSDC API specification (not guessed). No new migration.
+
 ## Checkpoint — December 17, 2026 (Sage sync, Phase 5, database still paused)
 Sage sync installed in code with committed, unapplied migration 0017; details and evidence in
 [12-sage-sync.md](12-sage-sync.md). Tested: type check, build, unit suite (mocked network), stub-tested local

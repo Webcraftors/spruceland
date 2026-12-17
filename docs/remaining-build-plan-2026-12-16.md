@@ -364,7 +364,9 @@ Record: `docs/backend-implementation/10-financials.md`. Actual migration files: 
 - Migration `0017_integrations.sql`; connector for STGL's Sage product (after the owner confirms which); mapping,
   sync log, scheduled + manual sync.
 
-### Phase 6 — Assistant stage 3–4 and ZRA
+### Phase 6 — Assistant stage 3–4 and ZRA — **partly built 2026-12-17**
+- Built: finance tools and template-from-sample in the assistant (Phase 4 tools; prompt now points to them); client portal assistant (read-only); scannable ZRA QR on printed documents. Mobile apps get the assistant through the same web build.
+- **Blocked:** ZRA VSDC connector — needs ZRA's official VSDC API specification and a sandbox device (not guessed; see `backend-implementation/10-financials.md`).
 - Finance tools and template-from-sample in the assistant; client portal + mobile assistant.
 - ZRA Smart Invoice connector (built, off by setting until STGL confirms VAT registration and a VSDC).
 

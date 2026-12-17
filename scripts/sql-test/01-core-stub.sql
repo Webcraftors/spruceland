@@ -41,3 +41,18 @@ CREATE FUNCTION public.can_delegate_permission(p_organization_id uuid, p_permiss
 CREATE FUNCTION public.can_manage_organization(p_organization_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
  SELECT public.is_platform_admin() OR EXISTS (SELECT 1 FROM public.organization_members m JOIN public.member_roles mr ON mr.member_id = m.id JOIN public.roles r ON r.id = mr.role_id
   WHERE m.user_id = auth.uid() AND m.organization_id = p_organization_id AND r.name = 'Owner') $$;
+-- Added for 0018 (mail). Shapes from src/integrations/supabase/types.ts; notify_user and
+-- user_has_org_permission copied from 0003 without the notification_settings lookup.
+CREATE TABLE public.breakdowns (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), organization_id uuid NOT NULL REFERENCES public.organizations(id), reference text NOT NULL UNIQUE, location_id uuid, equipment_id uuid, fault_description text NOT NULL DEFAULT '', priority text NOT NULL DEFAULT 'normal', channel text NOT NULL DEFAULT 'portal', reported_by uuid, reported_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE public.equipment (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), organization_id uuid NOT NULL REFERENCES public.organizations(id), equipment_name text NOT NULL, serial_number text, location_id uuid, lifecycle_status text NOT NULL DEFAULT 'active', created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE public.notifications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), recipient_user_id uuid NOT NULL, organization_id uuid NOT NULL, notification_type text NOT NULL, title text NOT NULL, body text, entity_type text, entity_id uuid, link text, read_at timestamptz, created_at timestamptz NOT NULL DEFAULT now());
+CREATE FUNCTION public.user_has_org_permission(p_user uuid, p_org uuid, p_perm text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+ SELECT EXISTS (SELECT 1 FROM public.organization_members om JOIN public.member_roles mr ON mr.member_id = om.id AND mr.organization_id = om.organization_id
+  JOIN public.role_permissions rp ON rp.role_id = mr.role_id JOIN public.permissions p ON p.id = rp.permission_id JOIN public.profiles pr ON pr.id = om.user_id AND pr.status = 'active'
+  WHERE om.user_id = p_user AND om.organization_id = p_org AND om.membership_status = 'active' AND p.permission_code = p_perm) $$;
+CREATE FUNCTION public.notify_user(p_user uuid, p_org uuid, p_type text, p_title text, p_body text, p_entity_type text, p_entity_id uuid, p_link text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+BEGIN
+ IF p_user IS NULL THEN RETURN; END IF;
+ INSERT INTO public.notifications(recipient_user_id, organization_id, notification_type, title, body, entity_type, entity_id, link) VALUES (p_user, p_org, p_type, p_title, p_body, p_entity_type, p_entity_id, p_link);
+END $$;

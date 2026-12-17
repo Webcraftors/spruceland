@@ -2,6 +2,11 @@
 
 Updated: 2026-12-17. The live database is the source of truth; repository migrations are not a complete baseline.
 
+## Checkpoint — December 17, 2026 (STGL Mail M1, database still paused)
+Centralized email threads installed in code with committed, unapplied migration 0018; details and evidence in
+[13-mail.md](13-mail.md), setup in `docs/integrations/mail.md`. Tested: type check, build, unit suite 161/161 (mocked
+network), stub-tested local PostgreSQL run of 0013–0018. Not tested: any real webhook, model call or live database call.
+
 ## Checkpoint — December 17, 2026 (Phase 7, frontend only)
 Installed: equipment photo/document uploads; service jobs from calendar occurrences (completed with the signed job
 card); Client 360 → Portal setup/activation screen (shape-driven read; save parameter names unconfirmed); client-app

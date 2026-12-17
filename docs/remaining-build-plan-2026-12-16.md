@@ -398,6 +398,12 @@ Record: `docs/backend-implementation/10-financials.md`. Actual migration files: 
 Security/RLS matrix per portal (including the assistant's permission boundaries), phone/tablet/desktop review,
 real-device APK + push, client demo script, release approval.
 
+### Centralized email threads ("STGL Mail") — M1 built 2026-12-17
+Plan: `docs/email-threads-plan-2026-12-17.md`, approved by Mwando 2026-12-17 with AI items 1, 2, 3, 4, 7 (5, 6, 8 later).
+M1 (forwarding capture, threads, links, notes/mentions, private flag, Emails panels, AI sort/clean-up/summaries/linking,
+assistant read tools) installed with unapplied migration 0018; record `backend-implementation/13-mail.md`. M2/M3 (direct
+mail-host connection, backfill) wait for the mail host name.
+
 ---
 
 ## 10. Things that cannot be finished without the live database (or outside accounts)

@@ -26,6 +26,7 @@ import { Route as AppInventoryRouteImport } from './routes/_app.inventory'
 import { Route as AppInvitationsRouteImport } from './routes/_app.invitations'
 import { Route as AppJobsRouteImport } from './routes/_app.jobs'
 import { Route as AppKnowledgeRouteImport } from './routes/_app.knowledge'
+import { Route as AppMailRouteImport } from './routes/_app.mail'
 import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
 import { Route as AppOrdersRouteImport } from './routes/_app.orders'
 import { Route as AppOrganizationsRouteImport } from './routes/_app.organizations'
@@ -44,6 +45,8 @@ import { Route as AppKnowledgeSlugRouteImport } from './routes/_app.knowledge.$s
 import { Route as AppOrganizationsIdRouteImport } from './routes/_app.organizations.$id'
 import { Route as ApiPublicAssistantRouteImport } from './routes/api/public/assistant'
 import { Route as ApiPublicFinanceSendRouteImport } from './routes/api/public/finance-send'
+import { Route as ApiPublicMailAiRouteImport } from './routes/api/public/mail-ai'
+import { Route as ApiPublicMailInboundRouteImport } from './routes/api/public/mail-inbound'
 import { Route as ApiPublicPortalInvitationsRouteImport } from './routes/api/public/portal-invitations'
 import { Route as ApiPublicProvisionLeadershipRouteImport } from './routes/api/public/provision-leadership'
 import { Route as ApiPublicSageRouteImport } from './routes/api/public/sage'
@@ -54,6 +57,7 @@ import { Route as ClientAppPeopleRouteImport } from './routes/client_.app.people
 import { Route as ClientAppProfileRouteImport } from './routes/client_.app.profile'
 import { Route as ClientAppScheduleRouteImport } from './routes/client_.app.schedule'
 import { Route as ApiPublicCronDispatchNotificationsRouteImport } from './routes/api/public/cron/dispatch-notifications'
+import { Route as ApiPublicCronMailAiRouteImport } from './routes/api/public/cron/mail-ai'
 import { Route as ClientAppTicketsIndexRouteImport } from './routes/client_.app.tickets.index'
 import { Route as ClientAppTicketsIdRouteImport } from './routes/client_.app.tickets.$id'
 import { Route as ClientAppTicketsNewRouteImport } from './routes/client_.app.tickets.new'
@@ -140,6 +144,11 @@ const AppJobsRoute = AppJobsRouteImport.update({
 const AppKnowledgeRoute = AppKnowledgeRouteImport.update({
   id: '/knowledge',
   path: '/knowledge',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMailRoute = AppMailRouteImport.update({
+  id: '/mail',
+  path: '/mail',
   getParentRoute: () => AppRoute,
 } as any)
 const AppNotificationsRoute = AppNotificationsRouteImport.update({
@@ -232,6 +241,16 @@ const ApiPublicFinanceSendRoute = ApiPublicFinanceSendRouteImport.update({
   path: '/api/public/finance-send',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMailAiRoute = ApiPublicMailAiRouteImport.update({
+  id: '/api/public/mail-ai',
+  path: '/api/public/mail-ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMailInboundRoute = ApiPublicMailInboundRouteImport.update({
+  id: '/api/public/mail-inbound',
+  path: '/api/public/mail-inbound',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPortalInvitationsRoute =
   ApiPublicPortalInvitationsRouteImport.update({
     id: '/api/public/portal-invitations',
@@ -285,6 +304,11 @@ const ApiPublicCronDispatchNotificationsRoute =
     path: '/api/public/cron/dispatch-notifications',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicCronMailAiRoute = ApiPublicCronMailAiRouteImport.update({
+  id: '/api/public/cron/mail-ai',
+  path: '/api/public/cron/mail-ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ClientAppTicketsIndexRoute = ClientAppTicketsIndexRouteImport.update({
   id: '/tickets/',
   path: '/tickets/',
@@ -318,6 +342,7 @@ export interface FileRoutesByFullPath {
   '/invitations': typeof AppInvitationsRoute
   '/jobs': typeof AppJobsRouteWithChildren
   '/knowledge': typeof AppKnowledgeRouteWithChildren
+  '/mail': typeof AppMailRoute
   '/notifications': typeof AppNotificationsRoute
   '/orders': typeof AppOrdersRoute
   '/organizations': typeof AppOrganizationsRouteWithChildren
@@ -335,6 +360,8 @@ export interface FileRoutesByFullPath {
   '/organizations/$id': typeof AppOrganizationsIdRoute
   '/api/public/assistant': typeof ApiPublicAssistantRoute
   '/api/public/finance-send': typeof ApiPublicFinanceSendRoute
+  '/api/public/mail-ai': typeof ApiPublicMailAiRoute
+  '/api/public/mail-inbound': typeof ApiPublicMailInboundRoute
   '/api/public/portal-invitations': typeof ApiPublicPortalInvitationsRoute
   '/api/public/provision-leadership': typeof ApiPublicProvisionLeadershipRoute
   '/api/public/sage': typeof ApiPublicSageRoute
@@ -346,6 +373,7 @@ export interface FileRoutesByFullPath {
   '/client-tickets/': typeof AppClientTicketsIndexRoute
   '/client/app/': typeof ClientAppIndexRoute
   '/api/public/cron/dispatch-notifications': typeof ApiPublicCronDispatchNotificationsRoute
+  '/api/public/cron/mail-ai': typeof ApiPublicCronMailAiRoute
   '/client/app/tickets/$id': typeof ClientAppTicketsIdRoute
   '/client/app/tickets/new': typeof ClientAppTicketsNewRoute
   '/client/app/tickets/': typeof ClientAppTicketsIndexRoute
@@ -367,6 +395,7 @@ export interface FileRoutesByTo {
   '/invitations': typeof AppInvitationsRoute
   '/jobs': typeof AppJobsRouteWithChildren
   '/knowledge': typeof AppKnowledgeRouteWithChildren
+  '/mail': typeof AppMailRoute
   '/notifications': typeof AppNotificationsRoute
   '/orders': typeof AppOrdersRoute
   '/organizations': typeof AppOrganizationsRouteWithChildren
@@ -383,6 +412,8 @@ export interface FileRoutesByTo {
   '/organizations/$id': typeof AppOrganizationsIdRoute
   '/api/public/assistant': typeof ApiPublicAssistantRoute
   '/api/public/finance-send': typeof ApiPublicFinanceSendRoute
+  '/api/public/mail-ai': typeof ApiPublicMailAiRoute
+  '/api/public/mail-inbound': typeof ApiPublicMailInboundRoute
   '/api/public/portal-invitations': typeof ApiPublicPortalInvitationsRoute
   '/api/public/provision-leadership': typeof ApiPublicProvisionLeadershipRoute
   '/api/public/sage': typeof ApiPublicSageRoute
@@ -394,6 +425,7 @@ export interface FileRoutesByTo {
   '/client-tickets': typeof AppClientTicketsIndexRoute
   '/client/app': typeof ClientAppIndexRoute
   '/api/public/cron/dispatch-notifications': typeof ApiPublicCronDispatchNotificationsRoute
+  '/api/public/cron/mail-ai': typeof ApiPublicCronMailAiRoute
   '/client/app/tickets/$id': typeof ClientAppTicketsIdRoute
   '/client/app/tickets/new': typeof ClientAppTicketsNewRoute
   '/client/app/tickets': typeof ClientAppTicketsIndexRoute
@@ -417,6 +449,7 @@ export interface FileRoutesById {
   '/_app/invitations': typeof AppInvitationsRoute
   '/_app/jobs': typeof AppJobsRouteWithChildren
   '/_app/knowledge': typeof AppKnowledgeRouteWithChildren
+  '/_app/mail': typeof AppMailRoute
   '/_app/notifications': typeof AppNotificationsRoute
   '/_app/orders': typeof AppOrdersRoute
   '/_app/organizations': typeof AppOrganizationsRouteWithChildren
@@ -434,6 +467,8 @@ export interface FileRoutesById {
   '/_app/organizations/$id': typeof AppOrganizationsIdRoute
   '/api/public/assistant': typeof ApiPublicAssistantRoute
   '/api/public/finance-send': typeof ApiPublicFinanceSendRoute
+  '/api/public/mail-ai': typeof ApiPublicMailAiRoute
+  '/api/public/mail-inbound': typeof ApiPublicMailInboundRoute
   '/api/public/portal-invitations': typeof ApiPublicPortalInvitationsRoute
   '/api/public/provision-leadership': typeof ApiPublicProvisionLeadershipRoute
   '/api/public/sage': typeof ApiPublicSageRoute
@@ -445,6 +480,7 @@ export interface FileRoutesById {
   '/_app/client-tickets/': typeof AppClientTicketsIndexRoute
   '/client_/app/': typeof ClientAppIndexRoute
   '/api/public/cron/dispatch-notifications': typeof ApiPublicCronDispatchNotificationsRoute
+  '/api/public/cron/mail-ai': typeof ApiPublicCronMailAiRoute
   '/client_/app/tickets/$id': typeof ClientAppTicketsIdRoute
   '/client_/app/tickets/new': typeof ClientAppTicketsNewRoute
   '/client_/app/tickets/': typeof ClientAppTicketsIndexRoute
@@ -468,6 +504,7 @@ export interface FileRouteTypes {
     | '/invitations'
     | '/jobs'
     | '/knowledge'
+    | '/mail'
     | '/notifications'
     | '/orders'
     | '/organizations'
@@ -485,6 +522,8 @@ export interface FileRouteTypes {
     | '/organizations/$id'
     | '/api/public/assistant'
     | '/api/public/finance-send'
+    | '/api/public/mail-ai'
+    | '/api/public/mail-inbound'
     | '/api/public/portal-invitations'
     | '/api/public/provision-leadership'
     | '/api/public/sage'
@@ -496,6 +535,7 @@ export interface FileRouteTypes {
     | '/client-tickets/'
     | '/client/app/'
     | '/api/public/cron/dispatch-notifications'
+    | '/api/public/cron/mail-ai'
     | '/client/app/tickets/$id'
     | '/client/app/tickets/new'
     | '/client/app/tickets/'
@@ -517,6 +557,7 @@ export interface FileRouteTypes {
     | '/invitations'
     | '/jobs'
     | '/knowledge'
+    | '/mail'
     | '/notifications'
     | '/orders'
     | '/organizations'
@@ -533,6 +574,8 @@ export interface FileRouteTypes {
     | '/organizations/$id'
     | '/api/public/assistant'
     | '/api/public/finance-send'
+    | '/api/public/mail-ai'
+    | '/api/public/mail-inbound'
     | '/api/public/portal-invitations'
     | '/api/public/provision-leadership'
     | '/api/public/sage'
@@ -544,6 +587,7 @@ export interface FileRouteTypes {
     | '/client-tickets'
     | '/client/app'
     | '/api/public/cron/dispatch-notifications'
+    | '/api/public/cron/mail-ai'
     | '/client/app/tickets/$id'
     | '/client/app/tickets/new'
     | '/client/app/tickets'
@@ -566,6 +610,7 @@ export interface FileRouteTypes {
     | '/_app/invitations'
     | '/_app/jobs'
     | '/_app/knowledge'
+    | '/_app/mail'
     | '/_app/notifications'
     | '/_app/orders'
     | '/_app/organizations'
@@ -583,6 +628,8 @@ export interface FileRouteTypes {
     | '/_app/organizations/$id'
     | '/api/public/assistant'
     | '/api/public/finance-send'
+    | '/api/public/mail-ai'
+    | '/api/public/mail-inbound'
     | '/api/public/portal-invitations'
     | '/api/public/provision-leadership'
     | '/api/public/sage'
@@ -594,6 +641,7 @@ export interface FileRouteTypes {
     | '/_app/client-tickets/'
     | '/client_/app/'
     | '/api/public/cron/dispatch-notifications'
+    | '/api/public/cron/mail-ai'
     | '/client_/app/tickets/$id'
     | '/client_/app/tickets/new'
     | '/client_/app/tickets/'
@@ -614,11 +662,14 @@ export interface RootRouteChildren {
   JobcardIdRoute: typeof JobcardIdRoute
   ApiPublicAssistantRoute: typeof ApiPublicAssistantRoute
   ApiPublicFinanceSendRoute: typeof ApiPublicFinanceSendRoute
+  ApiPublicMailAiRoute: typeof ApiPublicMailAiRoute
+  ApiPublicMailInboundRoute: typeof ApiPublicMailInboundRoute
   ApiPublicPortalInvitationsRoute: typeof ApiPublicPortalInvitationsRoute
   ApiPublicProvisionLeadershipRoute: typeof ApiPublicProvisionLeadershipRoute
   ApiPublicSageRoute: typeof ApiPublicSageRoute
   ApiPublicSageAgentRoute: typeof ApiPublicSageAgentRoute
   ApiPublicCronDispatchNotificationsRoute: typeof ApiPublicCronDispatchNotificationsRoute
+  ApiPublicCronMailAiRoute: typeof ApiPublicCronMailAiRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -740,6 +791,13 @@ declare module '@tanstack/react-router' {
       path: '/knowledge'
       fullPath: '/knowledge'
       preLoaderRoute: typeof AppKnowledgeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/mail': {
+      id: '/_app/mail'
+      path: '/mail'
+      fullPath: '/mail'
+      preLoaderRoute: typeof AppMailRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/notifications': {
@@ -868,6 +926,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFinanceSendRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/mail-ai': {
+      id: '/api/public/mail-ai'
+      path: '/api/public/mail-ai'
+      fullPath: '/api/public/mail-ai'
+      preLoaderRoute: typeof ApiPublicMailAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mail-inbound': {
+      id: '/api/public/mail-inbound'
+      path: '/api/public/mail-inbound'
+      fullPath: '/api/public/mail-inbound'
+      preLoaderRoute: typeof ApiPublicMailInboundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/portal-invitations': {
       id: '/api/public/portal-invitations'
       path: '/api/public/portal-invitations'
@@ -936,6 +1008,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/cron/dispatch-notifications'
       fullPath: '/api/public/cron/dispatch-notifications'
       preLoaderRoute: typeof ApiPublicCronDispatchNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/cron/mail-ai': {
+      id: '/api/public/cron/mail-ai'
+      path: '/api/public/cron/mail-ai'
+      fullPath: '/api/public/cron/mail-ai'
+      preLoaderRoute: typeof ApiPublicCronMailAiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/client_/app/tickets/': {
@@ -1018,6 +1097,7 @@ interface AppRouteChildren {
   AppInvitationsRoute: typeof AppInvitationsRoute
   AppJobsRoute: typeof AppJobsRouteWithChildren
   AppKnowledgeRoute: typeof AppKnowledgeRouteWithChildren
+  AppMailRoute: typeof AppMailRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
   AppOrdersRoute: typeof AppOrdersRoute
   AppOrganizationsRoute: typeof AppOrganizationsRouteWithChildren
@@ -1038,6 +1118,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppInvitationsRoute: AppInvitationsRoute,
   AppJobsRoute: AppJobsRouteWithChildren,
   AppKnowledgeRoute: AppKnowledgeRouteWithChildren,
+  AppMailRoute: AppMailRoute,
   AppNotificationsRoute: AppNotificationsRoute,
   AppOrdersRoute: AppOrdersRoute,
   AppOrganizationsRoute: AppOrganizationsRouteWithChildren,
@@ -1091,12 +1172,15 @@ const rootRouteChildren: RootRouteChildren = {
   JobcardIdRoute: JobcardIdRoute,
   ApiPublicAssistantRoute: ApiPublicAssistantRoute,
   ApiPublicFinanceSendRoute: ApiPublicFinanceSendRoute,
+  ApiPublicMailAiRoute: ApiPublicMailAiRoute,
+  ApiPublicMailInboundRoute: ApiPublicMailInboundRoute,
   ApiPublicPortalInvitationsRoute: ApiPublicPortalInvitationsRoute,
   ApiPublicProvisionLeadershipRoute: ApiPublicProvisionLeadershipRoute,
   ApiPublicSageRoute: ApiPublicSageRoute,
   ApiPublicSageAgentRoute: ApiPublicSageAgentRoute,
   ApiPublicCronDispatchNotificationsRoute:
     ApiPublicCronDispatchNotificationsRoute,
+  ApiPublicCronMailAiRoute: ApiPublicCronMailAiRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

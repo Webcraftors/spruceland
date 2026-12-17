@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { LiveBreakdownDetail } from "@/components/live/RepairRecord";
 import { pageMeta } from "@/lib/meta";
+import { EntityEmails } from "@/components/mail/EntityEmails";
 
 export const Route = createFileRoute("/_app/client-tickets/$id")({
   head: ({ params }) => pageMeta(`Breakdown ${params.id} — Spruceland IQ`, "Authorized breakdown details, attachments and signed repair records."),
@@ -18,5 +19,6 @@ function AdminTicket() {
       <Button asChild variant="outline" size="sm"><Link to="/jobs"><Briefcase className="mr-2 h-4 w-4" />Open jobs board</Link></Button>
     </div>
     <LiveBreakdownDetail client={supabase} id={id} />
+    <EntityEmails entityType="breakdown" entityId={id} title="Emails about this breakdown" />
   </div>;
 }

@@ -14,6 +14,7 @@ import { OrgDepartments } from "@/components/live/OrgDepartments";
 import { AuditTrail } from "@/components/live/AuditTrail";
 import { ClientCommercial } from "@/components/finance/ClientCommercial";
 import { ClientPortalSetup } from "@/components/live/ClientPortalSetup";
+import { EntityEmails } from "@/components/mail/EntityEmails";
 
 export const Route = createFileRoute("/_app/clients/$id")({
   head: () => pageMeta("Client — Spruceland IQ", "Client organization profile, equipment, compliance and service activity."),
@@ -49,6 +50,7 @@ function ClientDetail() {
             <TabsTrigger value="departments">Departments</TabsTrigger>
             <TabsTrigger value="audit">Audit</TabsTrigger>
             <TabsTrigger value="commercial">Commercial</TabsTrigger>
+            <TabsTrigger value="emails">Emails</TabsTrigger>
             <TabsTrigger value="portal">Portal</TabsTrigger>
           </TabsList>
           <TabsContent value="equipment" className="mt-3"><ClientEquipment actorOrganizationId={actorOrganizationId} clientOrganizationId={id} /></TabsContent>
@@ -58,6 +60,7 @@ function ClientDetail() {
           <TabsContent value="departments" className="mt-3"><OrgDepartments organizationId={id} /></TabsContent>
           <TabsContent value="audit" className="mt-3"><AuditTrail organizationId={id} title="Client audit trail" /></TabsContent>
           <TabsContent value="commercial" className="mt-3"><ClientCommercial issuerOrganizationId={actorOrganizationId} clientOrganizationId={id} /></TabsContent>
+          <TabsContent value="emails" className="mt-3"><EntityEmails entityType="client" entityId={id} title="Emails with this client" /></TabsContent>
           <TabsContent value="portal" className="mt-3"><ClientPortalSetup organizationId={id} slug={client?.slug ?? null} name={client?.name ?? "this client"} /></TabsContent>
         </Tabs>
       )}

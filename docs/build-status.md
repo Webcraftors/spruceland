@@ -265,3 +265,17 @@ Detail and evidence: [10-financials.md](backend-implementation/10-financials.md)
 - **Still held:** closing the calendar occurrence when its job closes (`record_equipment_service` service-details
   format undocumented; calendar writes wait for CAL-D5-C3); gallery images via `register_equipment_image` (return
   shape undocumented); bulk import; calendar automation stays off.
+
+## Update — December 17, 2026 (STGL Mail M1: centralized email threads; database still paused)
+- **Installed:** Mail page (Conversations and Settings): every STGL mailbox forwards into the app; conversations are
+  grouped, linked to clients, jobs, breakdowns and quotes/invoices (by client domain, reference numbers, by hand, or
+  suggested by AI), with status, assignee, private flag, internal notes with @mentions, merge/unmerge, attachments and
+  the original `.eml`. "Reply in my mail" opens the person's own mail app; the app never sends email. Emails panels on
+  Client 360, jobs and breakdowns. AI (off until switched on): sort, clean-up, summaries, link suggestions, and
+  "ask your email" in the assistant. Migration `0018_mail.sql` committed, **not applied**. Record:
+  `backend-implementation/13-mail.md`; setup: `integrations/mail.md`.
+- **Tested:** type check, build, unit suite 161/161 (mocked network), stub-tested SQL run of 0013–0018 (all passed).
+- **Not tested:** no real email received, no real model call, nothing live.
+- **Needed from the owner:** the mail host name (for M2/M3 and old mail); a Resend receiving subdomain and its MX record;
+  the secrets `RESEND_WEBHOOK_SECRET` (and receiving access on `RESEND_API_KEY`); `ANTHROPIC_API_KEY` for the AI; go-ahead
+  to apply 0018 and create the private `mail-files` bucket once the database is back.

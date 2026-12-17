@@ -25,6 +25,8 @@ import { readStaffEntrance, staffEntrancePath } from "@/lib/staff-portal";
 import { toast } from "sonner";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
+import { AssistantPanel } from "@/components/assistant/AssistantPanel";
+import { useMyOrganizationId } from "@/lib/live/api";
 
 const NAV: { to: string; label: string; icon: any; module: Module }[] = [
   { to: "/dashboard",     label: "Dashboard",     icon: LayoutDashboard, module: "dashboard" },
@@ -46,6 +48,7 @@ const COLLAPSE_KEY = "spruceland.sidebar.collapsed";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { session, setSession } = useSession();
+  const { organizationId: assistantOrgId } = useMyOrganizationId();
   const { theme, toggle: toggleTheme } = useTheme();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -248,6 +251,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main className="app-main flex-1 min-w-0 p-3 lg:p-5 tv:p-8">
           {children}
         </main>
+        <AssistantPanel portal={session.platformAdmin ? "super_admin" : "staff"} organizationId={assistantOrgId} client={supabase} className="bottom-16 right-3 lg:bottom-5 lg:right-5" />
 
         {/* Mobile bottom nav */}
         <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-background/95 backdrop-blur border-t border-border h-14 flex items-stretch no-print">

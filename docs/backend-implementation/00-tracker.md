@@ -2,6 +2,11 @@
 
 Updated: 2026-12-17. The live database is the source of truth; repository migrations are not a complete baseline.
 
+## Checkpoint — December 17, 2026 (AI assistant, Phase 4, database still paused)
+AI assistant installed in code with committed, unapplied migration 0016; details and evidence in
+[11-assistant.md](11-assistant.md). Tested: type check, build, unit suite 111/111 (mocked network), stub-tested
+local PostgreSQL run. Not tested: any real model call (no API key yet) or live database call.
+
 ## Checkpoint — December 17, 2026 (financials Phases 1–3, database still paused)
 Financials installed in code with three committed, unapplied migrations (0013–0015); details, permission matrix and
 evidence in [10-financials.md](10-financials.md). Tested: type check, build, unit suite, and a stub-tested local

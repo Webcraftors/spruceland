@@ -42,6 +42,7 @@ import { Route as AppClientsIdRouteImport } from './routes/_app.clients.$id'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
 import { Route as AppKnowledgeSlugRouteImport } from './routes/_app.knowledge.$slug'
 import { Route as AppOrganizationsIdRouteImport } from './routes/_app.organizations.$id'
+import { Route as ApiPublicAssistantRouteImport } from './routes/api/public/assistant'
 import { Route as ApiPublicFinanceSendRouteImport } from './routes/api/public/finance-send'
 import { Route as ApiPublicPortalInvitationsRouteImport } from './routes/api/public/portal-invitations'
 import { Route as ApiPublicProvisionLeadershipRouteImport } from './routes/api/public/provision-leadership'
@@ -219,6 +220,11 @@ const AppOrganizationsIdRoute = AppOrganizationsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => AppOrganizationsRoute,
 } as any)
+const ApiPublicAssistantRoute = ApiPublicAssistantRouteImport.update({
+  id: '/api/public/assistant',
+  path: '/api/public/assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicFinanceSendRoute = ApiPublicFinanceSendRouteImport.update({
   id: '/api/public/finance-send',
   path: '/api/public/finance-send',
@@ -315,6 +321,7 @@ export interface FileRoutesByFullPath {
   '/jobs/$id': typeof AppJobsIdRoute
   '/knowledge/$slug': typeof AppKnowledgeSlugRoute
   '/organizations/$id': typeof AppOrganizationsIdRoute
+  '/api/public/assistant': typeof ApiPublicAssistantRoute
   '/api/public/finance-send': typeof ApiPublicFinanceSendRoute
   '/api/public/portal-invitations': typeof ApiPublicPortalInvitationsRoute
   '/api/public/provision-leadership': typeof ApiPublicProvisionLeadershipRoute
@@ -360,6 +367,7 @@ export interface FileRoutesByTo {
   '/jobs/$id': typeof AppJobsIdRoute
   '/knowledge/$slug': typeof AppKnowledgeSlugRoute
   '/organizations/$id': typeof AppOrganizationsIdRoute
+  '/api/public/assistant': typeof ApiPublicAssistantRoute
   '/api/public/finance-send': typeof ApiPublicFinanceSendRoute
   '/api/public/portal-invitations': typeof ApiPublicPortalInvitationsRoute
   '/api/public/provision-leadership': typeof ApiPublicProvisionLeadershipRoute
@@ -408,6 +416,7 @@ export interface FileRoutesById {
   '/_app/jobs/$id': typeof AppJobsIdRoute
   '/_app/knowledge/$slug': typeof AppKnowledgeSlugRoute
   '/_app/organizations/$id': typeof AppOrganizationsIdRoute
+  '/api/public/assistant': typeof ApiPublicAssistantRoute
   '/api/public/finance-send': typeof ApiPublicFinanceSendRoute
   '/api/public/portal-invitations': typeof ApiPublicPortalInvitationsRoute
   '/api/public/provision-leadership': typeof ApiPublicProvisionLeadershipRoute
@@ -456,6 +465,7 @@ export interface FileRouteTypes {
     | '/jobs/$id'
     | '/knowledge/$slug'
     | '/organizations/$id'
+    | '/api/public/assistant'
     | '/api/public/finance-send'
     | '/api/public/portal-invitations'
     | '/api/public/provision-leadership'
@@ -501,6 +511,7 @@ export interface FileRouteTypes {
     | '/jobs/$id'
     | '/knowledge/$slug'
     | '/organizations/$id'
+    | '/api/public/assistant'
     | '/api/public/finance-send'
     | '/api/public/portal-invitations'
     | '/api/public/provision-leadership'
@@ -548,6 +559,7 @@ export interface FileRouteTypes {
     | '/_app/jobs/$id'
     | '/_app/knowledge/$slug'
     | '/_app/organizations/$id'
+    | '/api/public/assistant'
     | '/api/public/finance-send'
     | '/api/public/portal-invitations'
     | '/api/public/provision-leadership'
@@ -576,6 +588,7 @@ export interface RootRouteChildren {
   ClientAppRoute: typeof ClientAppRouteWithChildren
   DocumentIdRoute: typeof DocumentIdRoute
   JobcardIdRoute: typeof JobcardIdRoute
+  ApiPublicAssistantRoute: typeof ApiPublicAssistantRoute
   ApiPublicFinanceSendRoute: typeof ApiPublicFinanceSendRoute
   ApiPublicPortalInvitationsRoute: typeof ApiPublicPortalInvitationsRoute
   ApiPublicProvisionLeadershipRoute: typeof ApiPublicProvisionLeadershipRoute
@@ -815,6 +828,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOrganizationsIdRouteImport
       parentRoute: typeof AppOrganizationsRoute
     }
+    '/api/public/assistant': {
+      id: '/api/public/assistant'
+      path: '/api/public/assistant'
+      fullPath: '/api/public/assistant'
+      preLoaderRoute: typeof ApiPublicAssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/finance-send': {
       id: '/api/public/finance-send'
       path: '/api/public/finance-send'
@@ -1029,6 +1049,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClientAppRoute: ClientAppRouteWithChildren,
   DocumentIdRoute: DocumentIdRoute,
   JobcardIdRoute: JobcardIdRoute,
+  ApiPublicAssistantRoute: ApiPublicAssistantRoute,
   ApiPublicFinanceSendRoute: ApiPublicFinanceSendRoute,
   ApiPublicPortalInvitationsRoute: ApiPublicPortalInvitationsRoute,
   ApiPublicProvisionLeadershipRoute: ApiPublicProvisionLeadershipRoute,

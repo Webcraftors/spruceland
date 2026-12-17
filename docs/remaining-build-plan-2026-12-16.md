@@ -354,7 +354,8 @@ Record: `docs/backend-implementation/10-financials.md`. Actual migration files: 
 - Migration `0015_payments.sql`; payments and allocation; statements; aged debtors; VAT summary; finance dashboard
   (revenue-gated); Client 360 Commercial tab; client portal "Invoices & quotes" with online quote acceptance; CSV export.
 
-### Phase 4 — AI assistant, stage 1–2
+### Phase 4 — AI assistant, stage 1–2 — **built 2026-12-17 (stub-tested, not applied; needs ANTHROPIC_API_KEY)**
+- Built: `0016_assistant.sql`, tool registry, server route, panel in staff/Super Admin/client portals (client read-only), settings card. Record: `docs/backend-implementation/11-assistant.md`.
 - Migration `0016_assistant.sql`; server route with tool registry over existing functions; side panel in staff
   console; page context; attachments; confirm-before-write cards; audit tagging.
 

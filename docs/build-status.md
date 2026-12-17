@@ -217,3 +217,12 @@ Detail and evidence: [10-financials.md](backend-implementation/10-financials.md)
 - **Checked against committed migrations:** `store_orders.payment_status` values (`invoiced`, `partially_paid`, `paid`)
   are allowed by 0005's CHECK; completed jobs end as `status='closed'` with `completed_at` set (0004), which is what
   billing reads; client organizations are `organization_type='client'`.
+
+## Update — December 17, 2026 (Phase 4: AI assistant built; database still paused)
+- **Installed:** assistant panel in the staff console, Super Admin and client portal; reads automatically as the
+  signed-in person, reads the current page and one attachment, and turns every change into a Confirm card. Client
+  assistant is read-only. Owner/Super Admin settings card on Settings. Migration `0016_assistant.sql` committed,
+  **not applied**. Record: `backend-implementation/11-assistant.md`.
+- **Tested:** type check, build, unit suite 111/111 (mocked network, including confirm-before-change and client
+  refusal), stub-tested SQL run of 0013–0016 (all passed).
+- **Not tested:** real model answers (needs the `ANTHROPIC_API_KEY` server secret, owner to add) and anything live.

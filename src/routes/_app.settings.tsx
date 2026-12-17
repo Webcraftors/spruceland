@@ -12,6 +12,7 @@ import { CompanyBrandingSettings } from "@/components/live/CompanyBrandingSettin
 import { NotificationSettings } from "@/components/live/NotificationSettings";
 import { EquipmentConfiguration } from "@/components/live/EquipmentConfiguration";
 import { useMyOrganizationId } from "@/lib/live/api";
+import { AssistantSettings } from "@/components/assistant/AssistantSettings";
 
 export const Route = createFileRoute("/_app/settings")({
   head: () => pageMeta("Settings — Spruceland IQ", "Spruceland account profile and notification preferences."),
@@ -62,6 +63,8 @@ function SettingsPage() {
       <CompanyBrandingSettings />
 
       <NotificationSettings />
+
+      <AssistantSettings />
 
       <EquipmentReferenceData />
     </div>

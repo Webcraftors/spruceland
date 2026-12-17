@@ -9,6 +9,7 @@ import { pageMeta } from "@/lib/meta";
 import { ClientSessionCtx } from "@/components/portal/shared";
 import { clientBrandStyle } from "@/lib/client-branding";
 import { cn } from "@/lib/utils";
+import { AssistantPanel } from "@/components/assistant/AssistantPanel";
 
 export const Route = createFileRoute("/client_/app")({
   ssr: false,
@@ -75,6 +76,7 @@ function ClientLayout() {
           <main className="mx-auto w-full max-w-3xl px-4 py-5 pb-28 md:pb-10">
             <Outlet />
           </main>
+          <AssistantPanel portal="client" organizationId={s.clientId} client={clientAuth} className="bottom-24 right-3 md:bottom-5 md:right-5" />
         </div>
 
         <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-border bg-card/95 backdrop-blur grid grid-cols-5" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>

@@ -37,3 +37,7 @@ CREATE FUNCTION public.can_manage_roles(p_organization_id uuid) RETURNS boolean 
  SELECT public.is_platform_admin() OR public.has_org_permission(p_organization_id, 'role.manage') $$;
 CREATE FUNCTION public.can_delegate_permission(p_organization_id uuid, p_permission_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
  SELECT public.is_platform_admin() $$;
+-- Stand-in: the real can_manage_organization is not in the repository; here, Owner role or platform admin.
+CREATE FUNCTION public.can_manage_organization(p_organization_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+ SELECT public.is_platform_admin() OR EXISTS (SELECT 1 FROM public.organization_members m JOIN public.member_roles mr ON mr.member_id = m.id JOIN public.roles r ON r.id = mr.role_id
+  WHERE m.user_id = auth.uid() AND m.organization_id = p_organization_id AND r.name = 'Owner') $$;

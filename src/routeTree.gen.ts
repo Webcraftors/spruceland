@@ -18,17 +18,13 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as StglRouteImport } from './routes/stgl'
 import { Route as SuperAdminRouteImport } from './routes/super-admin'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
-import { Route as AppClientsRouteImport } from './routes/_app.clients'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppEquipmentRouteImport } from './routes/_app.equipment'
 import { Route as AppFinancialsRouteImport } from './routes/_app.financials'
 import { Route as AppInventoryRouteImport } from './routes/_app.inventory'
 import { Route as AppInvitationsRouteImport } from './routes/_app.invitations'
-import { Route as AppJobsRouteImport } from './routes/_app.jobs'
-import { Route as AppKnowledgeRouteImport } from './routes/_app.knowledge'
 import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
 import { Route as AppOrdersRouteImport } from './routes/_app.orders'
-import { Route as AppOrganizationsRouteImport } from './routes/_app.organizations'
 import { Route as AppPermissionsRouteImport } from './routes/_app.permissions'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppTeamRouteImport } from './routes/_app.team'
@@ -38,9 +34,13 @@ import { Route as DocumentIdRouteImport } from './routes/document.$id'
 import { Route as JobcardIdRouteImport } from './routes/jobcard.$id'
 import { Route as AppClientTicketsIndexRouteImport } from './routes/_app.client-tickets.index'
 import { Route as AppClientTicketsIdRouteImport } from './routes/_app.client-tickets.$id'
+import { Route as AppClientsIndexRouteImport } from './routes/_app.clients.index'
 import { Route as AppClientsIdRouteImport } from './routes/_app.clients.$id'
+import { Route as AppJobsIndexRouteImport } from './routes/_app.jobs.index'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
+import { Route as AppKnowledgeIndexRouteImport } from './routes/_app.knowledge.index'
 import { Route as AppKnowledgeSlugRouteImport } from './routes/_app.knowledge.$slug'
+import { Route as AppOrganizationsIndexRouteImport } from './routes/_app.organizations.index'
 import { Route as AppOrganizationsIdRouteImport } from './routes/_app.organizations.$id'
 import { Route as ApiPublicAssistantRouteImport } from './routes/api/public/assistant'
 import { Route as ApiPublicFinanceSendRouteImport } from './routes/api/public/finance-send'
@@ -103,11 +103,6 @@ const AppActivityRoute = AppActivityRouteImport.update({
   path: '/activity',
   getParentRoute: () => AppRoute,
 } as any)
-const AppClientsRoute = AppClientsRouteImport.update({
-  id: '/clients',
-  path: '/clients',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -133,16 +128,6 @@ const AppInvitationsRoute = AppInvitationsRouteImport.update({
   path: '/invitations',
   getParentRoute: () => AppRoute,
 } as any)
-const AppJobsRoute = AppJobsRouteImport.update({
-  id: '/jobs',
-  path: '/jobs',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppKnowledgeRoute = AppKnowledgeRouteImport.update({
-  id: '/knowledge',
-  path: '/knowledge',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppNotificationsRoute = AppNotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
@@ -151,11 +136,6 @@ const AppNotificationsRoute = AppNotificationsRouteImport.update({
 const AppOrdersRoute = AppOrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppOrganizationsRoute = AppOrganizationsRouteImport.update({
-  id: '/organizations',
-  path: '/organizations',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPermissionsRoute = AppPermissionsRouteImport.update({
@@ -203,25 +183,45 @@ const AppClientTicketsIdRoute = AppClientTicketsIdRouteImport.update({
   path: '/client-tickets/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppClientsIndexRoute = AppClientsIndexRouteImport.update({
+  id: '/clients/',
+  path: '/clients/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppClientsIdRoute = AppClientsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => AppClientsRoute,
+  id: '/clients/$id',
+  path: '/clients/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppJobsIndexRoute = AppJobsIndexRouteImport.update({
+  id: '/jobs/',
+  path: '/jobs/',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppJobsIdRoute = AppJobsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => AppJobsRoute,
+  id: '/jobs/$id',
+  path: '/jobs/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppKnowledgeIndexRoute = AppKnowledgeIndexRouteImport.update({
+  id: '/knowledge/',
+  path: '/knowledge/',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppKnowledgeSlugRoute = AppKnowledgeSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => AppKnowledgeRoute,
+  id: '/knowledge/$slug',
+  path: '/knowledge/$slug',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOrganizationsIndexRoute = AppOrganizationsIndexRouteImport.update({
+  id: '/organizations/',
+  path: '/organizations/',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppOrganizationsIdRoute = AppOrganizationsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => AppOrganizationsRoute,
+  id: '/organizations/$id',
+  path: '/organizations/$id',
+  getParentRoute: () => AppRoute,
 } as any)
 const ApiPublicAssistantRoute = ApiPublicAssistantRouteImport.update({
   id: '/api/public/assistant',
@@ -316,17 +316,13 @@ export interface FileRoutesByFullPath {
   '/stgl': typeof StglRoute
   '/super-admin': typeof SuperAdminRoute
   '/activity': typeof AppActivityRoute
-  '/clients': typeof AppClientsRouteWithChildren
   '/dashboard': typeof AppDashboardRoute
   '/equipment': typeof AppEquipmentRoute
   '/financials': typeof AppFinancialsRoute
   '/inventory': typeof AppInventoryRoute
   '/invitations': typeof AppInvitationsRoute
-  '/jobs': typeof AppJobsRouteWithChildren
-  '/knowledge': typeof AppKnowledgeRouteWithChildren
   '/notifications': typeof AppNotificationsRoute
   '/orders': typeof AppOrdersRoute
-  '/organizations': typeof AppOrganizationsRouteWithChildren
   '/permissions': typeof AppPermissionsRoute
   '/settings': typeof AppSettingsRoute
   '/team': typeof AppTeamRoute
@@ -350,6 +346,10 @@ export interface FileRoutesByFullPath {
   '/client/app/profile': typeof ClientAppProfileRoute
   '/client/app/schedule': typeof ClientAppScheduleRoute
   '/client-tickets/': typeof AppClientTicketsIndexRoute
+  '/clients/': typeof AppClientsIndexRoute
+  '/jobs/': typeof AppJobsIndexRoute
+  '/knowledge/': typeof AppKnowledgeIndexRoute
+  '/organizations/': typeof AppOrganizationsIndexRoute
   '/client/app/': typeof ClientAppIndexRoute
   '/api/public/cron/dispatch-notifications': typeof ApiPublicCronDispatchNotificationsRoute
   '/api/public/cron/sage-sync': typeof ApiPublicCronSageSyncRoute
@@ -366,17 +366,13 @@ export interface FileRoutesByTo {
   '/stgl': typeof StglRoute
   '/super-admin': typeof SuperAdminRoute
   '/activity': typeof AppActivityRoute
-  '/clients': typeof AppClientsRouteWithChildren
   '/dashboard': typeof AppDashboardRoute
   '/equipment': typeof AppEquipmentRoute
   '/financials': typeof AppFinancialsRoute
   '/inventory': typeof AppInventoryRoute
   '/invitations': typeof AppInvitationsRoute
-  '/jobs': typeof AppJobsRouteWithChildren
-  '/knowledge': typeof AppKnowledgeRouteWithChildren
   '/notifications': typeof AppNotificationsRoute
   '/orders': typeof AppOrdersRoute
-  '/organizations': typeof AppOrganizationsRouteWithChildren
   '/permissions': typeof AppPermissionsRoute
   '/settings': typeof AppSettingsRoute
   '/team': typeof AppTeamRoute
@@ -399,6 +395,10 @@ export interface FileRoutesByTo {
   '/client/app/profile': typeof ClientAppProfileRoute
   '/client/app/schedule': typeof ClientAppScheduleRoute
   '/client-tickets': typeof AppClientTicketsIndexRoute
+  '/clients': typeof AppClientsIndexRoute
+  '/jobs': typeof AppJobsIndexRoute
+  '/knowledge': typeof AppKnowledgeIndexRoute
+  '/organizations': typeof AppOrganizationsIndexRoute
   '/client/app': typeof ClientAppIndexRoute
   '/api/public/cron/dispatch-notifications': typeof ApiPublicCronDispatchNotificationsRoute
   '/api/public/cron/sage-sync': typeof ApiPublicCronSageSyncRoute
@@ -417,17 +417,13 @@ export interface FileRoutesById {
   '/stgl': typeof StglRoute
   '/super-admin': typeof SuperAdminRoute
   '/_app/activity': typeof AppActivityRoute
-  '/_app/clients': typeof AppClientsRouteWithChildren
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/equipment': typeof AppEquipmentRoute
   '/_app/financials': typeof AppFinancialsRoute
   '/_app/inventory': typeof AppInventoryRoute
   '/_app/invitations': typeof AppInvitationsRoute
-  '/_app/jobs': typeof AppJobsRouteWithChildren
-  '/_app/knowledge': typeof AppKnowledgeRouteWithChildren
   '/_app/notifications': typeof AppNotificationsRoute
   '/_app/orders': typeof AppOrdersRoute
-  '/_app/organizations': typeof AppOrganizationsRouteWithChildren
   '/_app/permissions': typeof AppPermissionsRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/team': typeof AppTeamRoute
@@ -451,6 +447,10 @@ export interface FileRoutesById {
   '/client_/app/profile': typeof ClientAppProfileRoute
   '/client_/app/schedule': typeof ClientAppScheduleRoute
   '/_app/client-tickets/': typeof AppClientTicketsIndexRoute
+  '/_app/clients/': typeof AppClientsIndexRoute
+  '/_app/jobs/': typeof AppJobsIndexRoute
+  '/_app/knowledge/': typeof AppKnowledgeIndexRoute
+  '/_app/organizations/': typeof AppOrganizationsIndexRoute
   '/client_/app/': typeof ClientAppIndexRoute
   '/api/public/cron/dispatch-notifications': typeof ApiPublicCronDispatchNotificationsRoute
   '/api/public/cron/sage-sync': typeof ApiPublicCronSageSyncRoute
@@ -469,17 +469,13 @@ export interface FileRouteTypes {
     | '/stgl'
     | '/super-admin'
     | '/activity'
-    | '/clients'
     | '/dashboard'
     | '/equipment'
     | '/financials'
     | '/inventory'
     | '/invitations'
-    | '/jobs'
-    | '/knowledge'
     | '/notifications'
     | '/orders'
-    | '/organizations'
     | '/permissions'
     | '/settings'
     | '/team'
@@ -503,6 +499,10 @@ export interface FileRouteTypes {
     | '/client/app/profile'
     | '/client/app/schedule'
     | '/client-tickets/'
+    | '/clients/'
+    | '/jobs/'
+    | '/knowledge/'
+    | '/organizations/'
     | '/client/app/'
     | '/api/public/cron/dispatch-notifications'
     | '/api/public/cron/sage-sync'
@@ -519,17 +519,13 @@ export interface FileRouteTypes {
     | '/stgl'
     | '/super-admin'
     | '/activity'
-    | '/clients'
     | '/dashboard'
     | '/equipment'
     | '/financials'
     | '/inventory'
     | '/invitations'
-    | '/jobs'
-    | '/knowledge'
     | '/notifications'
     | '/orders'
-    | '/organizations'
     | '/permissions'
     | '/settings'
     | '/team'
@@ -552,6 +548,10 @@ export interface FileRouteTypes {
     | '/client/app/profile'
     | '/client/app/schedule'
     | '/client-tickets'
+    | '/clients'
+    | '/jobs'
+    | '/knowledge'
+    | '/organizations'
     | '/client/app'
     | '/api/public/cron/dispatch-notifications'
     | '/api/public/cron/sage-sync'
@@ -569,17 +569,13 @@ export interface FileRouteTypes {
     | '/stgl'
     | '/super-admin'
     | '/_app/activity'
-    | '/_app/clients'
     | '/_app/dashboard'
     | '/_app/equipment'
     | '/_app/financials'
     | '/_app/inventory'
     | '/_app/invitations'
-    | '/_app/jobs'
-    | '/_app/knowledge'
     | '/_app/notifications'
     | '/_app/orders'
-    | '/_app/organizations'
     | '/_app/permissions'
     | '/_app/settings'
     | '/_app/team'
@@ -603,6 +599,10 @@ export interface FileRouteTypes {
     | '/client_/app/profile'
     | '/client_/app/schedule'
     | '/_app/client-tickets/'
+    | '/_app/clients/'
+    | '/_app/jobs/'
+    | '/_app/knowledge/'
+    | '/_app/organizations/'
     | '/client_/app/'
     | '/api/public/cron/dispatch-notifications'
     | '/api/public/cron/sage-sync'
@@ -699,13 +699,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppActivityRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/clients': {
-      id: '/_app/clients'
-      path: '/clients'
-      fullPath: '/clients'
-      preLoaderRoute: typeof AppClientsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/dashboard': {
       id: '/_app/dashboard'
       path: '/dashboard'
@@ -741,20 +734,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppInvitationsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/jobs': {
-      id: '/_app/jobs'
-      path: '/jobs'
-      fullPath: '/jobs'
-      preLoaderRoute: typeof AppJobsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/knowledge': {
-      id: '/_app/knowledge'
-      path: '/knowledge'
-      fullPath: '/knowledge'
-      preLoaderRoute: typeof AppKnowledgeRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/notifications': {
       id: '/_app/notifications'
       path: '/notifications'
@@ -767,13 +746,6 @@ declare module '@tanstack/react-router' {
       path: '/orders'
       fullPath: '/orders'
       preLoaderRoute: typeof AppOrdersRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/organizations': {
-      id: '/_app/organizations'
-      path: '/organizations'
-      fullPath: '/organizations'
-      preLoaderRoute: typeof AppOrganizationsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/permissions': {
@@ -839,33 +811,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppClientTicketsIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/clients/': {
+      id: '/_app/clients/'
+      path: '/clients'
+      fullPath: '/clients/'
+      preLoaderRoute: typeof AppClientsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/clients/$id': {
       id: '/_app/clients/$id'
-      path: '/$id'
+      path: '/clients/$id'
       fullPath: '/clients/$id'
       preLoaderRoute: typeof AppClientsIdRouteImport
-      parentRoute: typeof AppClientsRoute
+      parentRoute: typeof AppRoute
+    }
+    '/_app/jobs/': {
+      id: '/_app/jobs/'
+      path: '/jobs'
+      fullPath: '/jobs/'
+      preLoaderRoute: typeof AppJobsIndexRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/jobs/$id': {
       id: '/_app/jobs/$id'
-      path: '/$id'
+      path: '/jobs/$id'
       fullPath: '/jobs/$id'
       preLoaderRoute: typeof AppJobsIdRouteImport
-      parentRoute: typeof AppJobsRoute
+      parentRoute: typeof AppRoute
+    }
+    '/_app/knowledge/': {
+      id: '/_app/knowledge/'
+      path: '/knowledge'
+      fullPath: '/knowledge/'
+      preLoaderRoute: typeof AppKnowledgeIndexRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/knowledge/$slug': {
       id: '/_app/knowledge/$slug'
-      path: '/$slug'
+      path: '/knowledge/$slug'
       fullPath: '/knowledge/$slug'
       preLoaderRoute: typeof AppKnowledgeSlugRouteImport
-      parentRoute: typeof AppKnowledgeRoute
+      parentRoute: typeof AppRoute
+    }
+    '/_app/organizations/': {
+      id: '/_app/organizations/'
+      path: '/organizations'
+      fullPath: '/organizations/'
+      preLoaderRoute: typeof AppOrganizationsIndexRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/organizations/$id': {
       id: '/_app/organizations/$id'
-      path: '/$id'
+      path: '/organizations/$id'
       fullPath: '/organizations/$id'
       preLoaderRoute: typeof AppOrganizationsIdRouteImport
-      parentRoute: typeof AppOrganizationsRoute
+      parentRoute: typeof AppRoute
     }
     '/api/public/assistant': {
       id: '/api/public/assistant'
@@ -982,90 +982,52 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AppClientsRouteChildren {
-  AppClientsIdRoute: typeof AppClientsIdRoute
-}
-
-const AppClientsRouteChildren: AppClientsRouteChildren = {
-  AppClientsIdRoute: AppClientsIdRoute,
-}
-
-const AppClientsRouteWithChildren = AppClientsRoute._addFileChildren(
-  AppClientsRouteChildren,
-)
-
-interface AppJobsRouteChildren {
-  AppJobsIdRoute: typeof AppJobsIdRoute
-}
-
-const AppJobsRouteChildren: AppJobsRouteChildren = {
-  AppJobsIdRoute: AppJobsIdRoute,
-}
-
-const AppJobsRouteWithChildren =
-  AppJobsRoute._addFileChildren(AppJobsRouteChildren)
-
-interface AppKnowledgeRouteChildren {
-  AppKnowledgeSlugRoute: typeof AppKnowledgeSlugRoute
-}
-
-const AppKnowledgeRouteChildren: AppKnowledgeRouteChildren = {
-  AppKnowledgeSlugRoute: AppKnowledgeSlugRoute,
-}
-
-const AppKnowledgeRouteWithChildren = AppKnowledgeRoute._addFileChildren(
-  AppKnowledgeRouteChildren,
-)
-
-interface AppOrganizationsRouteChildren {
-  AppOrganizationsIdRoute: typeof AppOrganizationsIdRoute
-}
-
-const AppOrganizationsRouteChildren: AppOrganizationsRouteChildren = {
-  AppOrganizationsIdRoute: AppOrganizationsIdRoute,
-}
-
-const AppOrganizationsRouteWithChildren =
-  AppOrganizationsRoute._addFileChildren(AppOrganizationsRouteChildren)
-
 interface AppRouteChildren {
   AppActivityRoute: typeof AppActivityRoute
-  AppClientsRoute: typeof AppClientsRouteWithChildren
   AppDashboardRoute: typeof AppDashboardRoute
   AppEquipmentRoute: typeof AppEquipmentRoute
   AppFinancialsRoute: typeof AppFinancialsRoute
   AppInventoryRoute: typeof AppInventoryRoute
   AppInvitationsRoute: typeof AppInvitationsRoute
-  AppJobsRoute: typeof AppJobsRouteWithChildren
-  AppKnowledgeRoute: typeof AppKnowledgeRouteWithChildren
   AppNotificationsRoute: typeof AppNotificationsRoute
   AppOrdersRoute: typeof AppOrdersRoute
-  AppOrganizationsRoute: typeof AppOrganizationsRouteWithChildren
   AppPermissionsRoute: typeof AppPermissionsRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppTeamRoute: typeof AppTeamRoute
   AppClientTicketsIdRoute: typeof AppClientTicketsIdRoute
+  AppClientsIdRoute: typeof AppClientsIdRoute
+  AppJobsIdRoute: typeof AppJobsIdRoute
+  AppKnowledgeSlugRoute: typeof AppKnowledgeSlugRoute
+  AppOrganizationsIdRoute: typeof AppOrganizationsIdRoute
   AppClientTicketsIndexRoute: typeof AppClientTicketsIndexRoute
+  AppClientsIndexRoute: typeof AppClientsIndexRoute
+  AppJobsIndexRoute: typeof AppJobsIndexRoute
+  AppKnowledgeIndexRoute: typeof AppKnowledgeIndexRoute
+  AppOrganizationsIndexRoute: typeof AppOrganizationsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppActivityRoute: AppActivityRoute,
-  AppClientsRoute: AppClientsRouteWithChildren,
   AppDashboardRoute: AppDashboardRoute,
   AppEquipmentRoute: AppEquipmentRoute,
   AppFinancialsRoute: AppFinancialsRoute,
   AppInventoryRoute: AppInventoryRoute,
   AppInvitationsRoute: AppInvitationsRoute,
-  AppJobsRoute: AppJobsRouteWithChildren,
-  AppKnowledgeRoute: AppKnowledgeRouteWithChildren,
   AppNotificationsRoute: AppNotificationsRoute,
   AppOrdersRoute: AppOrdersRoute,
-  AppOrganizationsRoute: AppOrganizationsRouteWithChildren,
   AppPermissionsRoute: AppPermissionsRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppTeamRoute: AppTeamRoute,
   AppClientTicketsIdRoute: AppClientTicketsIdRoute,
+  AppClientsIdRoute: AppClientsIdRoute,
+  AppJobsIdRoute: AppJobsIdRoute,
+  AppKnowledgeSlugRoute: AppKnowledgeSlugRoute,
+  AppOrganizationsIdRoute: AppOrganizationsIdRoute,
   AppClientTicketsIndexRoute: AppClientTicketsIndexRoute,
+  AppClientsIndexRoute: AppClientsIndexRoute,
+  AppJobsIndexRoute: AppJobsIndexRoute,
+  AppKnowledgeIndexRoute: AppKnowledgeIndexRoute,
+  AppOrganizationsIndexRoute: AppOrganizationsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

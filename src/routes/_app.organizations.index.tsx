@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/live/FormDialog";
 import { Pill } from "@/components/live/LiveBlock";
 
-export const Route = createFileRoute("/_app/organizations")({
+export const Route = createFileRoute("/_app/organizations/")({
   head: () => pageMeta("Organizations — Spruceland IQ", "Platform-wide organization management for Super Admin."),
   component: OrganizationsPage,
 });

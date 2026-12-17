@@ -75,8 +75,8 @@ function MonthlyBars({ rows }: { rows: { month: string; currency: string; total:
       <h3 className="mb-1 text-xs font-semibold">Invoiced per month ({currency})</h3>
       <div className="flex h-32 items-end gap-1" role="img" aria-label={`Monthly invoiced sales in ${currency}`}>
         {data.map((r) => (
-          <div key={r.month} className="flex flex-1 flex-col items-center gap-0.5" title={`${r.month}: ${formatMoney(Number(r.total), currency)}`}>
-            <div className="w-full rounded-t bg-primary/70" style={{ height: `${Math.max(Number(r.total) / max * 100, 1)}%` }} />
+          <div key={r.month} className="flex h-full max-w-16 flex-1 flex-col items-center justify-end gap-0.5" title={`${r.month}: ${formatMoney(Number(r.total), currency)}`}>
+            <div className="flex w-full flex-1 items-end"><div className="w-full rounded-t bg-primary/70" style={{ height: `${Math.max(Number(r.total) / max * 100, 1)}%` }} /></div>
             <span className="text-[9px] text-muted-foreground">{r.month.slice(5)}</span>
           </div>))}
       </div>

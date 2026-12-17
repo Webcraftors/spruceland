@@ -273,3 +273,18 @@ Detail and evidence: [10-financials.md](backend-implementation/10-financials.md)
 - **Tested:** stub-tested SQL run of 0013–0017 + 0019 (all passed); unit tests incl. scheduled run (one failing
   connection doesn't stop the others; no Sage secrets → recorded failure, nothing sent); type check; build.
 - **To switch on later:** apply 0019, then add an hourly cron job for the route in Lovable Cloud.
+
+## Update — December 17, 2026 (click-through check with made-up data)
+- **Tested (mocked-network, NOT live):** `scripts/e2e/mocked-walkthrough.cjs` drives the staff console in Chromium
+  with every Supabase call answered by made-up fixtures. 18/18 steps pass with no page or console errors:
+  financials overview, quotations (list + New quotation dialog), invoices (list + detail), payments, reports,
+  Sage tab (automatic run shown, settings dialog has "Automatic sync"), finance settings, Settings (assistant),
+  Equipment & ZMA (Photos & documents dialog, Create service job dialog), Client 360 → Portal tab, job detail,
+  knowledge article, assistant panel (mocked answer). This proves the screens load and open; it proves nothing
+  about the database functions, which still wait for the database.
+- **Bugs found and fixed:**
+  - Client 360, job detail, organization detail and knowledge article pages never opened: the list pages were
+    parent routes without an outlet, so `/clients/<id>` etc. showed the list again. List routes moved to
+    `*.index.tsx` so detail pages render.
+  - Financial overview "Invoiced per month" bars rendered at zero height; fixed.
+  - Quotation/invoice list: Total and Status columns ran together; spaced.

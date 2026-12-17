@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { FormDialog } from "@/components/live/FormDialog";
 import { listKnowledgeArticles, saveKnowledgeArticle, isMissingFunction, type KnowledgeSummary } from "@/lib/live/org-admin";
 
-export const Route = createFileRoute("/_app/knowledge")({
+export const Route = createFileRoute("/_app/knowledge/")({
   head: () => pageMeta("Knowledge — Spruceland IQ", "Calibration procedures, indicator manuals and SOPs for STGL staff."),
   component: KnowledgePage,
 });

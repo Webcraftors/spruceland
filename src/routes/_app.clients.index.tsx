@@ -8,7 +8,7 @@ import { Pill } from "@/components/live/LiveBlock";
 import { supabase } from "@/integrations/supabase/client";
 import { readPortalAccess, clientOrganizations, type PortalOrganization } from "@/lib/portal-access";
 
-export const Route = createFileRoute("/_app/clients")({
+export const Route = createFileRoute("/_app/clients/")({
   head: () => pageMeta("Clients — Spruceland IQ", "Client organizations and assigned service locations."),
   component: ClientsPage,
 });

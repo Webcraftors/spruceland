@@ -81,7 +81,7 @@ export function SalesDocuments({ organizationId, kind, permissions }: { organiza
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
-            <thead className="text-left text-muted-foreground"><tr><th className="py-1">Number</th><th>Client</th><th>Date</th><th>{kind === "quote" ? "Valid until" : "Due"}</th><th className="text-right">Total</th>{kind === "invoice" && <th className="text-right">Balance</th>}<th>Status</th></tr></thead>
+            <thead className="text-left text-muted-foreground"><tr><th className="py-1">Number</th><th>Client</th><th>Date</th><th>{kind === "quote" ? "Valid until" : "Due"}</th><th className="text-right">Total</th>{kind === "invoice" && <th className="text-right">Balance</th>}<th className="pl-3">Status</th></tr></thead>
             <tbody>{rows.map((d) => (
               <tr key={d.id} className="cursor-pointer border-t hover:bg-muted/40" onClick={() => setOpenId(d.id)}>
                 <td className="py-1.5 font-medium">{d.number ?? <span className="text-muted-foreground">Draft r{d.revision}</span>}{d.document_type === "proforma" && <span className="ml-1 text-[10px] text-muted-foreground">pro-forma</span>}</td>
@@ -90,7 +90,7 @@ export function SalesDocuments({ organizationId, kind, permissions }: { organiza
                 <td>{fmtDate(kind === "quote" ? d.expiry_date : d.due_date)}</td>
                 <td className="text-right tabular-nums">{formatMoney(Number(d.total), d.currency)}</td>
                 {kind === "invoice" && <td className="text-right tabular-nums">{d.balance_due == null ? "—" : formatMoney(Number(d.balance_due), d.currency)}</td>}
-                <td><StatusPill doc={d} /></td>
+                <td className="pl-3"><StatusPill doc={d} /></td>
               </tr>))}
             </tbody>
           </table>

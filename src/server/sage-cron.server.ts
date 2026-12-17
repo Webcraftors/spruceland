@@ -1,4 +1,5 @@
-import { pushBatch, pullReceipts, sageFetcher, sageEnv, type SyncStore } from "@/server/sage.server";
+import { pushBatch, pullReceipts, pushPurchasingBatch, pullPurchasing, sageFetcher, sageEnv, type SyncStore, type PurchasingStore } from "@/server/sage.server";
+import type { PurchasingItem } from "@/lib/integrations/sage-purchasing";
 import type { PendingItem, SageSettings } from "@/lib/integrations/sage-za";
 
 /**
@@ -46,7 +47,20 @@ export async function runScheduledSageSync(rpcOverride?: Rpc, fetchImpl: typeof 
         if (!batch.more || batch.results.every((r) => !r.ok)) break;
       }
       const pulled = conn.settings.sync?.payments_in === "pull" ? await pullReceipts(store, sage, conn) : undefined;
-      await must("cron_integration_finish", { p_connection_id: conn.id, p_ok: true, p_summary: { sent, failed, ...(pulled ? { pulled } : {}) } });
+      // Money out (0020): send waiting suppliers / supplier payments, then refresh the Sage landing area.
+      const pstore: PurchasingStore = {
+        pending: async (limit) => (await must("cron_purchasing_pending", { p_connection_id: conn.id, p_limit: limit })) as PurchasingItem[],
+        record: (item, ok, externalId, message) => must("cron_purchasing_result", { p_connection_id: conn.id, p_entity_type: item.entity_type, p_local_id: item.local_id, p_ok: ok, p_external_id: externalId ?? null, p_message: message }),
+        land: async (entity, rows) => (await must("cron_store_sage_records", { p_connection_id: conn.id, p_entity_type: entity, p_rows: rows })) as { seen: number; new: number },
+      };
+      for (let i = 0; i < MAX_BATCHES; i++) {
+        const batch = await pushPurchasingBatch(pstore, sage, conn.settings, 50);
+        sent += batch.results.filter((r) => r.ok).length;
+        failed += batch.results.filter((r) => !r.ok).length;
+        if (!batch.more || batch.results.every((r) => !r.ok)) break;
+      }
+      const purchasing = conn.settings.purchasing?.pull === "off" ? undefined : await pullPurchasing(pstore, sage);
+      await must("cron_integration_finish", { p_connection_id: conn.id, p_ok: true, p_summary: { sent, failed, ...(pulled ? { pulled } : {}), ...(purchasing ? { purchasing } : {}) } });
       summary.push({ id: conn.id, ok: true, sent, failed, pulled });
     } catch (e) {
       const error = e instanceof Error ? e.message : "Automatic sync failed";

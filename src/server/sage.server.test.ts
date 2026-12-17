@@ -22,6 +22,9 @@ function db(fn: string, args: Record<string, unknown>): unknown {
     case "integration_record_result": return { ok: args["p_ok"] };
     case "integration_record_pulled_receipt": return { status: args["p_external_id"] === "R-old" ? "duplicate" : "created" };
     case "integration_log_test": return { ok: args["p_ok"] };
+    case "integration_purchasing_pending": return args["p_limit"] === 1 ? [] : [{ entity_type: "supplier", local_id: "00000000-0000-0000-0000-0000000000d1", payload: { name: "Avery Parts" } }];
+    case "integration_purchasing_result": return { ok: args["p_ok"] };
+    case "integration_store_sage_records": return { seen: (args["p_rows"] as unknown[]).length, new: 0 };
     default: return null;
   }
 }
@@ -60,6 +63,19 @@ describe("handleSage", () => {
     const recorded = calls.filter((c) => c.fn === "integration_record_result").map((c) => [c.args["p_entity_type"], c.args["p_ok"], c.args["p_external_id"]]);
     expect(recorded).toEqual([["customer", true, "901"], ["invoice", false, null]]);
     expect(body.results[1]!.message).toMatch(/^Not sent: Tax code ZERO/);
+  });
+
+  it("sends suppliers and lands Sage suppliers and supplier invoices (money out)", async () => {
+    const { handleSage } = await import("@/server/sage.server");
+    sageReply = (url) => ({ status: 200, body: url.includes("Supplier/Save") ? { ID: 501 } : url.includes("SupplierInvoice/Get") ? { Results: [{ ID: 9001, SupplierId: 501, Total: 10 }] } : { Results: [{ ID: 501, Name: "Avery", Balance: 10 }] } });
+    const push = await (await handleSage(post({ op: "purchases_push", organizationId: ORG, connectionId: CONN }), fakeFetch)).json() as { results: { ok: boolean }[] };
+    expect(push.results).toEqual([expect.objectContaining({ entity_type: "supplier", ok: true, external_id: "501" })]);
+    expect(sageCalls[0]!.url).toContain("/Supplier/Save?");
+    const pull = await (await handleSage(post({ op: "purchases_pull", organizationId: ORG, connectionId: CONN }), fakeFetch)).json() as { pulled: Record<string, { seen: number }> };
+    expect(pull.pulled).toMatchObject({ supplier: { seen: 1 }, supplier_invoice: { seen: 1 } });
+    expect(calls.filter((c) => c.fn === "integration_store_sage_records").map((c) => c.args["p_entity_type"])).toEqual(["supplier", "supplier_invoice"]);
+    connection = { ...connection, settings: { ...(connection["settings"] as object), purchasing: { pull: "off" } } };
+    expect((await handleSage(post({ op: "purchases_pull", organizationId: ORG, connectionId: CONN }), fakeFetch)).status).toBe(400);
   });
 
   it("records Sage's own rejection message", async () => {

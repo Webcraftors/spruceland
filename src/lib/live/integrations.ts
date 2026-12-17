@@ -35,7 +35,7 @@ export const exportRows = (organizationId: string, entity: "customers" | "invoic
   call<Row[]>("integration_export_rows", { ...org(organizationId), p_entity: entity, p_from: from, p_to: to });
 
 /** Runs a Sage Business Cloud operation on the server as the signed-in user. */
-export async function runSage<T = Row>(op: "test" | "push" | "pull" | "customers", organizationId: string, connectionId: string): Promise<T> {
+export async function runSage<T = Row>(op: "test" | "push" | "pull" | "customers" | "purchases_push" | "purchases_pull", organizationId: string, connectionId: string): Promise<T> {
   const { supabase } = await import("@/integrations/supabase/client");
   const { data } = await supabase.auth.getSession();
   if (!data.session) throw new Error("Please sign in again.");

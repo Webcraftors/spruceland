@@ -8,6 +8,11 @@ card); Client 360 → Portal setup/activation screen (shape-driven read; save pa
 push for every client company. No migration. Not tested live. Occurrence closure on job completion stays held
 (CAL-D5-C3 and undocumented `record_equipment_service` details).
 
+## Checkpoint — December 17, 2026 (purchasing and expenses, database still paused)
+Suppliers, purchase orders, supplier bills/payments, aged creditors, expense claims and Sage supplier landing/compare
+installed in code with committed, unapplied migration 0020; details in [14-purchasing.md](14-purchasing.md).
+Tested: stub-tested SQL, unit suite 145/145, mocked-network click-through, type check, build. Not tested live.
+
 ## Checkpoint — December 17, 2026 (Phase 6, partly)
 Scannable ZRA QR on printed documents; the assistant points staff to Sage and to template-from-sample. The ZRA VSDC
 connector is **blocked** on ZRA's official VSDC API specification (not guessed). No new migration.

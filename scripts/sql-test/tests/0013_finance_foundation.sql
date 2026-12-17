@@ -18,7 +18,7 @@ SELECT pg_temp.check(public.format_document_number('{PREFIX}{YY}{MM}/{SEQ}','QT'
 SELECT pg_temp.check(public.format_document_number('{PREFIX}-{SEQ:3}','CN',12345,DATE '2026-01-01') = 'CN-12345','padding never truncates');
 
 -- defaults seeded for STGL
-SELECT pg_temp.check((SELECT count(*) FROM public.document_sequences WHERE organization_id='00000000-0000-0000-0000-00000000a001') = 6,'six sequences seeded');
+SELECT pg_temp.check((SELECT count(*) FROM public.document_sequences WHERE organization_id='00000000-0000-0000-0000-00000000a001' AND document_type IN ('quote','proforma','invoice','credit_note','debit_note','receipt')) = 6,'six sequences seeded');
 SELECT pg_temp.check((SELECT vat_registered FROM public.finance_settings WHERE organization_id='00000000-0000-0000-0000-00000000a001') = false,'VAT starts off');
 SELECT pg_temp.check(EXISTS(SELECT 1 FROM public.roles WHERE name='Accountant'),'Accountant role created');
 

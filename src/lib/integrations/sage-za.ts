@@ -28,6 +28,8 @@ export interface SageSettings {
   payment_method?: number;
   /** Scheduled sync (migration 0019); manual buttons always work. */
   auto_sync?: "off" | "hourly" | "every_6_hours" | "daily";
+  /** Money out (migration 0020), saved with save_purchasing_sync_settings. */
+  purchasing?: { suppliers?: "push" | "off"; supplier_payments?: "push" | "off"; pull?: "on" | "off" };
   sync?: Partial<Record<"customers" | "items" | "invoices" | "credit_notes" | "payments_out", "push" | "off">> & { payments_in?: "pull" | "off" };
 }
 

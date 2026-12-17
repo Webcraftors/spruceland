@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { SagePurchasing } from "@/components/finance/SagePurchasing";
 import { SetupNotice } from "@/components/finance/FinanceSettings";
 import { downloadCsv } from "@/lib/finance/csv";
 import type { SageSettings } from "@/lib/integrations/sage-za";
@@ -61,7 +62,7 @@ export function SageIntegration({ organizationId, permissions = [] }: { organiza
 function ConnectionCard({ organizationId, conn, canManage, onEdit, onChanged }: { organizationId: string; conn: IntegrationConnection; canManage: boolean; onEdit: () => void; onChanged: () => void }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
-  const [view, setView] = useState<"pending" | "log" | "failures" | "links">("pending");
+  const [view, setView] = useState<"pending" | "log" | "failures" | "links" | "purchases">("pending");
   const cloud = conn.provider === "sage_business_cloud";
 
   const run = (label: string, fn: () => Promise<unknown>) => async () => {
@@ -117,15 +118,16 @@ function ConnectionCard({ organizationId, conn, canManage, onEdit, onChanged }: 
         </div>
       )}
       <div className="flex flex-wrap gap-1 text-xs">
-        {(["pending", "log", "failures", "links"] as const).map((v) => (
+        {(cloud ? (["pending", "log", "failures", "links", "purchases"] as const) : (["pending", "log", "failures", "links"] as const)).map((v) => (
           <button key={v} onClick={() => setView(v)} className={`rounded-full px-3 py-1 ${view === v ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
-            {{ pending: "Waiting to send", log: "Sync log", failures: "Failures", links: "Client links" }[v]}
+            {{ pending: "Waiting to send", log: "Sync log", failures: "Failures", links: "Client links", purchases: "Suppliers & bills" }[v]}
           </button>
         ))}
       </div>
       {view === "pending" && <PendingList organizationId={organizationId} conn={conn} />}
       {(view === "log" || view === "failures") && <LogList organizationId={organizationId} conn={conn} onlyFailures={view === "failures"} />}
       {view === "links" && <ClientLinks organizationId={organizationId} conn={conn} canManage={canManage} />}
+      {view === "purchases" && cloud && <SagePurchasing organizationId={organizationId} conn={conn} canManage={canManage} />}
     </div>
   );
 }

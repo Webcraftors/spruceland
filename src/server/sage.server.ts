@@ -4,6 +4,7 @@ import {
   sageRequestFor, sageIdFrom, sageErrorMessage, sageResults, receiptFrom, sageUrl, basicAuth, SageMappingError,
   type SageSettings, type PendingItem, type SageCall, type PulledReceipt,
 } from "@/lib/integrations/sage-za";
+import { sagePurchasingRequest, supplierFromSage, supplierInvoiceFromSage, type PurchasingItem, type LandedRow } from "@/lib/integrations/sage-purchasing";
 
 /**
  * POST /api/public/sage — Sage Business Cloud Accounting sync, run by a signed-in finance user.
@@ -14,9 +15,11 @@ import {
  *   op "push"      — send pending customers, invoices, credit notes and receipts (one batch)
  *   op "pull"      — bring in receipts captured in Sage (once each, unallocated)
  *   op "customers" — list Sage customers so a client can be linked by hand (read-only)
+ *   op "purchases_push" — send waiting suppliers (and supplier payments, when switched on) (0020)
+ *   op "purchases_pull" — read Sage suppliers and supplier invoices into the landing area (0020)
  */
 const Input = z.object({
-  op: z.enum(["test", "push", "pull", "customers"]),
+  op: z.enum(["test", "push", "pull", "customers", "purchases_push", "purchases_pull"]),
   organizationId: z.guid(),
   connectionId: z.guid(),
   limit: z.number().int().min(1).max(100).optional(),
@@ -78,6 +81,51 @@ export async function pullReceipts(store: SyncStore, sage: SageFetch, conn: { se
     if (rows.length < 100) break;
   }
   return counts;
+}
+
+/** Money out (migration 0020): where purchasing push/pull read and record. */
+export interface PurchasingStore {
+  pending: (limit: number) => Promise<PurchasingItem[]>;
+  record: (item: PurchasingItem, ok: boolean, externalId: string | undefined, message: string) => Promise<unknown>;
+  land: (entity: "supplier" | "supplier_invoice", rows: LandedRow[]) => Promise<{ seen: number; new: number }>;
+}
+
+export async function pushPurchasingBatch(store: PurchasingStore, sage: SageFetch, settings: SageSettings, limit: number): Promise<PushResult> {
+  const results: PushResult["results"] = [];
+  for (const item of await store.pending(limit)) {
+    let externalId: string | undefined, message: string, ok = false;
+    try {
+      externalId = sageIdFrom(await sage(sagePurchasingRequest(item, settings)));
+      ok = true; message = "Created in Sage";
+    } catch (e) {
+      message = e instanceof SageMappingError ? `Not sent: ${e.message}` : e instanceof Error ? e.message : "Sage did not accept it";
+    }
+    await store.record(item, ok, externalId, message);
+    results.push({ entity_type: item.entity_type, local_id: item.local_id, ok, external_id: externalId, message });
+  }
+  return { results, more: (await store.pending(1)).length > 0 };
+}
+
+/** Reads every Sage supplier and supplier invoice (up to MAX_PAGES pages each) into the landing area. */
+export async function pullPurchasing(store: PurchasingStore, sage: SageFetch) {
+  const out: Record<"supplier" | "supplier_invoice", { seen: number; new: number; skipped: number }> = {
+    supplier: { seen: 0, new: 0, skipped: 0 }, supplier_invoice: { seen: 0, new: 0, skipped: 0 },
+  };
+  const sources = [["supplier", "Supplier/Get", supplierFromSage], ["supplier_invoice", "SupplierInvoice/Get", supplierInvoiceFromSage]] as const;
+  for (const [entity, path, map] of sources) {
+    for (let page = 0; page < MAX_PAGES; page++) {
+      // Same $skip paging as Customer/Get (unconfirmed against STGL's company; a rejection fails loudly).
+      const rows = sageResults(await sage({ method: "GET", path, query: { $skip: String(page * 100) } }));
+      const landed = rows.map((r) => map(r)).filter((r): r is LandedRow => r !== null);
+      out[entity].skipped += rows.length - landed.length;
+      if (landed.length) {
+        const r = await store.land(entity, landed);
+        out[entity].seen += r.seen; out[entity].new += r.new;
+      }
+      if (rows.length < 100) break;
+    }
+  }
+  return out;
 }
 
 export function sageEnv() {
@@ -152,6 +200,17 @@ export async function handleSage(request: Request, fetchImpl: typeof fetch = fet
         if (rows.length < 100) break;
       }
       return json({ customers: out });
+    }
+
+    if (input.op === "purchases_push" || input.op === "purchases_pull") {
+      const pstore: PurchasingStore = {
+        pending: async (limit) => (await must("integration_purchasing_pending", { ...base, p_limit: limit })) as PurchasingItem[],
+        record: (item, ok, externalId, message) => must("integration_purchasing_result", { ...base, p_entity_type: item.entity_type, p_local_id: item.local_id, p_ok: ok, p_external_id: externalId ?? null, p_message: message }),
+        land: async (entity, rows) => (await must("integration_store_sage_records", { ...base, p_entity_type: entity, p_rows: rows })) as { seen: number; new: number },
+      };
+      if (input.op === "purchases_push") return json(await pushPurchasingBatch(pstore, sage, conn.settings, input.limit ?? 25));
+      if (conn.settings.purchasing?.pull === "off") return json({ error: "Pulling suppliers from Sage is switched off for this connection." }, 400);
+      return json({ pulled: await pullPurchasing(pstore, sage) });
     }
 
     const store: SyncStore = {

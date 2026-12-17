@@ -288,3 +288,14 @@ Detail and evidence: [10-financials.md](backend-implementation/10-financials.md)
     `*.index.tsx` so detail pages render.
   - Financial overview "Invoiced per month" bars rendered at zero height; fixed.
   - Quotation/invoice list: Total and Status columns ran together; spaced.
+
+## Update — December 17, 2026 (suppliers, purchase orders, expenses)
+- **Installed:** suppliers, purchase orders with goods received (updates stock), supplier bills and payments, aged
+  creditors, expense claims with receipt photo and approval, and a Sage landing area that reads Sage suppliers and
+  supplier invoices and compares them with the app. Migration `0020_purchasing_and_expenses.sql` committed,
+  **not applied**. Record: [14-purchasing.md](backend-implementation/14-purchasing.md).
+- **Tested:** stub-tested SQL 0013–0017, 0019, 0020 (all passed); unit suite 145/145 (mocked network); mocked-network
+  click-through 26/26 incl. 8 money-out steps; type check; build. Fixed: Sage comparison columns ran together.
+- **Pending:** live database and real Sage; Sage supplier invoice field names unconfirmed (read defensively,
+  never pushed); supplier payments to Sage off by default; `expense-receipts` bucket + policies to create;
+  supplier bill attachments not wired; mileage claims need the rate per km.

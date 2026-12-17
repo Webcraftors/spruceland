@@ -20,6 +20,7 @@ import { Route as SuperAdminRouteImport } from './routes/super-admin'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppEquipmentRouteImport } from './routes/_app.equipment'
+import { Route as AppExpensesRouteImport } from './routes/_app.expenses'
 import { Route as AppFinancialsRouteImport } from './routes/_app.financials'
 import { Route as AppInventoryRouteImport } from './routes/_app.inventory'
 import { Route as AppInvitationsRouteImport } from './routes/_app.invitations'
@@ -111,6 +112,11 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
 const AppEquipmentRoute = AppEquipmentRouteImport.update({
   id: '/equipment',
   path: '/equipment',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppExpensesRoute = AppExpensesRouteImport.update({
+  id: '/expenses',
+  path: '/expenses',
   getParentRoute: () => AppRoute,
 } as any)
 const AppFinancialsRoute = AppFinancialsRouteImport.update({
@@ -318,6 +324,7 @@ export interface FileRoutesByFullPath {
   '/activity': typeof AppActivityRoute
   '/dashboard': typeof AppDashboardRoute
   '/equipment': typeof AppEquipmentRoute
+  '/expenses': typeof AppExpensesRoute
   '/financials': typeof AppFinancialsRoute
   '/inventory': typeof AppInventoryRoute
   '/invitations': typeof AppInvitationsRoute
@@ -368,6 +375,7 @@ export interface FileRoutesByTo {
   '/activity': typeof AppActivityRoute
   '/dashboard': typeof AppDashboardRoute
   '/equipment': typeof AppEquipmentRoute
+  '/expenses': typeof AppExpensesRoute
   '/financials': typeof AppFinancialsRoute
   '/inventory': typeof AppInventoryRoute
   '/invitations': typeof AppInvitationsRoute
@@ -419,6 +427,7 @@ export interface FileRoutesById {
   '/_app/activity': typeof AppActivityRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/equipment': typeof AppEquipmentRoute
+  '/_app/expenses': typeof AppExpensesRoute
   '/_app/financials': typeof AppFinancialsRoute
   '/_app/inventory': typeof AppInventoryRoute
   '/_app/invitations': typeof AppInvitationsRoute
@@ -471,6 +480,7 @@ export interface FileRouteTypes {
     | '/activity'
     | '/dashboard'
     | '/equipment'
+    | '/expenses'
     | '/financials'
     | '/inventory'
     | '/invitations'
@@ -521,6 +531,7 @@ export interface FileRouteTypes {
     | '/activity'
     | '/dashboard'
     | '/equipment'
+    | '/expenses'
     | '/financials'
     | '/inventory'
     | '/invitations'
@@ -571,6 +582,7 @@ export interface FileRouteTypes {
     | '/_app/activity'
     | '/_app/dashboard'
     | '/_app/equipment'
+    | '/_app/expenses'
     | '/_app/financials'
     | '/_app/inventory'
     | '/_app/invitations'
@@ -711,6 +723,13 @@ declare module '@tanstack/react-router' {
       path: '/equipment'
       fullPath: '/equipment'
       preLoaderRoute: typeof AppEquipmentRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/expenses': {
+      id: '/_app/expenses'
+      path: '/expenses'
+      fullPath: '/expenses'
+      preLoaderRoute: typeof AppExpensesRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/financials': {
@@ -986,6 +1005,7 @@ interface AppRouteChildren {
   AppActivityRoute: typeof AppActivityRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppEquipmentRoute: typeof AppEquipmentRoute
+  AppExpensesRoute: typeof AppExpensesRoute
   AppFinancialsRoute: typeof AppFinancialsRoute
   AppInventoryRoute: typeof AppInventoryRoute
   AppInvitationsRoute: typeof AppInvitationsRoute
@@ -1010,6 +1030,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppActivityRoute: AppActivityRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppEquipmentRoute: AppEquipmentRoute,
+  AppExpensesRoute: AppExpensesRoute,
   AppFinancialsRoute: AppFinancialsRoute,
   AppInventoryRoute: AppInventoryRoute,
   AppInvitationsRoute: AppInvitationsRoute,

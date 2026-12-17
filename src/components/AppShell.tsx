@@ -3,7 +3,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Ticket, LayoutDashboard, Briefcase, Users2, Package, ShoppingCart,
-  DollarSign, HardHat, BookOpen, Bell, Settings, Shield, LogOut, Menu, Search, MapPin, Sun, Moon, MoreHorizontal,
+  DollarSign, Receipt, HardHat, BookOpen, Bell, Settings, Shield, LogOut, Menu, Search, MapPin, Sun, Moon, MoreHorizontal,
   Activity, PanelLeftClose, PanelLeftOpen,
   Scale, UserPlus, Building2,
 } from "lucide-react";
@@ -37,6 +37,7 @@ const NAV: { to: string; label: string; icon: any; module: Module }[] = [
   { to: "/inventory",     label: "Inventory",     icon: Package,         module: "inventory" },
   { to: "/orders",        label: "Orders",        icon: ShoppingCart,    module: "orders" },
   { to: "/financials",    label: "Financials",    icon: DollarSign,      module: "financials" },
+  { to: "/expenses",      label: "Expenses",      icon: Receipt,         module: "expenses" },
   { to: "/team",          label: "Team",          icon: HardHat,         module: "team" },
   { to: "/knowledge",     label: "Knowledge",     icon: BookOpen,        module: "knowledge" },
   { to: "/activity",      label: "Activity",      icon: Activity,        module: "activity" },

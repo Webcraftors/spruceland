@@ -74,6 +74,22 @@ const fixtures = {
   list_equipment_documents: [{ id: "d1", equipment_id: EQ, document_type: "photo", title: "Front view", file_name: "front.jpg", object_key: `${ORG}/${EQ}/1-front.jpg`, mime_type: "image/jpeg", size_bytes: 1000, created_at: now, status: "active" }],
   get_job: { id: "job1", reference: "JOB-0011", status: "in_progress", job_type: "maintenance", description: "Quarterly service", priority: "normal", client_name: "Made-up Client Ltd", site_name: "Lusaka store", technician_name: "Made-up Tech", events: [] },
   get_knowledge_article: { id: "k1", slug: "some-article", title: "Calibrating a platform scale", summary: "Steps", category: "how-to", status: "published", updated_at: now, body: "1. Zero the scale.", can_manage: true, attachments: [], revisions: [], corrections: [] },
+  // ---- money out (0020) ----
+  get_my_purchasing_permissions: ["finance.purchases.manage", "finance.expenses.approve", "expenses.submit"],
+  list_suppliers: [{ id: "s1", name: "Avery Parts Ltd", tpin: "2000000001", email: "sales@avery.test", phone: null, contact_name: "Ben", address: null, currency: "ZMW", payment_term_days: 30, notes: null, status: "active", created_via: "app", outstanding: 4000, open_bills: 1, open_orders: 1 }],
+  list_purchase_orders: [{ id: "po1", number: "PO-2026-0001", supplier_id: "s1", supplier_name: "Avery Parts Ltd", status: "part_received", order_date: today, expected_date: today, currency: "ZMW", reference: "Stock top-up", notes: null, delivery_address: null, subtotal: 5350, tax_total: 800, total: 6150, status_reason: null, created_by_name: "Test Owner", billed: 6150 }],
+  get_purchase_order: { id: "po1", number: "PO-2026-0001", supplier_id: "s1", supplier_name: "Avery Parts Ltd", status: "part_received", order_date: today, expected_date: today, currency: "ZMW", reference: "Stock top-up", notes: null, delivery_address: null, subtotal: 5350, tax_total: 800, total: 6150, status_reason: null, created_by_name: "Test Owner", billed: 6150,
+    lines: [{ id: "pl1", position: 1, description: "Load cell 500kg", product_id: "p1", product_name: "Load cell", quantity: 4, unit_cost: 1250, tax_rate: 16, line_net: 5000, line_tax: 800, line_total: 5800, received_quantity: 3 }, { id: "pl2", position: 2, description: "Courier", product_id: null, product_name: null, quantity: 1, unit_cost: 350, tax_rate: 0, line_net: 350, line_tax: 0, line_total: 350, received_quantity: 0 }],
+    receipts: [{ id: "gr1", line_id: "pl1", description: "Load cell 500kg", quantity: 3, delivery_note: "DN-88", received_at: now, received_by_name: "Test Owner" }], bills: [] },
+  list_supplier_bills: [{ id: "b1", supplier_id: "s1", supplier_name: "Avery Parts Ltd", purchase_order_id: "po1", po_number: "PO-2026-0001", supplier_reference: "AV-1001", bill_date: today, due_date: today, currency: "ZMW", subtotal: 5350, tax_total: 800, total: 6150, description: null, attachment_key: null, status: "open", void_reason: null, created_via: "app", amount_paid: 2150, balance_due: 4000, payment_state: "partially_paid" }],
+  list_supplier_payments: [{ id: "sp1", supplier_id: "s1", supplier_name: "Avery Parts Ltd", bill_id: "b1", bill_reference: "AV-1001", payment_number: "SP-2026-0001", payment_date: today, amount: 2150, currency: "ZMW", method_name: "Bank transfer", reference: "EFT 77", status: "recorded", void_reason: null, created_via: "app" }],
+  get_aged_creditors: { as_of: today, rows: [{ supplier_id: "s1", supplier_name: "Avery Parts Ltd", currency: "ZMW", current: 4000, days_1_30: 0, days_31_60: 0, days_61_90: 0, days_90_plus: 0, total: 4000, oldest_due_date: today }] },
+  list_expense_claims: [{ id: "e1", claim_number: "EXP-2026-0001", claimant_id: "t1", claimant_name: "Made-up Tech", expense_date: today, category: "Fuel", description: "Fuel to Ndola for breakdown", amount: 450, tax_amount: 62.07, currency: "ZMW", job_id: null, job_reference: null, supplier_name: "Puma Ndola", receipt_object_key: "org/t1/1-receipt.jpg", status: "submitted", decided_by_name: null, decided_at: null, decision_note: null, paid_at: null, paid_reference: null, is_mine: false, created_at: now }],
+  get_expense_categories: { categories: ["Fuel", "Travel", "Meals"], base_currency: "ZMW" },
+  list_inventory: [{ id: "p1", sku: "LC-1", name: "Load cell 500kg", cost_price: 1250 }],
+  get_sage_purchasing_comparison: { last_pulled: now,
+    suppliers: [{ external_id: "501", sage_name: "Avery Parts Ltd", sage_balance: 4000, supplier_id: "s1", supplier_name: "Avery Parts Ltd", local_outstanding: 4000, suggested_supplier_id: null, state: "matches" }, { external_id: "503", sage_name: "Lusaka Hardware", sage_balance: 1300, supplier_id: null, supplier_name: null, local_outstanding: null, suggested_supplier_id: null, state: "not_linked" }],
+    local_suppliers_not_in_sage: [], invoices: [{ external_id: "9002", document_number: "LH-77", date: today, due_date: today, sage_supplier_name: "Lusaka Hardware", sage_total: 1300, sage_amount_due: 1300, bill_id: null, bill_total: null, bill_balance: null, supplier_linked: false, state: "missing_here" }], local_bills_not_in_sage: [] },
   get_client_portal_configuration: { organization_id: CLIENT, configuration: { portal_enabled: false, welcome_message: "Hello" } },
 };
 
@@ -146,6 +162,24 @@ const results = [];
   await step("client 360 portal tab", async () => { await go(`/clients/${CLIENT}`); const t = page.getByRole("tab", { name: /portal/i }).first(); await t.click(); await see(/portal/i); });
   await step("job detail page opens (not the job list)", async () => { await go("/jobs/00000000-0000-4000-8000-0000000000j1".replace("j1", "11")); await page.waitForTimeout(1500); await see("Back to jobs"); await see("JOB-0011"); });
   await step("knowledge article page opens (not the list)", async () => { await go("/knowledge/some-article"); await see("Calibrating a platform scale"); });
+  await step("purchases: supplier bills", async () => { await go("/financials?tab=purchases"); await see("AV-1001"); await see("partially paid"); });
+  await step("purchases: pay bill dialog", async () => { await page.getByRole("button", { name: /^pay$/i }).first().click(); await page.getByRole("dialog").waitFor(); await see("Still owed"); await page.keyboard.press("Escape"); });
+  await step("purchases: purchase order detail + receive", async () => {
+    await page.getByRole("button", { name: "Purchase orders" }).click(); await see("PO-2026-0001");
+    await page.getByText("PO-2026-0001").first().click(); await see("DN-88");
+    await page.getByRole("button", { name: /receive goods/i }).click(); await see("still to come"); await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
+  });
+  await step("purchases: new purchase order dialog", async () => {
+    await page.getByRole("button", { name: /new purchase order/i }).click(); await see("Add line");
+    await page.getByRole("dialog").locator("select").nth(1).selectOption("p1"); await see("Total K 1,250.00"); await page.keyboard.press("Escape");
+  });
+  await step("purchases: suppliers and aged creditors", async () => {
+    await page.getByRole("button", { name: "Suppliers", exact: true }).click(); await see("2000000001");
+    await page.getByRole("button", { name: "Aged creditors" }).click(); await see("K 4,000.00");
+  });
+  await step("expense claims to approve", async () => { await go("/financials?tab=expenses"); await see("EXP-2026-0001"); await page.getByRole("button", { name: /^approve$/i }).waitFor(); });
+  await step("my expenses page + new claim dialog", async () => { await go("/expenses"); await see("Approve claims"); await page.getByRole("button", { name: /new claim/i }).click(); await see("Add receipt photo"); await page.keyboard.press("Escape"); });
+  await step("sage: suppliers & bills comparison", async () => { await go("/financials?tab=sage"); await page.getByRole("button", { name: "Suppliers & bills" }).click(); await see("Lusaka Hardware"); await see("not recorded here"); await see("link the supplier first"); });
   await step("assistant panel answers", async () => {
     await go("/dashboard");
     const btn = page.getByRole("button", { name: /assistant/i }).first(); await btn.click();

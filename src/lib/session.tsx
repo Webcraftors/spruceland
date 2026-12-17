@@ -23,14 +23,14 @@ export interface Session {
 export type Module =
   | "dashboard" | "jobs" | "clients" | "inventory" | "orders"
   | "financials" | "team" | "knowledge" | "notifications" | "settings" | "permissions" | "activity"
-  | "organizations";
+  | "organizations" | "expenses";
 
 export const PERMISSIONS: Record<Role, Module[]> = {
-  owner:         ["dashboard","jobs","clients","inventory","orders","financials","team","knowledge","notifications","settings","permissions","activity"],
-  administrator: ["dashboard","jobs","clients","inventory","orders","financials","team","knowledge","notifications","settings","permissions","activity"],
-  head_tech:     ["dashboard","jobs","clients","inventory","orders","team","knowledge","notifications","settings","activity"],
-  technician:    ["dashboard","jobs","clients","inventory","knowledge","notifications","settings"],
-  crm:           ["dashboard","clients","jobs","financials","notifications","settings","activity"],
+  owner:         ["dashboard","expenses","jobs","clients","inventory","orders","financials","team","knowledge","notifications","settings","permissions","activity"],
+  administrator: ["dashboard","expenses","jobs","clients","inventory","orders","financials","team","knowledge","notifications","settings","permissions","activity"],
+  head_tech:     ["dashboard","expenses","jobs","clients","inventory","orders","team","knowledge","notifications","settings","activity"],
+  technician:    ["dashboard","expenses","jobs","clients","inventory","knowledge","notifications","settings"],
+  crm:           ["dashboard","expenses","clients","jobs","financials","notifications","settings","activity"],
 };
 
 export function can(role: Role, m: Module) { return PERMISSIONS[role].includes(m); }

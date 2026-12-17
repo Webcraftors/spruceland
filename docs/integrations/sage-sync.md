@@ -12,6 +12,9 @@ against a real Sage company yet.
 | Receipts recorded here | app → Sage | Sent as customer receipts into the configured Sage bank account. |
 | Receipts captured in Sage | Sage → app | Become payments here (`created_via = 'sage'`), **unallocated**, once each. Clients not linked yet are logged, not created. |
 | Price items | Sage 50 / Pastel agent only, off by default | Business Cloud: link items by hand instead. |
+| Suppliers | app → Sage (Business Cloud) | Sent by "Send suppliers to Sage" and the automatic run. Existing Sage suppliers can be linked by hand. |
+| Supplier payments | app → Sage, **off by default** | Switch on under Sage → Suppliers & bills only if they are not also entered in Sage. |
+| Sage suppliers and supplier invoices | Sage → app (read and compare) | Stored as a copy, compared with suppliers/bills here; "Add here" / "Record here" only on a person's click. Supplier invoice field names not yet confirmed against Sage. |
 
 Rules: the app is master for documents it issued; Sage is master for receipts entered in Sage. Only records dated on
 or after the connection's "Sync records from" date move. Nothing is deleted in either system. Cancelling a document

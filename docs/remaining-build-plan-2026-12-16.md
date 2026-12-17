@@ -131,10 +131,10 @@ Grouped by priority. MVP column is my recommendation; the owner picks.
 ### C. Payables and costs (money out)
 | # | Feature | Recommend |
 |---|---|---|
-| C1 | Suppliers register | Phase 2 |
-| C2 | Purchase orders → goods received (updates stock) | Phase 2 |
-| C3 | Supplier invoices and payments, aged creditors | Phase 2 |
-| C4 | Expense capture with receipt photo (technician fuel, travel) | Phase 2 |
+| C1 | Suppliers register | **Built 2026-12-17** (0020, not applied; see backend-implementation/14-purchasing.md) |
+| C2 | Purchase orders → goods received (updates stock) | **Built 2026-12-17** (0020, not applied; see backend-implementation/14-purchasing.md) |
+| C3 | Supplier invoices and payments, aged creditors | **Built 2026-12-17** (0020, not applied; see backend-implementation/14-purchasing.md) |
+| C4 | Expense capture with receipt photo (technician fuel, travel) | **Built 2026-12-17** (0020, not applied; see backend-implementation/14-purchasing.md) |
 | C5 | Mileage claims per office | Phase 2 (needs the rate per km) |
 
 ### D. Tax and compliance

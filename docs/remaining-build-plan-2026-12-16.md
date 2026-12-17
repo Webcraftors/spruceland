@@ -398,8 +398,11 @@ Record: `docs/backend-implementation/10-financials.md`. Actual migration files: 
 Security/RLS matrix per portal (including the assistant's permission boundaries), phone/tablet/desktop review,
 real-device APK + push, client demo script, release approval.
 
-### Proposed, build not yet approved — Centralized email threads ("STGL Mail")
-Plan only (2026-12-17): `docs/email-threads-plan-2026-12-17.md`. Mwando answered most questions 2026-12-17 (all mailboxes, private flag, forwarding first, no sending from the app, keep forever); mail host still unknown. Phases M1–M3 wait for his go; nothing built.
+### Centralized email threads ("STGL Mail") — M1 built 2026-12-17
+Plan: `docs/email-threads-plan-2026-12-17.md`, approved by Mwando 2026-12-17 with AI items 1, 2, 3, 4, 7 (5, 6, 8 later).
+M1 (forwarding capture, threads, links, notes/mentions, private flag, Emails panels, AI sort/clean-up/summaries/linking,
+assistant read tools) installed with unapplied migration 0018; record `backend-implementation/13-mail.md`. M2/M3 (direct
+mail-host connection, backfill) wait for the mail host name.
 
 ---
 

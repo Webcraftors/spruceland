@@ -1,7 +1,7 @@
 # Centralized email threads ("STGL Mail") — plan
 
-Status: **plan only, nothing built; build waits for Mwando's go.** Written 2026-12-17 for Mwando; updated the same
-day with his answers (section 0). WhatsApp and SMS are later
+Status: **approved 2026-12-17; M1 built** (record `backend-implementation/13-mail.md`, migration 0018 not applied).
+Written 2026-12-17 for Mwando; updated the same day with his answers (section 0). WhatsApp and SMS are later
 phases and are only designed-for here, not planned in detail. Nothing in this plan changes the standing gates in
 `CLAUDE.md` (no hard deletes, function-only tables, migrations committed but not applied until the database is
 back, `breakdown_email_drafts` stays staff-owned and untouched).

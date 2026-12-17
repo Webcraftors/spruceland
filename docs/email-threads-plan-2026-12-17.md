@@ -16,7 +16,10 @@ back, `breakdown_email_drafts` stays staff-owned and untouched).
 | 5 | Technicians | Yes, they see threads linked to their own jobs/tickets. |
 | 6 | Reply/send from the app | **No.** The app never sends mail for this feature. Instead each thread has an **"Open in mail"** button that opens the reply in the company's own mail (mailto: link, or a configurable webmail URL such as Gmail/Outlook/cPanel webmail). Sending from the app may come much later. |
 | 7 | Retention / backfill | Keep everything indefinitely (archive only, never delete) and import as far back as possible. |
-| 8 | Auto-link by client domain | Being explained to Mwando; open. |
+| 8 | Auto-link by client domain | **Yes.** Addresses at a client's own domain link to that client (set per client; public domains like gmail.com never count). Admins can also link by hand and **verify** automatic links. |
+| 9 | "Open in mail" target | The **device's own mail app** (`mailto:`). |
+| 10 | Old mail | No exports for now; forwarding as is, and old mail comes in once the direct host connection is built. |
+| 11 | AI | Wanted: AI to tidy, arrange and summarise mail. Options in section 4A; Mwando to pick. |
 
 Consequence of 7 + 4: forwarding only captures mail from the day the forward rule is switched on. Old mail needs
 either the direct connection for STGL's host (option A/B/C, read-only, which can walk the whole mailbox) or a
@@ -71,8 +74,7 @@ Notes that apply to every option:
 - **@mentions:** in an internal note on a thread, `@` opens a picker over clients, sites, equipment, tickets, jobs,
   quotes, invoices and staff. Mentioning staff notifies them (in-app + push via the existing notification
   dispatch). Mentions never go out by email; notes are internal.
-- **Optional AI help (later):** the assistant built in Phase 4 can summarise a thread and *suggest* links or a new
-  breakdown ticket; per the project rule it always asks before creating or changing anything.
+- **AI help:** see section 4A.
 
 ## 4. What people see
 - **Mail** section in the staff console: shared inbox list (filters: mailbox, client, linked/unlinked, assigned
@@ -85,6 +87,44 @@ Notes that apply to every option:
   pre-filled with the recipients, `Re:` subject and our thread reference, or the company webmail URL configured
   in Settings → Email. The staff member sends from their normal mail; if their outgoing mail is forwarded/Bcc'd to
   the app, the sent copy threads back automatically.
+
+## 4A. AI for mail (options for Mwando to pick)
+Built on the Phase 4 assistant (`docs/backend-implementation/11-assistant.md`): same Anthropic key, same
+Settings → AI assistant page, same monthly token limit, same rules.
+
+**Rules that carry over**
+- **It reads freely, changes nothing without a yes.** Anything that creates or changes a record (ticket, quote,
+  payment match, link, merge) is a **suggestion card** with Confirm / "Don't do it", exactly like the assistant's
+  proposal cards. Admins verifying links is the same card.
+- The only things it may do on its own are **labels that change no business record** (category, priority,
+  "newsletter/automatic"), and each of those can be switched off in Settings. Everything it did is visible and
+  reversible, and logged.
+- **Permission-scoped.** In the panel it only sees threads the person may see. Background processing stores
+  results on the thread, so they inherit the thread's visibility.
+- **Private mail:** by default the AI does **not** process private messages (configurable). Nothing is sent to the
+  AI provider for them.
+- Each feature has its own on/off switch and model choice (a smaller, cheaper model for sorting, the main model
+  for summaries and questions), so cost stays under the monthly limit.
+
+**What it can do**
+| # | Feature | What people get |
+|---|---|---|
+| 1 | **Sort on arrival** | Each conversation gets a category (breakdown report, quote request, order/PO, payment/remittance, complaint, supplier, internal, newsletter/automatic, spam) and an urgency (e.g. "weighbridge down" = urgent). The inbox can be filtered by these. |
+| 2 | **Clean-up** | Hides signatures, legal disclaimers and the long quoted history in the reading view (original kept untouched); flags auto-replies, newsletters and duplicates; suggests merging conversations that are really one topic, or splitting one that went off topic. |
+| 3 | **Summaries** | A short summary at the top of every conversation, updated as messages arrive, plus "what's new since you last looked". |
+| 4 | **Smart linking** | Suggests the client, site/store, equipment, ticket, job, quote or invoice from what the email says ("the scale at the Kafue store"), with how sure it is. Admins verify. Adds to the domain and reference-number rules. |
+| 5 | **Turn email into work** | Spots requests and proposes the next step: a breakdown ticket from a fault report, a draft quote from a quote request, matching a remittance advice to an invoice payment, a follow-up reminder from "we'll get back to you Friday". All need a yes. |
+| 6 | **Nothing slips** | Flags conversations waiting on STGL for too long (configurable days) and nudges the assignee; a daily digest per person ("3 urgent, 2 waiting on you") and an optional weekly summary for the Owner. |
+| 7 | **Ask your email** | In the assistant panel: "What did Yalelo say about the Ndola weighbridge last month?" or "Which clients complained about calibration this quarter?" Answers cite the emails, within the person's permissions. |
+| 8 | **Read attachments** | Pulls details out of PDFs and photos (purchase orders, remittances, calibration certificates, photos of a broken display) and offers to fill the matching fields. |
+| 9 | **Reply drafts** | Writes a suggested reply the person copies into their own mail via "Open in mail". The app still sends nothing. |
+| 10 | **Client communication view** | On Client 360: a running summary of recent conversations, open asks and tone (happy, frustrated), so anyone can pick up the relationship. |
+
+**Recommended first set:** 1, 2, 3, 4 and 7 in M1/M2 (they make the inbox usable from day one); 5, 6, 8 next;
+9 and 10 after that.
+
+**Needs:** the `ANTHROPIC_API_KEY` (not set yet) and Mwando's choice. Email content goes to Anthropic's API for
+processing; the Settings page states that, as the assistant panel already does.
 
 ## 5. Permissions (new, configurable per role like the finance ones)
 | Permission | Default roles | Lets you |
@@ -129,7 +169,8 @@ renewing Gmail watches / Graph subscriptions, which expire after a few days.
   auto-link by contact/domain/reference, Mail screen, Emails tab on Client 360/ticket/job/quote/invoice,
   permissions. Unit tests for parsing, threading and link rules; mocked-network dry runs. Real acceptance after
   the database resumes.
-- **M1 also includes:** private flag, "Open in mail" link, technician view of linked threads.
+- **M1 also includes:** private flag, "Open in mail" (`mailto:`) link, technician view of linked threads,
+  admin link verification, and the AI features Mwando picks from section 4A's first set.
 - **M2 — History and direct connection:** import of exported mailboxes (`.mbox`/`.pst`/`.eml`) for old mail;
   once the host is known, the read-only Google, Microsoft or IMAP connector with full backfill ("as far back as
   possible"); @mentions with notifications, assign/status, split/merge.
@@ -146,11 +187,7 @@ renewing Gmail watches / Graph subscriptions, which expire after a few days.
 - STGL sign-off under Zambia's Data Protection Act (2021) on capturing staff mailboxes (Q3, Q7).
 
 ## 9. Questions still open
-1. **Where is STGL's email hosted?** (Mwando will find out.) Needed for M2's direct connection and for the
+1. **Where is STGL's email hosted?** (Mwando will find out.) Needed for the direct connection (old mail) and the
    forwarding setup steps; the domain name alone is enough to check its MX records.
-2. **Auto-link by client domain** (Q8 above): OK to treat any address at a client's own domain (e.g. anyone
-   `@yalelo…`) as that client, set per client, with public domains like gmail.com never used this way?
-3. **Webmail link:** which webmail address should "Open in mail" use, or plain `mailto:` (opens the device's mail
-   app)? Can be set later in Settings.
-4. **Old mail:** can staff export their mailboxes (Takeout/Outlook export) for the import, or wait for the direct
-   connection once the host is known?
+2. **Which AI features** from section 4A (recommended first set: 1, 2, 3, 4, 7)?
+3. **Go-ahead to build** M1.

@@ -46,6 +46,13 @@ used when pulling (`$orderby=Date desc`, `$skip`). Sage also offers Sage ID (OAu
 Basic sign-in is built first because it needs no app registration. If STGL's Sage subscription requires Sage ID,
 that is a follow-up.
 
+### Automatic sync
+Sage settings → Automatic sync: Off (default), every hour, every 6 hours or once a day. The server's scheduled route
+`POST /api/public/cron/sage-sync` (protected by the cron secret) sends waiting records and, when "Bring in receipts" is
+on, pulls receipts — exactly like pressing the buttons, which keep working. Each run is in the sync log as
+"automatic"; the connection card shows the last run. To turn the schedule on, add an hourly cron job for that route in
+Lovable Cloud once migration 0019 is applied. Sage 50 / Pastel syncs on the agent's own timetable instead.
+
 ## Sage 50 / Pastel (desktop)
 Pastel has no web API; Sage integrates it through its SDK on the Windows PC where the company data lives. So a small
 **sync agent** runs on that PC, talks to Pastel through the SDK, and talks to us over HTTPS. **The agent program

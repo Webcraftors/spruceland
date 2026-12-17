@@ -26,6 +26,8 @@ export interface SageSettings {
   line_selection_id?: string | number;
   bank_account_id?: string | number;
   payment_method?: number;
+  /** Scheduled sync (migration 0019); manual buttons always work. */
+  auto_sync?: "off" | "hourly" | "every_6_hours" | "daily";
   sync?: Partial<Record<"customers" | "items" | "invoices" | "credit_notes" | "payments_out", "push" | "off">> & { payments_in?: "pull" | "off" };
 }
 

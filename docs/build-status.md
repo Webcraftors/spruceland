@@ -265,3 +265,11 @@ Detail and evidence: [10-financials.md](backend-implementation/10-financials.md)
 - **Still held:** closing the calendar occurrence when its job closes (`record_equipment_service` service-details
   format undocumented; calendar writes wait for CAL-D5-C3); gallery images via `register_equipment_image` (return
   shape undocumented); bulk import; calendar automation stays off.
+
+## Update — December 17, 2026 (automatic Sage sync)
+- **Installed:** Sage Business Cloud connections can sync automatically (off / hourly / every 6 hours / daily); the
+  manual "Send to Sage now" and "Pull receipts" buttons stay. Scheduled route `POST /api/public/cron/sage-sync`;
+  migration `0019_integration_schedule.sql` committed, **not applied** (0018 is the mail PR's number).
+- **Tested:** stub-tested SQL run of 0013–0017 + 0019 (all passed); unit tests incl. scheduled run (one failing
+  connection doesn't stop the others; no Sage secrets → recorded failure, nothing sent); type check; build.
+- **To switch on later:** apply 0019, then add an hourly cron job for the route in Lovable Cloud.

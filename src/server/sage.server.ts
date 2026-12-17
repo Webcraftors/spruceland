@@ -2,7 +2,7 @@ import { z } from "zod/v4";
 import { userClientFromRequest, NO_STORE } from "@/server/user-client.server";
 import {
   sageRequestFor, sageIdFrom, sageErrorMessage, sageResults, receiptFrom, sageUrl, basicAuth, SageMappingError,
-  type SageSettings, type PendingItem, type SageCall,
+  type SageSettings, type PendingItem, type SageCall, type PulledReceipt,
 } from "@/lib/integrations/sage-za";
 
 /**
@@ -30,6 +30,59 @@ interface Connection { id: string; provider: string; status: string; settings: S
 type Rpc = (fn: string, args: Record<string, unknown>) => Promise<{ data: any; error: { message: string } | null }>;
 
 export type SageFetch = (call: SageCall) => Promise<unknown>;
+
+/** Where push/pull read and record. The signed-in route uses the user's own permission-checked
+ *  functions; the scheduled run (sage-cron.server.ts) uses the service-role cron_* functions. */
+export interface SyncStore {
+  pending: (limit: number) => Promise<PendingItem[]>;
+  record: (item: PendingItem, ok: boolean, externalId: string | undefined, message: string) => Promise<unknown>;
+  receipt: (r: PulledReceipt, currency: string | null) => Promise<string>;
+}
+export interface PushResult { results: { entity_type: string; local_id: string; ok: boolean; external_id?: string; message: string }[]; more: boolean }
+
+/** Sends one batch of waiting records to Sage, in the database's dependency order. */
+export async function pushBatch(store: SyncStore, sage: SageFetch, settings: SageSettings, limit: number): Promise<PushResult> {
+  const results: PushResult["results"] = [];
+  for (const item of await store.pending(limit)) {
+    let externalId: string | undefined, message: string, ok = false;
+    try {
+      externalId = sageIdFrom(await sage(sageRequestFor(item, settings)));
+      ok = true; message = "Created in Sage";
+    } catch (e) {
+      message = e instanceof SageMappingError ? `Not sent: ${e.message}` : e instanceof Error ? e.message : "Sage did not accept it";
+    }
+    await store.record(item, ok, externalId, message);
+    results.push({ entity_type: item.entity_type, local_id: item.local_id, ok, external_id: externalId, message });
+  }
+  return { results, more: (await store.pending(1)).length > 0 };
+}
+
+export type PullCounts = Record<"created" | "duplicate" | "unmapped_customer" | "before_start_date" | "skipped", number>;
+
+/** Brings receipts captured in Sage in, newest first, stopping a week before the last pull. */
+export async function pullReceipts(store: SyncStore, sage: SageFetch, conn: { settings: SageSettings; last_pull_at: string | null }): Promise<PullCounts> {
+  const since = conn.last_pull_at ? new Date(new Date(conn.last_pull_at).getTime() - 7 * 86400000).toISOString().slice(0, 10) : conn.settings.start_date ?? null;
+  const counts: PullCounts = { created: 0, duplicate: 0, unmapped_customer: 0, before_start_date: 0, skipped: 0 };
+  let reachedOld = false;
+  for (let page = 0; page < MAX_PAGES && !reachedOld; page++) {
+    // Newest first so a run reaches recent receipts; the $orderby/$skip parameters are unconfirmed
+    // against STGL's company — if Sage rejects them the run fails loudly and nothing is written.
+    const rows = sageResults(await sage({ method: "GET", path: "CustomerReceipt/Get", query: { includeCustomerDetails: "false", $orderby: "Date desc", $skip: String(page * 100) } }));
+    for (const r of rows) {
+      const receipt = receiptFrom(r);
+      if (!receipt) { counts.skipped++; continue; }
+      if (since && receipt.date < since) { reachedOld = true; continue; }
+      const status = (await store.receipt(receipt, conn.settings.sage_currency ?? null)) as keyof PullCounts;
+      counts[status] = (counts[status] ?? 0) + 1;
+    }
+    if (rows.length < 100) break;
+  }
+  return counts;
+}
+
+export function sageEnv() {
+  return { apiKey: process.env["SAGE_ZA_API_KEY"] ?? "", user: process.env["SAGE_ZA_USERNAME"] ?? "", password: process.env["SAGE_ZA_PASSWORD"] ?? "" };
+}
 
 export function sageFetcher(settings: SageSettings, env: { apiKey: string; user: string; password: string }, fetchImpl: typeof fetch = fetch): SageFetch {
   return async (call) => {
@@ -68,7 +121,7 @@ export async function handleSage(request: Request, fetchImpl: typeof fetch = fet
     if (conn.provider !== "sage_business_cloud") return json({ error: "Sage 50 / Pastel syncs through the agent on the Sage computer, not from here." }, 400);
     if (input.op !== "test" && conn.status !== "active") return json({ error: "Turn the connection on before syncing." }, 400);
 
-    const env = { apiKey: process.env["SAGE_ZA_API_KEY"] ?? "", user: process.env["SAGE_ZA_USERNAME"] ?? "", password: process.env["SAGE_ZA_PASSWORD"] ?? "" };
+    const env = sageEnv();
     if (!env.apiKey || !env.user || !env.password) {
       return json({ error: "Sage isn't set up on the server yet: it needs SAGE_ZA_API_KEY, SAGE_ZA_USERNAME and SAGE_ZA_PASSWORD.", setup: true }, 503);
     }
@@ -101,45 +154,15 @@ export async function handleSage(request: Request, fetchImpl: typeof fetch = fet
       return json({ customers: out });
     }
 
-    if (input.op === "push") {
-      const pending = (await must("integration_pending", { ...base, p_limit: input.limit ?? 25 })) as { items: PendingItem[] };
-      const results: { entity_type: string; local_id: string; ok: boolean; external_id?: string; message: string }[] = [];
-      for (const item of pending.items) {
-        let externalId: string | undefined, message: string, ok = false;
-        try {
-          const call = sageRequestFor(item, conn.settings);
-          externalId = sageIdFrom(await sage(call));
-          ok = true; message = "Created in Sage";
-        } catch (e) {
-          message = e instanceof SageMappingError ? `Not sent: ${e.message}` : e instanceof Error ? e.message : "Sage did not accept it";
-        }
-        await must("integration_record_result", { ...base, p_entity_type: item.entity_type, p_local_id: item.local_id, p_direction: "push", p_ok: ok, p_external_id: externalId ?? null, p_message: message, p_details: {} });
-        results.push({ entity_type: item.entity_type, local_id: item.local_id, ok, external_id: externalId, message });
-      }
-      const again = (await must("integration_pending", { ...base, p_limit: 1 })) as { items: PendingItem[] };
-      return json({ results, more: again.items.length > 0 });
-    }
-
-    // pull
+    const store: SyncStore = {
+      pending: async (limit) => ((await must("integration_pending", { ...base, p_limit: limit })) as { items: PendingItem[] }).items,
+      record: (item, ok, externalId, message) => must("integration_record_result", { ...base, p_entity_type: item.entity_type, p_local_id: item.local_id, p_direction: "push", p_ok: ok, p_external_id: externalId ?? null, p_message: message, p_details: {} }),
+      receipt: async (r, currency) => ((await must("integration_record_pulled_receipt", { ...base, p_external_id: r.externalId, p_customer_external_id: r.customerExternalId,
+        p_payment_date: r.date, p_amount: r.amount, p_currency: currency, p_reference: r.reference })) as { status: string }).status,
+    };
+    if (input.op === "push") return json(await pushBatch(store, sage, conn.settings, input.limit ?? 25));
     if (conn.settings.sync?.payments_in !== "pull") return json({ error: "Pulling receipts from Sage is switched off for this connection." }, 400);
-    const since = conn.last_pull_at ? new Date(new Date(conn.last_pull_at).getTime() - 7 * 86400000).toISOString().slice(0, 10) : conn.settings.start_date ?? null;
-    const counts = { created: 0, duplicate: 0, unmapped_customer: 0, before_start_date: 0, skipped: 0 };
-    let reachedOld = false;
-    for (let page = 0; page < MAX_PAGES && !reachedOld; page++) {
-      // Newest first so a run reaches recent receipts; the $orderby/$skip parameters are unconfirmed
-      // against STGL's company — if Sage rejects them the run fails loudly and nothing is written.
-      const rows = sageResults(await sage({ method: "GET", path: "CustomerReceipt/Get", query: { includeCustomerDetails: "false", $orderby: "Date desc", $skip: String(page * 100) } }));
-      for (const r of rows) {
-        const receipt = receiptFrom(r);
-        if (!receipt) { counts.skipped++; continue; }
-        if (since && receipt.date < since) { reachedOld = true; continue; }
-        const res = (await must("integration_record_pulled_receipt", { ...base, p_external_id: receipt.externalId, p_customer_external_id: receipt.customerExternalId,
-          p_payment_date: receipt.date, p_amount: receipt.amount, p_currency: conn.settings.sage_currency ?? null, p_reference: receipt.reference })) as { status: keyof typeof counts };
-        counts[res.status] = (counts[res.status] ?? 0) + 1;
-      }
-      if (rows.length < 100) break;
-    }
-    return json({ counts });
+    return json({ counts: await pullReceipts(store, sage, conn) });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Sync failed";
     return json({ error: /denied|42501/i.test(msg) ? "You don't have access to Sage sync here." : msg }, (e as { db?: boolean }).db ? 400 : 502);

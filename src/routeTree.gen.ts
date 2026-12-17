@@ -54,6 +54,7 @@ import { Route as ClientAppPeopleRouteImport } from './routes/client_.app.people
 import { Route as ClientAppProfileRouteImport } from './routes/client_.app.profile'
 import { Route as ClientAppScheduleRouteImport } from './routes/client_.app.schedule'
 import { Route as ApiPublicCronDispatchNotificationsRouteImport } from './routes/api/public/cron/dispatch-notifications'
+import { Route as ApiPublicCronSageSyncRouteImport } from './routes/api/public/cron/sage-sync'
 import { Route as ClientAppTicketsIndexRouteImport } from './routes/client_.app.tickets.index'
 import { Route as ClientAppTicketsIdRouteImport } from './routes/client_.app.tickets.$id'
 import { Route as ClientAppTicketsNewRouteImport } from './routes/client_.app.tickets.new'
@@ -285,6 +286,11 @@ const ApiPublicCronDispatchNotificationsRoute =
     path: '/api/public/cron/dispatch-notifications',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicCronSageSyncRoute = ApiPublicCronSageSyncRouteImport.update({
+  id: '/api/public/cron/sage-sync',
+  path: '/api/public/cron/sage-sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ClientAppTicketsIndexRoute = ClientAppTicketsIndexRouteImport.update({
   id: '/tickets/',
   path: '/tickets/',
@@ -346,6 +352,7 @@ export interface FileRoutesByFullPath {
   '/client-tickets/': typeof AppClientTicketsIndexRoute
   '/client/app/': typeof ClientAppIndexRoute
   '/api/public/cron/dispatch-notifications': typeof ApiPublicCronDispatchNotificationsRoute
+  '/api/public/cron/sage-sync': typeof ApiPublicCronSageSyncRoute
   '/client/app/tickets/$id': typeof ClientAppTicketsIdRoute
   '/client/app/tickets/new': typeof ClientAppTicketsNewRoute
   '/client/app/tickets/': typeof ClientAppTicketsIndexRoute
@@ -394,6 +401,7 @@ export interface FileRoutesByTo {
   '/client-tickets': typeof AppClientTicketsIndexRoute
   '/client/app': typeof ClientAppIndexRoute
   '/api/public/cron/dispatch-notifications': typeof ApiPublicCronDispatchNotificationsRoute
+  '/api/public/cron/sage-sync': typeof ApiPublicCronSageSyncRoute
   '/client/app/tickets/$id': typeof ClientAppTicketsIdRoute
   '/client/app/tickets/new': typeof ClientAppTicketsNewRoute
   '/client/app/tickets': typeof ClientAppTicketsIndexRoute
@@ -445,6 +453,7 @@ export interface FileRoutesById {
   '/_app/client-tickets/': typeof AppClientTicketsIndexRoute
   '/client_/app/': typeof ClientAppIndexRoute
   '/api/public/cron/dispatch-notifications': typeof ApiPublicCronDispatchNotificationsRoute
+  '/api/public/cron/sage-sync': typeof ApiPublicCronSageSyncRoute
   '/client_/app/tickets/$id': typeof ClientAppTicketsIdRoute
   '/client_/app/tickets/new': typeof ClientAppTicketsNewRoute
   '/client_/app/tickets/': typeof ClientAppTicketsIndexRoute
@@ -496,6 +505,7 @@ export interface FileRouteTypes {
     | '/client-tickets/'
     | '/client/app/'
     | '/api/public/cron/dispatch-notifications'
+    | '/api/public/cron/sage-sync'
     | '/client/app/tickets/$id'
     | '/client/app/tickets/new'
     | '/client/app/tickets/'
@@ -544,6 +554,7 @@ export interface FileRouteTypes {
     | '/client-tickets'
     | '/client/app'
     | '/api/public/cron/dispatch-notifications'
+    | '/api/public/cron/sage-sync'
     | '/client/app/tickets/$id'
     | '/client/app/tickets/new'
     | '/client/app/tickets'
@@ -594,6 +605,7 @@ export interface FileRouteTypes {
     | '/_app/client-tickets/'
     | '/client_/app/'
     | '/api/public/cron/dispatch-notifications'
+    | '/api/public/cron/sage-sync'
     | '/client_/app/tickets/$id'
     | '/client_/app/tickets/new'
     | '/client_/app/tickets/'
@@ -619,6 +631,7 @@ export interface RootRouteChildren {
   ApiPublicSageRoute: typeof ApiPublicSageRoute
   ApiPublicSageAgentRoute: typeof ApiPublicSageAgentRoute
   ApiPublicCronDispatchNotificationsRoute: typeof ApiPublicCronDispatchNotificationsRoute
+  ApiPublicCronSageSyncRoute: typeof ApiPublicCronSageSyncRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -938,6 +951,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronDispatchNotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cron/sage-sync': {
+      id: '/api/public/cron/sage-sync'
+      path: '/api/public/cron/sage-sync'
+      fullPath: '/api/public/cron/sage-sync'
+      preLoaderRoute: typeof ApiPublicCronSageSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/client_/app/tickets/': {
       id: '/client_/app/tickets/'
       path: '/tickets'
@@ -1097,6 +1117,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicSageAgentRoute: ApiPublicSageAgentRoute,
   ApiPublicCronDispatchNotificationsRoute:
     ApiPublicCronDispatchNotificationsRoute,
+  ApiPublicCronSageSyncRoute: ApiPublicCronSageSyncRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

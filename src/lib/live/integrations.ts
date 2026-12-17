@@ -6,11 +6,11 @@ export type Provider = "sage_business_cloud" | "sage_50_pastel";
 export interface IntegrationConnection extends Row {
   id: string; provider: Provider; name: string; status: "active" | "paused" | "archived"; settings: SageSettings;
   has_agent_token: boolean; agent_token_hint: string | null; agent_last_seen_at: string | null;
-  last_push_at: string | null; last_pull_at: string | null; mapped: Record<string, number>; failures_7d: number; last_activity: string | null;
+  last_push_at: string | null; last_pull_at: string | null; last_auto_sync_at?: string | null; last_auto_sync_result?: { ok: boolean; sent?: number; failed?: number; error?: string; pulled?: Record<string, number> } | null; mapped: Record<string, number>; failures_7d: number; last_activity: string | null;
 }
 export interface SyncLogRow extends Row {
   id: string; direction: string; entity_type: string; local_id: string | null; external_id: string | null; ok: boolean; message: string | null;
-  via: "app" | "agent"; actor_name: string | null; label: string | null; created_at: string;
+  via: "app" | "agent" | "schedule"; actor_name: string | null; label: string | null; created_at: string;
 }
 export interface PendingRow extends Row { entity_type: string; local_id: string; payload: Row; last_error: string | null }
 

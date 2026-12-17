@@ -47,4 +47,4 @@ Setup, field mapping and the agent protocol: [../integrations/sage-sync.md](../i
 - Confirm against STGL's company: `LineType` values, payment method ids, list paging/ordering parameters; Sage ID (OAuth)
   sign-in if their subscription requires it.
 - Build the Windows sync agent for Sage 50 / Pastel (needs the Pastel SDK and licence).
-- Scheduled sync (cron) is not switched on; sync runs when a person presses "Send to Sage now" / "Pull receipts".
+- **Automatic sync (added 2026-12-17, migration `0019_integration_schedule.sql`, not applied):** per connection, Off / every hour / every 6 hours / once a day (Sage settings → Automatic sync). `POST /api/public/cron/sage-sync` (cron secret) runs due connections with the same rules as the manual buttons, up to 200 records each, then pulls receipts if that is on; logs with via `schedule`; records the last run on the connection. A schedule calling that route (hourly is enough) still has to be added in Lovable Cloud's cron settings once the database is back. Manual buttons are unchanged. Stub-tested (0019 tests) and unit-tested (`src/server/sage-cron.server.test.ts`).

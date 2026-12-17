@@ -19,6 +19,7 @@ import {
 } from "@/lib/live/integrations";
 
 const PROVIDER_LABEL: Record<Provider, string> = { sage_business_cloud: "Sage Business Cloud Accounting", sage_50_pastel: "Sage 50 / Pastel" };
+const AUTO_LABEL = { off: "off", hourly: "every hour", every_6_hours: "every 6 hours", daily: "once a day" } as const;
 const fmt = (d: string | null | undefined) => (d ? new Date(d).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "never");
 const fail = (e: unknown) => toast.error(e instanceof Error ? e.message : "That didn't work.");
 
@@ -84,6 +85,7 @@ function ConnectionCard({ organizationId, conn, canManage, onEdit, onChanged }: 
       </div>
       <p className="text-xs text-muted-foreground">
         Last sent {fmt(conn.last_push_at)} · last pulled {fmt(conn.last_pull_at)} · linked: {Object.entries(conn.mapped ?? {}).map(([k, v]) => `${v} ${k.replace("_", " ")}`).join(", ") || "nothing yet"}
+        {cloud && <> · automatic sync {conn.settings.auto_sync && conn.settings.auto_sync !== "off" ? `${AUTO_LABEL[conn.settings.auto_sync]}, last run ${fmt(conn.last_auto_sync_at)}${conn.last_auto_sync_result ? (conn.last_auto_sync_result.ok ? ` (${conn.last_auto_sync_result.sent ?? 0} sent${conn.last_auto_sync_result.failed ? `, ${conn.last_auto_sync_result.failed} failed` : ""})` : ` (failed: ${conn.last_auto_sync_result.error ?? "see log"})`) : ""}` : "off"}</>}
         {!cloud && <> · agent last seen {fmt(conn.agent_last_seen_at)}{conn.has_agent_token ? ` (token …${conn.agent_token_hint})` : " (no token yet)"}</>}
       </p>
       <div className="flex flex-wrap gap-2">
@@ -161,7 +163,7 @@ function LogList({ organizationId, conn, onlyFailures }: { organizationId: strin
             {r.label && <span className="font-medium">{r.label}</span>}
             {r.external_id && <span className="text-muted-foreground">Sage #{r.external_id}</span>}
             <span className={r.ok ? "text-muted-foreground" : "text-destructive"}>{r.message}</span>
-            <span className="text-muted-foreground">{r.via === "agent" ? "by agent" : r.actor_name ?? ""}</span>
+            <span className="text-muted-foreground">{r.via === "agent" ? "by agent" : r.via === "schedule" ? "automatic" : r.actor_name ?? ""}</span>
           </li>
         ))}
       </ul>
@@ -220,7 +222,7 @@ function SettingsDialog({ organizationId, provider, conn, onClose, onSaved }: { 
   const [f, setF] = useState({
     company_id: s.company_id ?? "", api_host: s.api_host ?? "accounting.sageone.co.za", start_date: s.start_date ?? new Date().toISOString().slice(0, 10),
     sage_currency: s.sage_currency ?? "", tax: Object.entries(s.tax_type_map ?? {}).map(([k, v]) => `${k}=${v}`).join(", "),
-    line_type: String(s.line_type ?? 1), line_selection_id: String(s.line_selection_id ?? ""), bank_account_id: String(s.bank_account_id ?? ""), payment_method: s.payment_method != null ? String(s.payment_method) : "",
+    auto_sync: s.auto_sync ?? "off", line_type: String(s.line_type ?? 1), line_selection_id: String(s.line_selection_id ?? ""), bank_account_id: String(s.bank_account_id ?? ""), payment_method: s.payment_method != null ? String(s.payment_method) : "",
   });
   const [sync, setSync] = useState({ customers: true, invoices: true, credit_notes: true, payments_out: true, payments_in: false, items: false, ...Object.fromEntries(Object.entries(s.sync ?? {}).map(([k, v]) => [k, v !== "off"])) });
   const [saving, setSaving] = useState(false);
@@ -230,7 +232,7 @@ function SettingsDialog({ organizationId, provider, conn, onClose, onSaved }: { 
     const reason = ask("Reason for this change?");
     if (!reason) return;
     const settings: SageSettings = {
-      start_date: f.start_date || undefined, sage_currency: f.sage_currency.trim().toUpperCase() || undefined,
+      start_date: f.start_date || undefined, ...(cloud ? { auto_sync: f.auto_sync as SageSettings["auto_sync"] } : {}), sage_currency: f.sage_currency.trim().toUpperCase() || undefined,
       tax_type_map: parseMap(f.tax), line_type: Number(f.line_type), line_selection_id: f.line_selection_id.trim() || undefined,
       bank_account_id: f.bank_account_id.trim() || undefined, payment_method: f.payment_method.trim() ? Number(f.payment_method) : undefined,
       sync: { customers: sync.customers ? "push" : "off", invoices: sync.invoices ? "push" : "off", credit_notes: sync.credit_notes ? "push" : "off",
@@ -268,6 +270,12 @@ function SettingsDialog({ organizationId, provider, conn, onClose, onSaved }: { 
           <div className="space-y-2">{toggles.map(([k, label]) => (
             <div key={k} className="flex items-center justify-between"><span>{label}</span><Switch checked={!!sync[k]} onCheckedChange={(v) => setSync({ ...sync, [k]: v })} /></div>
           ))}</div>
+          {cloud && <div><Label>Automatic sync</Label>
+            <select className="mt-1 h-9 w-full rounded-md border border-input bg-background px-2" value={f.auto_sync} onChange={set("auto_sync")}>
+              {(Object.keys(AUTO_LABEL) as (keyof typeof AUTO_LABEL)[]).map((k) => <option key={k} value={k}>{k === "off" ? "Off (manual buttons only)" : AUTO_LABEL[k].replace(/^./, (c) => c.toUpperCase())}</option>)}
+            </select>
+            <p className="mt-1 text-[11px] text-muted-foreground">Sends waiting records and, if switched on above, brings receipts in. The manual buttons keep working.</p>
+          </div>}
           <div><Label>Tax codes → Sage tax type ids</Label><Input className="mt-1" placeholder="VAT=1, ZERO=2, default=1" value={f.tax} onChange={set("tax")} /></div>
           <div className="grid grid-cols-3 gap-3">
             <div><Label>Line type</Label>

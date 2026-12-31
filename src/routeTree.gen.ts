@@ -17,6 +17,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as StglRouteImport } from './routes/stgl'
 import { Route as SuperAdminRouteImport } from './routes/super-admin'
+import { Route as SupportRouteImport } from './routes/support'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppEquipmentRouteImport } from './routes/_app.equipment'
@@ -37,6 +38,8 @@ import { Route as AppClientTicketsIndexRouteImport } from './routes/_app.client-
 import { Route as AppClientTicketsIdRouteImport } from './routes/_app.client-tickets.$id'
 import { Route as AppClientsIndexRouteImport } from './routes/_app.clients.index'
 import { Route as AppClientsIdRouteImport } from './routes/_app.clients.$id'
+import { Route as AppHelpIndexRouteImport } from './routes/_app.help.index'
+import { Route as AppHelpSlugRouteImport } from './routes/_app.help.$slug'
 import { Route as AppJobsIndexRouteImport } from './routes/_app.jobs.index'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
 import { Route as AppKnowledgeIndexRouteImport } from './routes/_app.knowledge.index'
@@ -56,6 +59,8 @@ import { Route as ClientAppProfileRouteImport } from './routes/client_.app.profi
 import { Route as ClientAppScheduleRouteImport } from './routes/client_.app.schedule'
 import { Route as ApiPublicCronDispatchNotificationsRouteImport } from './routes/api/public/cron/dispatch-notifications'
 import { Route as ApiPublicCronSageSyncRouteImport } from './routes/api/public/cron/sage-sync'
+import { Route as ClientAppHelpIndexRouteImport } from './routes/client_.app.help.index'
+import { Route as ClientAppHelpSlugRouteImport } from './routes/client_.app.help.$slug'
 import { Route as ClientAppTicketsIndexRouteImport } from './routes/client_.app.tickets.index'
 import { Route as ClientAppTicketsIdRouteImport } from './routes/client_.app.tickets.$id'
 import { Route as ClientAppTicketsNewRouteImport } from './routes/client_.app.tickets.new'
@@ -97,6 +102,11 @@ const StglRoute = StglRouteImport.update({
 const SuperAdminRoute = SuperAdminRouteImport.update({
   id: '/super-admin',
   path: '/super-admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppActivityRoute = AppActivityRouteImport.update({
@@ -199,6 +209,16 @@ const AppClientsIdRoute = AppClientsIdRouteImport.update({
   path: '/clients/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppHelpIndexRoute = AppHelpIndexRouteImport.update({
+  id: '/help/',
+  path: '/help/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHelpSlugRoute = AppHelpSlugRouteImport.update({
+  id: '/help/$slug',
+  path: '/help/$slug',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppJobsIndexRoute = AppJobsIndexRouteImport.update({
   id: '/jobs/',
   path: '/jobs/',
@@ -297,6 +317,16 @@ const ApiPublicCronSageSyncRoute = ApiPublicCronSageSyncRouteImport.update({
   path: '/api/public/cron/sage-sync',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClientAppHelpIndexRoute = ClientAppHelpIndexRouteImport.update({
+  id: '/help/',
+  path: '/help/',
+  getParentRoute: () => ClientAppRoute,
+} as any)
+const ClientAppHelpSlugRoute = ClientAppHelpSlugRouteImport.update({
+  id: '/help/$slug',
+  path: '/help/$slug',
+  getParentRoute: () => ClientAppRoute,
+} as any)
 const ClientAppTicketsIndexRoute = ClientAppTicketsIndexRouteImport.update({
   id: '/tickets/',
   path: '/tickets/',
@@ -321,6 +351,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/stgl': typeof StglRoute
   '/super-admin': typeof SuperAdminRoute
+  '/support': typeof SupportRoute
   '/activity': typeof AppActivityRoute
   '/dashboard': typeof AppDashboardRoute
   '/equipment': typeof AppEquipmentRoute
@@ -339,6 +370,7 @@ export interface FileRoutesByFullPath {
   '/jobcard/$id': typeof JobcardIdRoute
   '/client-tickets/$id': typeof AppClientTicketsIdRoute
   '/clients/$id': typeof AppClientsIdRoute
+  '/help/$slug': typeof AppHelpSlugRoute
   '/jobs/$id': typeof AppJobsIdRoute
   '/knowledge/$slug': typeof AppKnowledgeSlugRoute
   '/organizations/$id': typeof AppOrganizationsIdRoute
@@ -354,14 +386,17 @@ export interface FileRoutesByFullPath {
   '/client/app/schedule': typeof ClientAppScheduleRoute
   '/client-tickets/': typeof AppClientTicketsIndexRoute
   '/clients/': typeof AppClientsIndexRoute
+  '/help/': typeof AppHelpIndexRoute
   '/jobs/': typeof AppJobsIndexRoute
   '/knowledge/': typeof AppKnowledgeIndexRoute
   '/organizations/': typeof AppOrganizationsIndexRoute
   '/client/app/': typeof ClientAppIndexRoute
   '/api/public/cron/dispatch-notifications': typeof ApiPublicCronDispatchNotificationsRoute
   '/api/public/cron/sage-sync': typeof ApiPublicCronSageSyncRoute
+  '/client/app/help/$slug': typeof ClientAppHelpSlugRoute
   '/client/app/tickets/$id': typeof ClientAppTicketsIdRoute
   '/client/app/tickets/new': typeof ClientAppTicketsNewRoute
+  '/client/app/help/': typeof ClientAppHelpIndexRoute
   '/client/app/tickets/': typeof ClientAppTicketsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -372,6 +407,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/stgl': typeof StglRoute
   '/super-admin': typeof SuperAdminRoute
+  '/support': typeof SupportRoute
   '/activity': typeof AppActivityRoute
   '/dashboard': typeof AppDashboardRoute
   '/equipment': typeof AppEquipmentRoute
@@ -389,6 +425,7 @@ export interface FileRoutesByTo {
   '/jobcard/$id': typeof JobcardIdRoute
   '/client-tickets/$id': typeof AppClientTicketsIdRoute
   '/clients/$id': typeof AppClientsIdRoute
+  '/help/$slug': typeof AppHelpSlugRoute
   '/jobs/$id': typeof AppJobsIdRoute
   '/knowledge/$slug': typeof AppKnowledgeSlugRoute
   '/organizations/$id': typeof AppOrganizationsIdRoute
@@ -404,14 +441,17 @@ export interface FileRoutesByTo {
   '/client/app/schedule': typeof ClientAppScheduleRoute
   '/client-tickets': typeof AppClientTicketsIndexRoute
   '/clients': typeof AppClientsIndexRoute
+  '/help': typeof AppHelpIndexRoute
   '/jobs': typeof AppJobsIndexRoute
   '/knowledge': typeof AppKnowledgeIndexRoute
   '/organizations': typeof AppOrganizationsIndexRoute
   '/client/app': typeof ClientAppIndexRoute
   '/api/public/cron/dispatch-notifications': typeof ApiPublicCronDispatchNotificationsRoute
   '/api/public/cron/sage-sync': typeof ApiPublicCronSageSyncRoute
+  '/client/app/help/$slug': typeof ClientAppHelpSlugRoute
   '/client/app/tickets/$id': typeof ClientAppTicketsIdRoute
   '/client/app/tickets/new': typeof ClientAppTicketsNewRoute
+  '/client/app/help': typeof ClientAppHelpIndexRoute
   '/client/app/tickets': typeof ClientAppTicketsIndexRoute
 }
 export interface FileRoutesById {
@@ -424,6 +464,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/stgl': typeof StglRoute
   '/super-admin': typeof SuperAdminRoute
+  '/support': typeof SupportRoute
   '/_app/activity': typeof AppActivityRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/equipment': typeof AppEquipmentRoute
@@ -442,6 +483,7 @@ export interface FileRoutesById {
   '/jobcard/$id': typeof JobcardIdRoute
   '/_app/client-tickets/$id': typeof AppClientTicketsIdRoute
   '/_app/clients/$id': typeof AppClientsIdRoute
+  '/_app/help/$slug': typeof AppHelpSlugRoute
   '/_app/jobs/$id': typeof AppJobsIdRoute
   '/_app/knowledge/$slug': typeof AppKnowledgeSlugRoute
   '/_app/organizations/$id': typeof AppOrganizationsIdRoute
@@ -457,14 +499,17 @@ export interface FileRoutesById {
   '/client_/app/schedule': typeof ClientAppScheduleRoute
   '/_app/client-tickets/': typeof AppClientTicketsIndexRoute
   '/_app/clients/': typeof AppClientsIndexRoute
+  '/_app/help/': typeof AppHelpIndexRoute
   '/_app/jobs/': typeof AppJobsIndexRoute
   '/_app/knowledge/': typeof AppKnowledgeIndexRoute
   '/_app/organizations/': typeof AppOrganizationsIndexRoute
   '/client_/app/': typeof ClientAppIndexRoute
   '/api/public/cron/dispatch-notifications': typeof ApiPublicCronDispatchNotificationsRoute
   '/api/public/cron/sage-sync': typeof ApiPublicCronSageSyncRoute
+  '/client_/app/help/$slug': typeof ClientAppHelpSlugRoute
   '/client_/app/tickets/$id': typeof ClientAppTicketsIdRoute
   '/client_/app/tickets/new': typeof ClientAppTicketsNewRoute
+  '/client_/app/help/': typeof ClientAppHelpIndexRoute
   '/client_/app/tickets/': typeof ClientAppTicketsIndexRoute
 }
 export interface FileRouteTypes {
@@ -477,6 +522,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/stgl'
     | '/super-admin'
+    | '/support'
     | '/activity'
     | '/dashboard'
     | '/equipment'
@@ -495,6 +541,7 @@ export interface FileRouteTypes {
     | '/jobcard/$id'
     | '/client-tickets/$id'
     | '/clients/$id'
+    | '/help/$slug'
     | '/jobs/$id'
     | '/knowledge/$slug'
     | '/organizations/$id'
@@ -510,14 +557,17 @@ export interface FileRouteTypes {
     | '/client/app/schedule'
     | '/client-tickets/'
     | '/clients/'
+    | '/help/'
     | '/jobs/'
     | '/knowledge/'
     | '/organizations/'
     | '/client/app/'
     | '/api/public/cron/dispatch-notifications'
     | '/api/public/cron/sage-sync'
+    | '/client/app/help/$slug'
     | '/client/app/tickets/$id'
     | '/client/app/tickets/new'
+    | '/client/app/help/'
     | '/client/app/tickets/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -528,6 +578,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/stgl'
     | '/super-admin'
+    | '/support'
     | '/activity'
     | '/dashboard'
     | '/equipment'
@@ -545,6 +596,7 @@ export interface FileRouteTypes {
     | '/jobcard/$id'
     | '/client-tickets/$id'
     | '/clients/$id'
+    | '/help/$slug'
     | '/jobs/$id'
     | '/knowledge/$slug'
     | '/organizations/$id'
@@ -560,14 +612,17 @@ export interface FileRouteTypes {
     | '/client/app/schedule'
     | '/client-tickets'
     | '/clients'
+    | '/help'
     | '/jobs'
     | '/knowledge'
     | '/organizations'
     | '/client/app'
     | '/api/public/cron/dispatch-notifications'
     | '/api/public/cron/sage-sync'
+    | '/client/app/help/$slug'
     | '/client/app/tickets/$id'
     | '/client/app/tickets/new'
+    | '/client/app/help'
     | '/client/app/tickets'
   id:
     | '__root__'
@@ -579,6 +634,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/stgl'
     | '/super-admin'
+    | '/support'
     | '/_app/activity'
     | '/_app/dashboard'
     | '/_app/equipment'
@@ -597,6 +653,7 @@ export interface FileRouteTypes {
     | '/jobcard/$id'
     | '/_app/client-tickets/$id'
     | '/_app/clients/$id'
+    | '/_app/help/$slug'
     | '/_app/jobs/$id'
     | '/_app/knowledge/$slug'
     | '/_app/organizations/$id'
@@ -612,14 +669,17 @@ export interface FileRouteTypes {
     | '/client_/app/schedule'
     | '/_app/client-tickets/'
     | '/_app/clients/'
+    | '/_app/help/'
     | '/_app/jobs/'
     | '/_app/knowledge/'
     | '/_app/organizations/'
     | '/client_/app/'
     | '/api/public/cron/dispatch-notifications'
     | '/api/public/cron/sage-sync'
+    | '/client_/app/help/$slug'
     | '/client_/app/tickets/$id'
     | '/client_/app/tickets/new'
+    | '/client_/app/help/'
     | '/client_/app/tickets/'
   fileRoutesById: FileRoutesById
 }
@@ -632,6 +692,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   StglRoute: typeof StglRoute
   SuperAdminRoute: typeof SuperAdminRoute
+  SupportRoute: typeof SupportRoute
   ClientSlugRoute: typeof ClientSlugRoute
   ClientAppRoute: typeof ClientAppRouteWithChildren
   DocumentIdRoute: typeof DocumentIdRoute
@@ -702,6 +763,13 @@ declare module '@tanstack/react-router' {
       path: '/super-admin'
       fullPath: '/super-admin'
       preLoaderRoute: typeof SuperAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/activity': {
@@ -844,6 +912,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppClientsIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/help/': {
+      id: '/_app/help/'
+      path: '/help'
+      fullPath: '/help/'
+      preLoaderRoute: typeof AppHelpIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/help/$slug': {
+      id: '/_app/help/$slug'
+      path: '/help/$slug'
+      fullPath: '/help/$slug'
+      preLoaderRoute: typeof AppHelpSlugRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/jobs/': {
       id: '/_app/jobs/'
       path: '/jobs'
@@ -977,6 +1059,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronSageSyncRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/client_/app/help/': {
+      id: '/client_/app/help/'
+      path: '/help'
+      fullPath: '/client/app/help/'
+      preLoaderRoute: typeof ClientAppHelpIndexRouteImport
+      parentRoute: typeof ClientAppRoute
+    }
+    '/client_/app/help/$slug': {
+      id: '/client_/app/help/$slug'
+      path: '/help/$slug'
+      fullPath: '/client/app/help/$slug'
+      preLoaderRoute: typeof ClientAppHelpSlugRouteImport
+      parentRoute: typeof ClientAppRoute
+    }
     '/client_/app/tickets/': {
       id: '/client_/app/tickets/'
       path: '/tickets'
@@ -1016,11 +1112,13 @@ interface AppRouteChildren {
   AppTeamRoute: typeof AppTeamRoute
   AppClientTicketsIdRoute: typeof AppClientTicketsIdRoute
   AppClientsIdRoute: typeof AppClientsIdRoute
+  AppHelpSlugRoute: typeof AppHelpSlugRoute
   AppJobsIdRoute: typeof AppJobsIdRoute
   AppKnowledgeSlugRoute: typeof AppKnowledgeSlugRoute
   AppOrganizationsIdRoute: typeof AppOrganizationsIdRoute
   AppClientTicketsIndexRoute: typeof AppClientTicketsIndexRoute
   AppClientsIndexRoute: typeof AppClientsIndexRoute
+  AppHelpIndexRoute: typeof AppHelpIndexRoute
   AppJobsIndexRoute: typeof AppJobsIndexRoute
   AppKnowledgeIndexRoute: typeof AppKnowledgeIndexRoute
   AppOrganizationsIndexRoute: typeof AppOrganizationsIndexRoute
@@ -1041,11 +1139,13 @@ const AppRouteChildren: AppRouteChildren = {
   AppTeamRoute: AppTeamRoute,
   AppClientTicketsIdRoute: AppClientTicketsIdRoute,
   AppClientsIdRoute: AppClientsIdRoute,
+  AppHelpSlugRoute: AppHelpSlugRoute,
   AppJobsIdRoute: AppJobsIdRoute,
   AppKnowledgeSlugRoute: AppKnowledgeSlugRoute,
   AppOrganizationsIdRoute: AppOrganizationsIdRoute,
   AppClientTicketsIndexRoute: AppClientTicketsIndexRoute,
   AppClientsIndexRoute: AppClientsIndexRoute,
+  AppHelpIndexRoute: AppHelpIndexRoute,
   AppJobsIndexRoute: AppJobsIndexRoute,
   AppKnowledgeIndexRoute: AppKnowledgeIndexRoute,
   AppOrganizationsIndexRoute: AppOrganizationsIndexRoute,
@@ -1059,8 +1159,10 @@ interface ClientAppRouteChildren {
   ClientAppProfileRoute: typeof ClientAppProfileRoute
   ClientAppScheduleRoute: typeof ClientAppScheduleRoute
   ClientAppIndexRoute: typeof ClientAppIndexRoute
+  ClientAppHelpSlugRoute: typeof ClientAppHelpSlugRoute
   ClientAppTicketsIdRoute: typeof ClientAppTicketsIdRoute
   ClientAppTicketsNewRoute: typeof ClientAppTicketsNewRoute
+  ClientAppHelpIndexRoute: typeof ClientAppHelpIndexRoute
   ClientAppTicketsIndexRoute: typeof ClientAppTicketsIndexRoute
 }
 
@@ -1070,8 +1172,10 @@ const ClientAppRouteChildren: ClientAppRouteChildren = {
   ClientAppProfileRoute: ClientAppProfileRoute,
   ClientAppScheduleRoute: ClientAppScheduleRoute,
   ClientAppIndexRoute: ClientAppIndexRoute,
+  ClientAppHelpSlugRoute: ClientAppHelpSlugRoute,
   ClientAppTicketsIdRoute: ClientAppTicketsIdRoute,
   ClientAppTicketsNewRoute: ClientAppTicketsNewRoute,
+  ClientAppHelpIndexRoute: ClientAppHelpIndexRoute,
   ClientAppTicketsIndexRoute: ClientAppTicketsIndexRoute,
 }
 
@@ -1088,6 +1192,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   StglRoute: StglRoute,
   SuperAdminRoute: SuperAdminRoute,
+  SupportRoute: SupportRoute,
   ClientSlugRoute: ClientSlugRoute,
   ClientAppRoute: ClientAppRouteWithChildren,
   DocumentIdRoute: DocumentIdRoute,

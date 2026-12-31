@@ -1,6 +1,11 @@
 # Spruceland IQ — Eight-stage development tracker
 
-Updated: 2026-12-17. The live database is the source of truth; repository migrations are not a complete baseline.
+Updated: 2026-12-31. The live database is the source of truth; repository migrations are not a complete baseline.
+
+## Checkpoint — December 31, 2026 (Help Centre Part 1, frontend only)
+Guides for every screen, a Help button, searchable help centres and a signed-out `/support` page. No migration.
+Tested: type check, build, unit suite, mocked-network browser run. Not tested live. Support tickets (Part 2) are not
+built. Record: [15-help-centre.md](15-help-centre.md).
 
 ## Checkpoint — December 17, 2026 (Phase 7, frontend only)
 Installed: equipment photo/document uploads; service jobs from calendar occurrences (completed with the signed job

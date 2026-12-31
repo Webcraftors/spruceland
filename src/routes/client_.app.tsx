@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState, redirect } from "@tanstack/react-router";
-import { Home, Ticket, CalendarClock, User, Plus, UserPlus, Receipt } from "lucide-react";
+import { Home, Ticket, CalendarClock, User, Plus, UserPlus, Receipt, CircleHelp } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { clientSessionRepo } from "@/repositories/portal-repo";
 import { resolveClientSession } from "@/lib/client-session";
@@ -10,6 +10,7 @@ import { ClientSessionCtx } from "@/components/portal/shared";
 import { clientBrandStyle } from "@/lib/client-branding";
 import { cn } from "@/lib/utils";
 import { AssistantPanel } from "@/components/assistant/AssistantPanel";
+import { HelpButton } from "@/components/help/HelpButton";
 
 export const Route = createFileRoute("/client_/app")({
   ssr: false,
@@ -32,6 +33,8 @@ const NAV = [
   { to: "/client/app/schedule", label: "Schedule", icon: CalendarClock },
   { to: "/client/app/profile", label: "Profile", icon: User },
 ] as const;
+
+const loadGuides = () => import("@/lib/help/client");
 
 function ClientLayout() {
   const { clientSession: s } = Route.useRouteContext();
@@ -56,6 +59,9 @@ function ClientLayout() {
                 <n.icon className="h-4 w-4" />{n.label}
               </Link>
             ))}
+            <HelpButton load={loadGuides} reader={{ canInvite: !!s.canInvite }} home="/client/app/help">
+              <button type="button" className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground hover:bg-muted"><CircleHelp className="h-4 w-4" />Help</button>
+            </HelpButton>
           </nav>
           <div className="mt-auto rounded-lg bg-muted/60 p-3 text-xs">
             <div className="font-semibold truncate">{s.employeeName}</div>
@@ -67,7 +73,10 @@ function ClientLayout() {
         <div className="flex-1 min-w-0">
           <header className="md:hidden sticky top-0 z-20 bg-card/95 backdrop-blur border-b border-border px-4 h-14 flex items-center gap-3" style={{ paddingTop: "env(safe-area-inset-top)" }}>
             <img src={s.portalBranding?.logoUrl ?? "/spruceland-logo.png"} alt={s.portalBranding?.portalName ?? s.clientName} className="h-7 max-w-[40%] object-contain" />
-            <Link to="/client/app/billing" aria-label="Quotations and invoices" className="ml-auto grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-muted"><Receipt className="h-5 w-5" /></Link>
+            <Link to="/client/app/billing" aria-label="Quotations and invoices" className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted"><Receipt className="h-5 w-5" /></Link>
+            <HelpButton load={loadGuides} reader={{ canInvite: !!s.canInvite }} home="/client/app/help">
+              <button type="button" aria-label="Help" className="-ml-2 grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted"><CircleHelp className="h-5 w-5" /></button>
+            </HelpButton>
             <div className="text-right min-w-0">
               <div className="text-xs font-semibold truncate max-w-[50vw]">{s.site.name}</div>
               <div className="text-[10px] text-muted-foreground truncate">{s.clientName}</div>

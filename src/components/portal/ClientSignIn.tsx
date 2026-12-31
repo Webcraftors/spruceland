@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { LockKeyhole, MapPin } from "lucide-react";
 import { toast } from "sonner";
@@ -86,6 +86,7 @@ export function ClientSignIn({ slug = null }: { slug?: string | null }) {
         {!!organizations.length && <Button type="button" variant="link" className="w-full" onClick={async () => { await clientAuth.auth.signOut(); setOrganizations([]); }}>Use another account</Button>}
       </form>
       <p className="mt-6 text-xs text-muted-foreground">{entranceAllowsSignup(slug) ? "Invited team members should open the invitation email first. Creating an account does not grant store or administrator access." : "This portal is by invitation only. Open your invitation email to set up your account, or ask your administrator to invite you."}</p>
+      <Link to="/support" className="mt-3 inline-block text-xs font-medium text-primary">Can't sign in? Get help</Link>
     </main>
   </div>;
 }

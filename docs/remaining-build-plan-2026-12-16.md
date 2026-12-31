@@ -383,6 +383,10 @@ Record: `docs/backend-implementation/10-financials.md`. Actual migration files: 
   Yalelo special-casing; bulk import only after its row format is read from the running database; calendar
   automation stays off until CAL-D5-C3 is validated and approved.
 
+### Added 2026-12-31 — Help Centre and Support
+- Part 1, guides: **built 2026-12-31** (frontend only, not live-tested). Record: `backend-implementation/15-help-centre.md`.
+- Part 2, support tickets: **not started**, waits for the owner's go.
+
 ### Phase 8 — Database resume, migration to Supabase, three environments (when credits are added)
 1. Resume Lovable Cloud; remove the temporary agent test account's elevated access.
 2. Full schema + data backup (`pg_dump`) as the true baseline.

@@ -5,7 +5,7 @@ import {
   Ticket, LayoutDashboard, Briefcase, Users2, Package, ShoppingCart,
   DollarSign, Receipt, HardHat, BookOpen, Bell, Settings, Shield, LogOut, Menu, Search, MapPin, Sun, Moon, MoreHorizontal,
   Activity, PanelLeftClose, PanelLeftOpen,
-  Scale, UserPlus, Building2,
+  Scale, UserPlus, Building2, CircleHelp,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useSession, ROLE_LABELS, can, type Module, type Location } from "@/lib/session";
@@ -27,6 +27,7 @@ import { formatDistanceToNow, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
 import { AssistantPanel } from "@/components/assistant/AssistantPanel";
 import { useMyOrganizationId } from "@/lib/live/api";
+import { HelpButton } from "@/components/help/HelpButton";
 
 const NAV: { to: string; label: string; icon: any; module: Module }[] = [
   { to: "/dashboard",     label: "Dashboard",     icon: LayoutDashboard, module: "dashboard" },
@@ -177,6 +178,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Button variant="ghost" size="icon" className="h-9 w-9" onClick={toggleTheme} aria-label="Toggle theme">
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
+
+          <HelpButton load={() => import("@/lib/help/staff")} reader={session} home="/help">
+            <Button variant="ghost" size="icon" className="h-9 w-9" aria-label="Help"><CircleHelp className="h-4 w-4" /></Button>
+          </HelpButton>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

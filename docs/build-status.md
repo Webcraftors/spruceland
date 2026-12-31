@@ -299,3 +299,11 @@ Detail and evidence: [10-financials.md](backend-implementation/10-financials.md)
 - **Pending:** live database and real Sage; Sage supplier invoice field names unconfirmed (read defensively,
   never pushed); supplier payments to Sage off by default; `expense-receipts` bucket + policies to create;
   supplier bill attachments not wired; mileage claims need the rate per km.
+
+## Update — December 31, 2026 (Help Centre, Part 1: guides)
+- **Installed:** guides for every staff and client screen, a Help button that opens the guide for the current screen,
+  searchable help centres, and a signed-out `/support` page. No migration, no AI. Record:
+  [15-help-centre.md](backend-implementation/15-help-centre.md).
+- **Tested:** type check, build, unit suite 418/418, mocked-network browser run 10/10 (NOT live).
+- **Pending:** Part 2 (support tickets, guide feedback, contact row) waits for the owner's go; live check waits for
+  the database. App gaps found while writing are listed in the record.

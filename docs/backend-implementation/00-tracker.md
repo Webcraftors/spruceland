@@ -8,6 +8,12 @@ Tested: type check, build, unit suite, mocked-network browser run. Not tested li
 Part 2, support questions, is built with committed, unapplied migration 0024 (needs 0022 first), stub-tested only.
 Record: [16-help-and-support.md](16-help-and-support.md).
 
+## Checkpoint — December 31, 2026 (AI assistant read-only release, database still paused)
+Assistant made read-only and tightened (open-record context, limits and budget, activity log, signed server entries,
+shorter answers) with committed, unapplied migration 0021; details and evidence in [11-assistant.md](11-assistant.md).
+Tested: stub-tested SQL, unit suite 164/164, mocked-network click-through 29/29, type check, build. Not tested: any real
+model answer or live database call. New server secret needed: `ASSISTANT_SIGNING_SECRET`.
+
 ## Checkpoint — December 17, 2026 (Phase 7, frontend only)
 Installed: equipment photo/document uploads; service jobs from calendar occurrences (completed with the signed job
 card); Client 360 → Portal setup/activation screen (shape-driven read; save parameter names unconfirmed); client-app
@@ -169,3 +175,8 @@ No duplicate backend functions, changes to validated database structures, new gr
 - Database was previously reported paused; no resume or live query attempted in this session. Real accounts, saves, temporary test-account access removal and live transfer/signature acceptance remain blocked.
 - Physical phone/push acceptance, company particulars, Client 360, public onboarding and remaining ERP work remain pending.
 - No migrations, validated SQL edits, corporate portal activation, calendar automation or provider changes.
+
+## December 31, 2026 — security hardening
+- Installed: approved security plan stages 1–2 (server code, 0022, 0023). Not applied. See [15-security-hardening.md](15-security-hardening.md).
+- Tested: attack tests on a stand-in database, unit suite, type check, build, signed-out browser check.
+- Pending: database resume, then apply, live role tests and the second sign-in code.

@@ -1,6 +1,7 @@
 import { pushBatch, pullReceipts, pushPurchasingBatch, pullPurchasing, sageFetcher, sageEnv, type SyncStore, type PurchasingStore } from "@/server/sage.server";
 import type { PurchasingItem } from "@/lib/integrations/sage-purchasing";
-import type { PendingItem, SageSettings } from "@/lib/integrations/sage-za";
+import { sageFailureText, type PendingItem, type SageSettings } from "@/lib/integrations/sage-za";
+import { dbFailure, PublicError, type DbError } from "@/server/http.server";
 
 /**
  * Scheduled Sage Business Cloud sync (POST /api/public/cron/sage-sync, cron secret). Runs every
@@ -9,7 +10,7 @@ import type { PendingItem, SageSettings } from "@/lib/integrations/sage-za";
  * with via = 'schedule'. A failing connection is recorded and the others still run.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- functions added in 0019; types regenerate after it is applied
-type Rpc = (fn: string, args: Record<string, unknown>) => Promise<{ data: any; error: { message: string } | null }>;
+type Rpc = (fn: string, args: Record<string, unknown>) => Promise<{ data: any; error: DbError | null }>;
 interface DueConnection { id: string; organization_id: string; settings: SageSettings; last_pull_at: string | null }
 
 const MAX_BATCHES = 4; // up to 4 × 50 records per connection per run
@@ -22,7 +23,7 @@ export async function runScheduledSageSync(rpcOverride?: Rpc, fetchImpl: typeof 
   }
   const must = async (fn: string, args: Record<string, unknown>) => {
     const { data, error } = await rpc!(fn, args);
-    if (error) throw new Error(error.message);
+    if (error) throw dbFailure(error, "The sync could not be saved.");
     return data;
   };
   const due = (await must("cron_due_integration_connections", {})) as DueConnection[];
@@ -30,7 +31,7 @@ export async function runScheduledSageSync(rpcOverride?: Rpc, fetchImpl: typeof 
   const summary: { id: string; ok: boolean; sent?: number; failed?: number; pulled?: Record<string, number>; error?: string }[] = [];
   for (const conn of due) {
     try {
-      if (!env.apiKey || !env.user || !env.password) throw new Error("Sage isn't set up on the server (SAGE_ZA_API_KEY, SAGE_ZA_USERNAME, SAGE_ZA_PASSWORD).");
+      if (!env.apiKey || !env.user || !env.password) throw new PublicError("Sage isn't set up on the server (SAGE_ZA_API_KEY, SAGE_ZA_USERNAME, SAGE_ZA_PASSWORD).");
       const sage = sageFetcher(conn.settings, env, fetchImpl);
       const store: SyncStore = {
         pending: async (limit) => (await must("cron_integration_pending", { p_connection_id: conn.id, p_limit: limit })) as PendingItem[],
@@ -63,7 +64,7 @@ export async function runScheduledSageSync(rpcOverride?: Rpc, fetchImpl: typeof 
       await must("cron_integration_finish", { p_connection_id: conn.id, p_ok: true, p_summary: { sent, failed, ...(pulled ? { pulled } : {}), ...(purchasing ? { purchasing } : {}) } });
       summary.push({ id: conn.id, ok: true, sent, failed, pulled });
     } catch (e) {
-      const error = e instanceof Error ? e.message : "Automatic sync failed";
+      const error = e instanceof PublicError ? e.message : sageFailureText(e);
       await rpc("cron_integration_finish", { p_connection_id: conn.id, p_ok: false, p_summary: { error } });
       summary.push({ id: conn.id, ok: false, error });
     }

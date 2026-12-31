@@ -314,3 +314,21 @@ Detail and evidence: [10-financials.md](backend-implementation/10-financials.md)
 - **Tested:** attack tests stub-tested on local PostgreSQL with 0022, type check, build, unit suite, mocked-network
   browser run 20/20 (NOT live).
 - **Pending:** applying 0022 and 0024, the live check, and the support address for signed-out visitors.
+
+## Update — December 31, 2026 (AI assistant: read-only release)
+- **Installed:** the assistant can no longer propose or make changes; it now knows the open record and the person's role,
+  keeps answers and history short, has limits per person and a monthly dollar budget, and logs every lookup. Migration
+  `0021_assistant_safeguards.sql` committed, **not applied**. Record: `backend-implementation/11-assistant.md`.
+- **Tested:** stub-tested SQL (all passed); unit suite 164/164 (mocked network); mocked-network click-through 29/29;
+  type check; build.
+- **Pending:** live database, `ANTHROPIC_API_KEY`, `ASSISTANT_SIGNING_SECRET` (server and database), the 30-question
+  acceptance set, and approval of the security standard before any change tool.
+
+## Update — December 31, 2026 (security hardening)
+- **Installed:** approved security plan, stages 1 and 2: browser protection headers, request limits, plain errors, safer
+  finance email, patched packages, checks on every push. Migrations `0022_security_hardening.sql` and
+  `0023_storage_rules.sql` committed, **not applied**. Record: [15-security-hardening.md](backend-implementation/15-security-hardening.md).
+- **Tested:** stub-tested attack run and finance SQL 0012–0020 (passed); unit suite 156/156 (mocked network); type check;
+  build; signed-out browser check of the production build with the script policy on.
+- **Pending:** apply on resume, repeat the attacks per role on the live database, second sign-in code, Android and
+  Lovable editor checks. `is_protected_membership`'s parameter meaning needs confirming.

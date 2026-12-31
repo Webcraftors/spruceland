@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { validateSignOff } from "@/domain/ticket-workflow";
 import { readBreakdown, listReportMedia, type BreakdownRecord, type RepairClient, type RepairCard } from "@/lib/repair-records";
+import { useAssistantRecord } from "@/lib/assistant/page-record";
 
 export function RepairCardContent({ card }: { card: RepairCard }) {
   const s = card.snapshot;
@@ -19,7 +20,7 @@ export function RepairCardContent({ card }: { card: RepairCard }) {
     ["Fault identified", card.fault_identified], ["Work carried out", card.work_carried_out],
     ["Repair outcome", card.repair_outcome.replaceAll("_", " ")], ["Recommendations", card.recommendations],
     ["Technician sign-off method", card.signature_method], ["Paper card", card.physical_card_reference],
-    ["Client approval", card.client_approval ? `${card.client_approval.full_name} · ID ${card.client_approval.employee_ref} · ${new Date(card.client_approval.approved_at).toLocaleString()}` : "Awaiting client approval"],
+    ["Client approval", card.client_approval ? `${card.client_approval.full_name} · ID ${card.client_approval.employee_ref} · ${new Date(card.client_approval.approved_at).toLocaleString()}${card.client_approval.approved_by_account ? ` · signed in as ${card.client_approval.approved_by_account}` : ""}` : "Awaiting client approval"],
   ];
   return <article className="space-y-4">
     <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-3">
@@ -50,6 +51,7 @@ export function LiveBreakdownDetail({ client, id, employee }: { client: RepairCl
   const [error, setError] = useState<string | null>(null);
   async function reload() { try { setRecord(await readBreakdown(client, id)); setError(null); } catch (e) { setError(e instanceof Error ? e.message : "Report unavailable."); } }
   useEffect(() => { void reload(); }, [client, id]);
+  useAssistantRecord(record ? { type: "breakdown", id, label: `${record.reference} ${record.equipment_name ?? ""}` } : null);
   if (error) return <div className="space-y-3"><p role="alert" className="text-sm text-destructive">{error}</p><Button variant="outline" onClick={reload}>Retry</Button></div>;
   if (!record) return <p className="text-sm text-muted-foreground">Loading report…</p>;
   return <div className="space-y-5">

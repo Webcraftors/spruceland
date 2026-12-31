@@ -134,9 +134,10 @@ describe("handleSageAgent", () => {
     const rpc = async (fn: string, args: Record<string, unknown>) => { seen.push({ fn, args }); return { data: { items: [] }, error: null }; };
     expect((await handleSageAgent(agentPost({ op: "pending" }, "Bearer nope"), rpc)).status).toBe(401);
     expect((await handleSageAgent(agentPost({ op: "pending" }), rpc)).status).toBe(200);
-    expect(seen[0]).toEqual({ fn: "agent_integration_pending", args: { p_token: token, p_limit: 50 } });
+    expect(seen[0]).toEqual({ fn: "use_address_limit", args: { p_action: "sage_agent", p_address: "unknown" } });
+    expect(seen[1]).toEqual({ fn: "agent_integration_pending", args: { p_token: token, p_limit: 50 } });
     await handleSageAgent(agentPost({ op: "receipt", externalId: "P-1", customerExternalId: "CUST01", date: "2026-12-17", amount: 20 }), rpc);
-    expect(seen[1]!.fn).toBe("agent_integration_pulled_receipt");
+    expect(seen.at(-1)!.fn).toBe("agent_integration_pulled_receipt");
     expect((await handleSageAgent(agentPost({ op: "receipt", externalId: "P-1", customerExternalId: "C", date: "17/12/2026", amount: 20 }), rpc)).status).toBe(400);
   });
 

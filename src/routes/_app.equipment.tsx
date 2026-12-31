@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { occurrenceIdOf, type CalendarRpc, type OccurrenceJob } from "@/lib/maintenance-calendar";
 import { transferDestinations, transferProblem, type TransferLocation } from "@/lib/equipment-transfer";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useAssistantRecord } from "@/lib/assistant/page-record";
 
 const staffCalendarRpc: CalendarRpc = async (name, args) => (supabase.rpc as any)(name, args);
 
@@ -74,6 +75,8 @@ function EquipmentPage() {
     return out;
   }, [selectedOwner]);
   const [moving, setMoving] = useState<Row | null>(null);
+  const shown = verifying ?? files ?? servicing ?? moving;
+  useAssistantRecord(shown ? { type: "equipment", id: shown["equipment_id"] ?? shown["id"], label: `${shown["equipment_name"] ?? ""} S/N ${shown["serial_number"] ?? "unknown"}` } : null);
   const sites = eq.loading ? [] : eq.data?.locations ?? [];
   const siteName = (id: unknown) => sites.find(l => l.id === id)?.name;
   const destinations = transferDestinations(sites, moving?.["location_id"]);

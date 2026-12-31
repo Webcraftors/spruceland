@@ -14,6 +14,7 @@ import { OrgDepartments } from "@/components/live/OrgDepartments";
 import { AuditTrail } from "@/components/live/AuditTrail";
 import { ClientCommercial } from "@/components/finance/ClientCommercial";
 import { ClientPortalSetup } from "@/components/live/ClientPortalSetup";
+import { useAssistantRecord } from "@/lib/assistant/page-record";
 
 export const Route = createFileRoute("/_app/clients/$id")({
   head: () => pageMeta("Client — Spruceland IQ", "Client organization profile, equipment, compliance and service activity."),
@@ -24,6 +25,7 @@ function ClientDetail() {
   const { id } = useParams({ from: "/_app/clients/$id" });
   const { organizationId: actorOrganizationId, loading: actorLoading } = useMyOrganizationId();
   const [client, setClient] = useState<PortalOrganization | null | undefined>(undefined);
+  useAssistantRecord(client ? { type: "client", id, label: client.name } : null);
 
   useEffect(() => {
     readPortalAccess(supabase, false)

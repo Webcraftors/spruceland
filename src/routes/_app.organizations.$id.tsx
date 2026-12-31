@@ -18,6 +18,7 @@ import { OrgConfiguration } from "@/components/live/OrgConfiguration";
 import { OrgDepartments } from "@/components/live/OrgDepartments";
 import { EquipmentConfiguration } from "@/components/live/EquipmentConfiguration";
 import { AuditTrail } from "@/components/live/AuditTrail";
+import { useAssistantRecord } from "@/lib/assistant/page-record";
 
 export const Route = createFileRoute("/_app/organizations/$id")({
   head: () => pageMeta("Organization — Spruceland IQ", "Manage one organization's members, roles, sites and configuration."),
@@ -28,6 +29,7 @@ function OrganizationDetail() {
   const { id } = useParams({ from: "/_app/organizations/$id" });
   const { session } = useSession();
   const [org, setOrg] = useState<PortalOrganization | null | undefined>(undefined);
+  useAssistantRecord(org ? { type: "organization", id, label: org.name } : null);
 
   const load = () => {
     readPortalAccess(supabase, false)

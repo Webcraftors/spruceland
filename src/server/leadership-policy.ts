@@ -1,3 +1,4 @@
+import { readBodyLimited } from './http.server';
 /** Pure provisioning policy. No environment values, tokens or database state are retained here. */
 export const LEADERSHIP_CATEGORIES = [
   { prefix: 'SUPER_ADMIN_EMAIL_', type: 'super_admin' },
@@ -47,8 +48,8 @@ export async function provisionLeadershipRequest(request: Request, deps: Provisi
   if (!identity?.id || !identity.email) return reply(401, { error: 'Invalid authentication' });
   if (!identity.emailConfirmedAt || !Number.isFinite(Date.parse(identity.emailConfirmedAt))) return reply(403, { error: 'Verified email required' });
   // Accept an absent body or an empty object only; never consume identity parameters.
-  const body = await request.text();
-  if (body.length > 1024) return reply(413, { error: 'Request body too large' });
+  const body = await readBodyLimited(request, 1024);
+  if (body === null) return reply(413, { error: 'Request body too large' });
   if (body.trim()) {
     try {
       const input: unknown = JSON.parse(body);

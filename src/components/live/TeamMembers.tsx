@@ -8,10 +8,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 import {
   getManagedMembers, setMemberStatus, setMemberRoles, getAssignableMemberRoles,
   getManagedOrganizationApplications, getManagedLocations, listManagedDepartments,
-  setMemberApplications, setMemberResourceAssignments, isMissingFunction,
+  setMemberApplications, setMemberResourceAssignments, setMemberIdentity, isMissingFunction,
   type ManagedMember, type AssignableRole, type OrgApplication, type ManagedLocation, type ManagedDepartment,
 } from "@/lib/live/org-admin";
-import { MoreHorizontal, UserCog, LayoutGrid, MapPin } from "lucide-react";
+import { FormDialog } from "@/components/live/FormDialog";
+import { MoreHorizontal, UserCog, LayoutGrid, MapPin, IdCard } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 /** Real member list, status and role management for one organization. Every write goes through
@@ -25,6 +26,7 @@ export function TeamMembers({ organizationId }: { organizationId: string }) {
   const [roleTarget, setRoleTarget] = useState<ManagedMember | null>(null);
   const [appTarget, setAppTarget] = useState<ManagedMember | null>(null);
   const [resourceTarget, setResourceTarget] = useState<ManagedMember | null>(null);
+  const [identityTarget, setIdentityTarget] = useState<ManagedMember | null>(null);
   const rows = members ?? [];
 
   const act = (label: string, p: Promise<unknown>) =>
@@ -56,6 +58,7 @@ export function TeamMembers({ organizationId }: { organizationId: string }) {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild><Button size="icon" variant="ghost" className="h-8 w-8" disabled={!m.can_manage}><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => setIdentityTarget(m)}><IdCard className="mr-2 h-3.5 w-3.5" />Name & Employee ID</DropdownMenuItem>
                     <DropdownMenuItem onClick={() => setRoleTarget(m)}><UserCog className="mr-2 h-3.5 w-3.5" />Manage roles</DropdownMenuItem>
                     <DropdownMenuItem onClick={() => setAppTarget(m)}><LayoutGrid className="mr-2 h-3.5 w-3.5" />Portal access</DropdownMenuItem>
                     <DropdownMenuItem onClick={() => setResourceTarget(m)}><MapPin className="mr-2 h-3.5 w-3.5" />Sites & departments</DropdownMenuItem>
@@ -67,6 +70,23 @@ export function TeamMembers({ organizationId }: { organizationId: string }) {
           ))}
         </div>
       </LiveBlock>
+
+      {identityTarget && (
+        <FormDialog
+          open
+          title={`Name and Employee ID for ${identityTarget.full_name || identityTarget.email}`}
+          fields={[
+            { name: "fullName", label: "Full name", required: true, initial: identityTarget.full_name ?? "" },
+            { name: "employeeRef", label: "Employee ID / NRC", initial: identityTarget.employee_ref ?? "" },
+            { name: "reason", label: "Reason for the change", required: true },
+          ]}
+          onClose={() => setIdentityTarget(null)}
+          onSubmit={async (v) => {
+            await act("Details updated.", setMemberIdentity({ organizationId, memberId: identityTarget.member_id, fullName: v["fullName"] ?? "", employeeRef: v["employeeRef"] ?? "", reason: v["reason"] ?? "" })
+              .catch((e) => { throw isMissingFunction(e) ? new Error("This is ready but needs the pending database update first.") : e; }));
+          }}
+        />
+      )}
 
       {roleTarget && roles && (
         <RoleAssignDialog

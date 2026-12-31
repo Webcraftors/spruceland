@@ -63,6 +63,24 @@ export function setMemberRoles(args: { organizationId: string; memberId: string;
   });
 }
 
+/** Name and Employee ID are what a client's sign-off is checked against, so people can't set their own (0022). */
+export function setMemberIdentity(args: { organizationId: string; memberId: string; fullName: string; employeeRef: string; reason: string }) {
+  return call("set_member_identity", {
+    p_organization_id: args.organizationId, p_member_id: args.memberId,
+    p_full_name: args.fullName, p_employee_ref: args.employeeRef, p_reason: args.reason,
+  });
+}
+
+// ---- Use limits (0022, platform admins) ---------------------------------------
+
+export interface UsageLimit extends Row { action: string; label: string; max_uses: number; staff_max_uses: number; window_seconds: number }
+
+export function listUsageLimits() { return call<UsageLimit[]>("list_usage_limits", {}); }
+
+export function setUsageLimit(args: { action: string; maxUses: number; staffMaxUses: number; windowSeconds: number; reason: string }) {
+  return call("set_usage_limit", { p_action: args.action, p_max_uses: args.maxUses, p_staff_max_uses: args.staffMaxUses, p_window_seconds: args.windowSeconds, p_reason: args.reason });
+}
+
 export interface AssignableRole extends Row { role_id: string; role_name: string; description: string; permission_count: number }
 
 export function getAssignableMemberRoles(organizationId: string) {

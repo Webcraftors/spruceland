@@ -186,12 +186,18 @@ export const clientGetStatement = (clientOrganizationId: string, currency?: stri
 export const getVatSummary = (organizationId: string, from: string, to: string) => call<VatSummary>("get_vat_summary", { p_organization_id: organizationId, p_from: from, p_to: to });
 
 /** Email a sent/issued document to the client (server route; permission-checked and audited in SQL). */
-export async function emailSalesDocument(organizationId: string, documentId: string, to: string[], message?: string | null) {
+/** Thrown when some addresses have not been used for this client before; send again with confirmNew. */
+export class NewAddressesError extends Error {
+  constructor(readonly addresses: string[]) { super("Confirm the new addresses"); }
+}
+
+export async function emailSalesDocument(organizationId: string, documentId: string, to: string[], opts: { requestId: string; confirmNew?: boolean; message?: string | null }) {
   const { supabase } = await import("@/integrations/supabase/client");
   const { data } = await supabase.auth.getSession();
   if (!data.session) throw new Error("Please sign in again.");
-  const res = await fetch("/api/public/finance-send", { method: "POST", headers: { Authorization: `Bearer ${data.session.access_token}`, "Content-Type": "application/json" }, body: JSON.stringify({ organizationId, documentId, to, message: message ?? null }) });
-  const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+  const res = await fetch("/api/public/finance-send", { method: "POST", headers: { Authorization: `Bearer ${data.session.access_token}`, "Content-Type": "application/json" }, body: JSON.stringify({ organizationId, documentId, to, message: opts.message ?? null, requestId: opts.requestId, confirmNewAddresses: opts.confirmNew ?? false }) });
+  const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; newAddresses?: string[] };
+  if (res.status === 409 && json.newAddresses?.length) throw new NewAddressesError(json.newAddresses);
   if (!res.ok || !json.ok) throw new Error(json.error ?? "The email could not be sent.");
   return json;
 }

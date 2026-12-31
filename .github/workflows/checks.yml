@@ -1,0 +1,50 @@
+name: Checks
+# Tests, types, build and known-vulnerability check (docs/security/security-standard.md).
+on:
+  push:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bunx tsc --noEmit
+      - run: bunx vitest run
+      - run: bun run build
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      # Serious problems stop the check; moderate ones are listed.
+      - run: bun audit --audit-level=high
+  database-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env: { PGHOST: localhost, PGUSER: postgres }
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/sql-test/security/run.sh
+      - run: scripts/sql-test/run.sh 0012 0013 0014 0015 0016 0017 0019 0020
+      # + applies 0016 without its own tests, which 0021 replaces.
+      - run: scripts/sql-test/run.sh 0013 0014 0015 +0016 0021

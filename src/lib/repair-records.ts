@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { validateReportMedia } from "./report-media";
 export type RepairClient = SupabaseClient<Database>;
-export type Approval = { full_name: string; employee_ref: string; approved_at: string };
+export type Approval = { full_name: string; employee_ref: string; approved_at: string; /** Spruceland only. */ approved_by_account?: string | null };
 export type RepairCard = {
   id: string; reference: string; revision: number; job_id: string; snapshot: Record<string, Record<string, string> | null>;
   fault_identified: string; work_carried_out: string; repair_outcome: string; recommendations: string | null;

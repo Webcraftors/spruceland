@@ -3,15 +3,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useSession, ROLE_LABELS } from "@/lib/session";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import { toast } from "sonner";
 import { CompanyBrandingSettings } from "@/components/live/CompanyBrandingSettings";
 import { NotificationSettings } from "@/components/live/NotificationSettings";
 import { EquipmentConfiguration } from "@/components/live/EquipmentConfiguration";
 import { useMyOrganizationId } from "@/lib/live/api";
+import { UsageLimits } from "@/components/live/UsageLimits";
 import { AssistantSettings } from "@/components/assistant/AssistantSettings";
 
 export const Route = createFileRoute("/_app/settings")({
@@ -20,8 +18,7 @@ export const Route = createFileRoute("/_app/settings")({
 });
 
 function SettingsPage() {
-  const { session, setSession } = useSession();
-  const [name, setName] = useState(session?.name ?? "");
+  const { session } = useSession();
   const [notif, setNotif] = useState(true);
   const [density, setDensity] = useState(false);
 
@@ -36,15 +33,15 @@ function SettingsPage() {
       <Card className="bg-card border-border">
         <CardHeader><CardTitle>Profile</CardTitle></CardHeader>
         <CardContent className="space-y-4">
-          <div>
-            <Label htmlFor="n">Display name</Label>
-            <Input id="n" value={name} onChange={e => setName(e.target.value)} className="mt-1" />
+          <div className="text-sm">
+            <div className="text-xs text-muted-foreground">Name</div>
+            <div className="font-medium">{session.name}</div>
+            <p className="text-xs text-muted-foreground">Repairs are signed off against names, so an administrator changes them from Team.</p>
           </div>
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div><div className="text-xs text-muted-foreground">Role</div><div className="font-medium">{ROLE_LABELS[session.role]}</div></div>
             <div><div className="text-xs text-muted-foreground">Location</div><div className="font-medium">{session.location}</div></div>
           </div>
-          <Button onClick={() => { setSession({ ...session, name }); toast.success("Profile updated"); }}>Save</Button>
         </CardContent>
       </Card>
 
@@ -65,6 +62,8 @@ function SettingsPage() {
       <NotificationSettings />
 
       <AssistantSettings />
+
+      <UsageLimits />
 
       <EquipmentReferenceData />
     </div>

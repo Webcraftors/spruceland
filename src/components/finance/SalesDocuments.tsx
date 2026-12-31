@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Plus, Trash2, Printer, Search } from "lucide-react";
@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import {
   getFinanceSettings, listSalesDocuments, getSalesDocument, saveSalesDocument, listFinanceClients, listPriceItems,
   requestSalesDocumentApproval, approveSalesDocument, issueSalesDocument, setQuoteOutcome, cancelSalesDocument,
-  convertQuoteToInvoice, createCreditNote, retryZra, emailSalesDocument, has,
+  convertQuoteToInvoice, createCreditNote, retryZra, emailSalesDocument, NewAddressesError, has,
   type FinanceSettingsBundle, type FinancePermission, type SalesDocument, type SalesDocumentDetail, type SalesDocumentType,
   type SalesLineInput, type FinanceClient, type PriceItem, type SalesHeaderInput,
 } from "@/lib/live/finance";
@@ -295,6 +295,7 @@ export function DocumentDetail({ organizationId, id, permissions, onClose, onEdi
   const doc = useLive<SalesDocumentDetail>(() => getSalesDocument(organizationId, id), [organizationId, id]);
   const settings = useLive<FinanceSettingsBundle>(() => getFinanceSettings(organizationId), [organizationId]);
   const [busy, setBusy] = useState(false);
+  const sendId = useRef<{ same: string; id: string } | null>(null);
   const d = doc.data;
   useAssistantRecord(d ? { type: "sales_document", id, label: `${DOCUMENT_LABELS[d.document_type]} ${d.number ?? "(draft)"} ${d.client_name ?? ""}` } : null);
   const canManage = has(permissions, "finance.documents.manage");
@@ -345,7 +346,20 @@ export function DocumentDetail({ organizationId, id, permissions, onClose, onEdi
               {canManage && (d.status === "issued" || (isQuote && (d.status === "sent" || d.status === "accepted"))) &&
                 <Button size="sm" variant="outline" disabled={busy} onClick={() => {
                   const to = window.prompt("Email to (separate several with commas)", d.client_email ?? "")?.split(/[,;\s]+/).map((x) => x.trim()).filter(Boolean);
-                  if (to?.length) void run(`Emailed to ${to.join(", ")}.`, () => emailSalesDocument(organizationId, d.id, to));
+                  if (!to?.length) return;
+                  // The same send keeps its id until it succeeds, so trying again can't email twice.
+                  const same = `${d.id}|${to.join(",")}`;
+                  if (sendId.current?.same !== same) sendId.current = { same, id: crypto.randomUUID() };
+                  const requestId = sendId.current.id;
+                  void run(`Emailed to ${to.join(", ")}.`, async () => {
+                    try { await emailSalesDocument(organizationId, d.id, to, { requestId }); }
+                    catch (e) {
+                      if (!(e instanceof NewAddressesError)) throw e;
+                      if (!window.confirm(`Not used for ${d.client_name} before:\n\n${e.addresses.join("\n")}\n\nSend to ${e.addresses.length === 1 ? "this address" : "these addresses"}?`)) throw new Error("Not sent.");
+                      await emailSalesDocument(organizationId, d.id, to, { requestId, confirmNew: true });
+                    }
+                    sendId.current = null;
+                  });
                 }}>Email</Button>}
               <Button size="sm" variant="outline" asChild><Link to="/document/$id" params={{ id: d.id }} target="_blank"><Printer className="mr-1 h-3.5 w-3.5" />Print / PDF</Link></Button>
             </div>

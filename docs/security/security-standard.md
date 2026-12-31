@@ -1,6 +1,7 @@
 # Spruceland security standard
 
-Status: **draft, 2026-12-31, waiting for Mwando's approval.** This is the only security standard for this
+Status: **draft, 2026-12-31.** Mwando approved the security plan that day and the fixes follow this text; the
+standard itself has not been separately approved. Build record: `docs/backend-implementation/15-security-hardening.md`. This is the only security standard for this
 repository. Findings and fix order: "Spruceland IQ security plan" (https://claude.ai/artifact/3cepBuQxtNVwAVD6wBMwLc).
 A rule counts as **Enforced** only when an automated check fails if it is broken. "Partly" means the code follows
 it in places. Everything else is **Planned**.
@@ -18,7 +19,7 @@ it in places. Everything else is **Planned**.
 - Verify webhook signatures on the raw body, and refuse old or repeated deliveries.
 - Set allowed types and maximum size on the storage bucket, not only in the browser. Use generated object names.
 - No `innerHTML` or `dangerouslySetInnerHTML` with data.
-- Status: Partly (zod on the public routes).
+- Status: Enforced for body limits, image addresses and finance/storage paths (tests). Bucket limits wait for 0023.
 
 ## 3. Identity and access
 - Identity comes only from the verified token. Never use a user, role or organization sent by the browser as proof.
@@ -31,22 +32,23 @@ it in places. Everything else is **Planned**.
 - Fields used as proof of identity (name, Employee ID) are not editable by the person they identify.
 - Service role: only in server files that need it, never on a route acting for a signed-in user.
 - Signed links to files are short-lived. Client, staff and Super Admin sessions stay separate.
-- Status: Partly. Known gaps are in the plan.
+- Status: Partly. Enforced by `scripts/sql-test/security` for the functions in 0022; live core functions unreviewed.
 
 ## 4. Limits
 - Every action that creates, sends or costs money has a limit per person, counted in the database, plus a limit
   per address on the server (IPv6 grouped by /64).
 - Guessable paths (sign-in, invitation tokens, agent tokens): 5 failures in 15 minutes.
-- Proposed defaults: 10 tickets an hour, 20 store orders a day, 20 invitations an hour, 50 finance emails a day.
+- Approved defaults (adjustable in Settings): 10 tickets an hour, 20 store orders a day, 20 invitations an hour, 50 finance emails a day.
 - Refusals return 429 with `Retry-After`. List functions cap their page size.
-- Status: Planned.
+- New actions add a row to `usage_limits` and call `usage_require`, or `checkPersonLimit` on a server route.
+- Status: Partly. Written and tested in 0022, not applied. Guessable paths still planned.
 
 ## 5. Errors, headers and logs
 - Users see a plain message. Database and provider text goes to the server log only.
 - Every page is sent with Content-Security-Policy, Strict-Transport-Security, `nosniff`, Referrer-Policy and
   Permissions-Policy. Test against the Lovable editor frame and both Android apps before release.
 - Never log tokens, passwords, keys, invitation links or message bodies.
-- Status: Planned.
+- Status: Partly. Headers and error text are tested; real Android and Lovable checks are pending.
 
 ## 6. AI assistant
 - A fixed list of tools. No SQL, no free HTTP, and no tool that takes a function, table or address as an argument.
@@ -65,6 +67,8 @@ it in places. Everything else is **Planned**.
 - Off switches: the organization setting, or removing `ANTHROPIC_API_KEY` from the server.
 - Status: being built on the assistant branch.
 
+- Approval entries are signed by the server, including the start of a turn and each decision.
+
 ## 7. Support tickets and personal data
 - Tickets are visible only to the person who asked and to support staff. Internal notes never reach the asker.
 - Identity and role come from the session. Cap open tickets and tickets per day.
@@ -76,7 +80,7 @@ it in places. Everything else is **Planned**.
 - Secrets live in server settings only. The publishable database key is the only key allowed in the browser.
 - A leaked secret is replaced the same day; removing it from the code is not enough.
 - Run the dependency scan on every push and weekly. Fix critical and high advisories that reach the running app first.
-- Status: Planned.
+- Status: Enforced for the dependency scan (`.github/workflows/checks.yml`).
 
 ## 9. When something goes wrong
 1. **Contain:** suspend the account, switch off the feature, or replace the key.

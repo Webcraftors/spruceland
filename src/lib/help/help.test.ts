@@ -115,7 +115,7 @@ describe("the libraries", () => {
   it("have unique addresses and known headings", () => {
     expect(new Set(all.map((g) => g.slug)).size).toBe(all.length);
     for (const g of all) { expect(g.slug).toMatch(/^[a-z][a-z0-9-]+$/); expect(SECTIONS.map((s) => s.id)).toContain(g.section); }
-    expect(all.map((g) => g.slug), "kept for the support form").not.toContain("ask");
+    expect(all.map((g) => g.slug), "taken by /help/ask").not.toContain("ask");
   });
 
   it("keep staff guides out of what clients and visitors download", () => {
@@ -142,6 +142,9 @@ describe("finding a guide", () => {
     expect(guideForScreen(clientLibrary, "/client/app/tickets/new")?.slug).toBe("raise-ticket");
     expect(guideForScreen(clientLibrary, "/client/app/tickets/77")?.slug).toBe("approve-repair");
     expect(guideForScreen(owner, "/help")).toBeNull();
+    expect(guideForScreen(owner, "/help/ask")?.slug).toBe("ask-support");
+    expect(guideForScreen(clientLibrary, "/client/app/help/questions/9")?.slug).toBe("ask-spruceland");
+    expect(guideForScreen(guidesFor(staffLibrary, { role: "owner", canAnswer: true }), "/admin/support/9")?.slug).toBe("answer-support");
   });
 
   it("opens the page's own guide where several cover it", () => {
@@ -153,6 +156,7 @@ describe("finding a guide", () => {
     const slugs = technician.map((g) => g.slug);
     for (const hidden of ["invoices", "team", "organizations", "invite-people", "orders", "job-board"]) expect(slugs).not.toContain(hidden);
     expect(owner.map((g) => g.slug)).not.toContain("organizations");
+    expect(owner.map((g) => g.slug)).not.toContain("answer-support");
     expect(superAdmin.map((g) => g.slug)).toContain("organizations");
   });
 

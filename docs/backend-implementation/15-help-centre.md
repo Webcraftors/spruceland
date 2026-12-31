@@ -24,8 +24,7 @@ Built 2026-12-31. No database, no migration, no AI. Works with zero AI credits.
   at phone and desktop size. All data was made up. This proves nothing about live sign-in or permissions.
 
 ## Pending
-- Part 2, waiting for the owner's go: support questions and answers, "Was this useful?", the staff support view and
-  the support contact row.
+- Part 2 is recorded in [16-help-and-support.md](16-help-and-support.md).
 - Live check once the database is back.
 
 ## App gaps found while writing (guides do not describe these as working)

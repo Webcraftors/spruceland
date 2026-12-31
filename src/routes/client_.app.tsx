@@ -10,6 +10,7 @@ import { ClientSessionCtx } from "@/components/portal/shared";
 import { clientBrandStyle } from "@/lib/client-branding";
 import { cn } from "@/lib/utils";
 import { AssistantPanel } from "@/components/assistant/AssistantPanel";
+import { useAnswerToast, useSupport } from "@/components/support/use-support";
 import { HelpButton } from "@/components/help/HelpButton";
 
 export const Route = createFileRoute("/client_/app")({
@@ -38,6 +39,9 @@ const loadGuides = () => import("@/lib/help/client");
 
 function ClientLayout() {
   const { clientSession: s } = Route.useRouteContext();
+  const answers = useSupport("client");
+  const unread = answers.data?.unread ?? 0;
+  useAnswerToast(answers.data?.unread);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const path = useRouterState({ select: r => r.location.pathname });
@@ -60,7 +64,7 @@ function ClientLayout() {
               </Link>
             ))}
             <HelpButton load={loadGuides} reader={{ canInvite: !!s.canInvite }} home="/client/app/help">
-              <button type="button" className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground hover:bg-muted"><CircleHelp className="h-4 w-4" />Help</button>
+              <button type="button" className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground hover:bg-muted"><CircleHelp className="h-4 w-4" />Help{unread > 0 && <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-destructive px-1 text-xs font-bold text-destructive-foreground">{unread}</span>}</button>
             </HelpButton>
           </nav>
           <div className="mt-auto rounded-lg bg-muted/60 p-3 text-xs">
@@ -75,7 +79,7 @@ function ClientLayout() {
             <img src={s.portalBranding?.logoUrl ?? "/spruceland-logo.png"} alt={s.portalBranding?.portalName ?? s.clientName} className="h-7 max-w-[40%] object-contain" />
             <Link to="/client/app/billing" aria-label="Quotations and invoices" className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted"><Receipt className="h-5 w-5" /></Link>
             <HelpButton load={loadGuides} reader={{ canInvite: !!s.canInvite }} home="/client/app/help">
-              <button type="button" aria-label="Help" className="-ml-2 grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted"><CircleHelp className="h-5 w-5" /></button>
+              <button type="button" aria-label="Help" className="relative -ml-2 grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted"><CircleHelp className="h-5 w-5" />{unread > 0 && <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">{unread}</span>}</button>
             </HelpButton>
             <div className="text-right min-w-0">
               <div className="text-xs font-semibold truncate max-w-[50vw]">{s.site.name}</div>

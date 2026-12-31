@@ -4,8 +4,9 @@ Updated: 2026-12-31. The live database is the source of truth; repository migrat
 
 ## Checkpoint — December 31, 2026 (Help Centre Part 1, frontend only)
 Guides for every screen, a Help button, searchable help centres and a signed-out `/support` page. No migration.
-Tested: type check, build, unit suite, mocked-network browser run. Not tested live. Support tickets (Part 2) are not
-built. Record: [15-help-centre.md](15-help-centre.md).
+Tested: type check, build, unit suite, mocked-network browser run. Not tested live. Record: [15-help-centre.md](15-help-centre.md).
+Part 2, support questions, is built with committed, unapplied migration 0024 (needs 0022 first), stub-tested only.
+Record: [16-help-and-support.md](16-help-and-support.md).
 
 ## Checkpoint — December 17, 2026 (Phase 7, frontend only)
 Installed: equipment photo/document uploads; service jobs from calendar occurrences (completed with the signed job

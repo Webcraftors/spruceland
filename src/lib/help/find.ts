@@ -20,7 +20,7 @@ export const SECTIONS: { id: string; title: string }[] = [
   { id: "account", title: "Your account" },
 ];
 
-export interface Reader { role?: Role; canInvite?: boolean; platformAdmin?: boolean }
+export interface Reader { role?: Role; canInvite?: boolean; platformAdmin?: boolean; canAnswer?: boolean }
 
 /** The guides for the screens this person has. A help filter only: the database guards the data itself. */
 export const guidesFor = (all: readonly Guide[], reader: Reader): Guide[] =>
@@ -28,6 +28,7 @@ export const guidesFor = (all: readonly Guide[], reader: Reader): Guide[] =>
     if (g.roles && (!reader.role || !g.roles.includes(reader.role))) return false;
     if (!g.needs) return true;
     if (g.needs === "invite") return !!reader.canInvite;
+    if (g.needs === "support") return !!reader.canAnswer;
     if (g.needs === "platform") return !!reader.platformAdmin;
     return !!reader.platformAdmin || (!!reader.role && can(reader.role, g.needs));
   });

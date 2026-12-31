@@ -40,6 +40,7 @@ import { Route as AppClientsIndexRouteImport } from './routes/_app.clients.index
 import { Route as AppClientsIdRouteImport } from './routes/_app.clients.$id'
 import { Route as AppHelpIndexRouteImport } from './routes/_app.help.index'
 import { Route as AppHelpSlugRouteImport } from './routes/_app.help.$slug'
+import { Route as AppHelpAskRouteImport } from './routes/_app.help.ask'
 import { Route as AppJobsIndexRouteImport } from './routes/_app.jobs.index'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
 import { Route as AppKnowledgeIndexRouteImport } from './routes/_app.knowledge.index'
@@ -57,13 +58,18 @@ import { Route as ClientAppBillingRouteImport } from './routes/client_.app.billi
 import { Route as ClientAppPeopleRouteImport } from './routes/client_.app.people'
 import { Route as ClientAppProfileRouteImport } from './routes/client_.app.profile'
 import { Route as ClientAppScheduleRouteImport } from './routes/client_.app.schedule'
+import { Route as AppAdminSupportIndexRouteImport } from './routes/_app.admin.support.index'
+import { Route as AppAdminSupportIdRouteImport } from './routes/_app.admin.support.$id'
+import { Route as AppHelpQuestionsIdRouteImport } from './routes/_app.help.questions.$id'
 import { Route as ApiPublicCronDispatchNotificationsRouteImport } from './routes/api/public/cron/dispatch-notifications'
 import { Route as ApiPublicCronSageSyncRouteImport } from './routes/api/public/cron/sage-sync'
 import { Route as ClientAppHelpIndexRouteImport } from './routes/client_.app.help.index'
 import { Route as ClientAppHelpSlugRouteImport } from './routes/client_.app.help.$slug'
+import { Route as ClientAppHelpAskRouteImport } from './routes/client_.app.help.ask'
 import { Route as ClientAppTicketsIndexRouteImport } from './routes/client_.app.tickets.index'
 import { Route as ClientAppTicketsIdRouteImport } from './routes/client_.app.tickets.$id'
 import { Route as ClientAppTicketsNewRouteImport } from './routes/client_.app.tickets.new'
+import { Route as ClientAppHelpQuestionsIdRouteImport } from './routes/client_.app.help.questions.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -219,6 +225,11 @@ const AppHelpSlugRoute = AppHelpSlugRouteImport.update({
   path: '/help/$slug',
   getParentRoute: () => AppRoute,
 } as any)
+const AppHelpAskRoute = AppHelpAskRouteImport.update({
+  id: '/help/ask',
+  path: '/help/ask',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppJobsIndexRoute = AppJobsIndexRouteImport.update({
   id: '/jobs/',
   path: '/jobs/',
@@ -306,6 +317,21 @@ const ClientAppScheduleRoute = ClientAppScheduleRouteImport.update({
   path: '/schedule',
   getParentRoute: () => ClientAppRoute,
 } as any)
+const AppAdminSupportIndexRoute = AppAdminSupportIndexRouteImport.update({
+  id: '/admin/support/',
+  path: '/admin/support/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminSupportIdRoute = AppAdminSupportIdRouteImport.update({
+  id: '/admin/support/$id',
+  path: '/admin/support/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHelpQuestionsIdRoute = AppHelpQuestionsIdRouteImport.update({
+  id: '/help/questions/$id',
+  path: '/help/questions/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 const ApiPublicCronDispatchNotificationsRoute =
   ApiPublicCronDispatchNotificationsRouteImport.update({
     id: '/api/public/cron/dispatch-notifications',
@@ -327,6 +353,11 @@ const ClientAppHelpSlugRoute = ClientAppHelpSlugRouteImport.update({
   path: '/help/$slug',
   getParentRoute: () => ClientAppRoute,
 } as any)
+const ClientAppHelpAskRoute = ClientAppHelpAskRouteImport.update({
+  id: '/help/ask',
+  path: '/help/ask',
+  getParentRoute: () => ClientAppRoute,
+} as any)
 const ClientAppTicketsIndexRoute = ClientAppTicketsIndexRouteImport.update({
   id: '/tickets/',
   path: '/tickets/',
@@ -342,6 +373,12 @@ const ClientAppTicketsNewRoute = ClientAppTicketsNewRouteImport.update({
   path: '/tickets/new',
   getParentRoute: () => ClientAppRoute,
 } as any)
+const ClientAppHelpQuestionsIdRoute =
+  ClientAppHelpQuestionsIdRouteImport.update({
+    id: '/help/questions/$id',
+    path: '/help/questions/$id',
+    getParentRoute: () => ClientAppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -371,6 +408,7 @@ export interface FileRoutesByFullPath {
   '/client-tickets/$id': typeof AppClientTicketsIdRoute
   '/clients/$id': typeof AppClientsIdRoute
   '/help/$slug': typeof AppHelpSlugRoute
+  '/help/ask': typeof AppHelpAskRoute
   '/jobs/$id': typeof AppJobsIdRoute
   '/knowledge/$slug': typeof AppKnowledgeSlugRoute
   '/organizations/$id': typeof AppOrganizationsIdRoute
@@ -391,13 +429,18 @@ export interface FileRoutesByFullPath {
   '/knowledge/': typeof AppKnowledgeIndexRoute
   '/organizations/': typeof AppOrganizationsIndexRoute
   '/client/app/': typeof ClientAppIndexRoute
+  '/admin/support/$id': typeof AppAdminSupportIdRoute
+  '/help/questions/$id': typeof AppHelpQuestionsIdRoute
   '/api/public/cron/dispatch-notifications': typeof ApiPublicCronDispatchNotificationsRoute
   '/api/public/cron/sage-sync': typeof ApiPublicCronSageSyncRoute
   '/client/app/help/$slug': typeof ClientAppHelpSlugRoute
+  '/client/app/help/ask': typeof ClientAppHelpAskRoute
   '/client/app/tickets/$id': typeof ClientAppTicketsIdRoute
   '/client/app/tickets/new': typeof ClientAppTicketsNewRoute
+  '/admin/support/': typeof AppAdminSupportIndexRoute
   '/client/app/help/': typeof ClientAppHelpIndexRoute
   '/client/app/tickets/': typeof ClientAppTicketsIndexRoute
+  '/client/app/help/questions/$id': typeof ClientAppHelpQuestionsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -426,6 +469,7 @@ export interface FileRoutesByTo {
   '/client-tickets/$id': typeof AppClientTicketsIdRoute
   '/clients/$id': typeof AppClientsIdRoute
   '/help/$slug': typeof AppHelpSlugRoute
+  '/help/ask': typeof AppHelpAskRoute
   '/jobs/$id': typeof AppJobsIdRoute
   '/knowledge/$slug': typeof AppKnowledgeSlugRoute
   '/organizations/$id': typeof AppOrganizationsIdRoute
@@ -446,13 +490,18 @@ export interface FileRoutesByTo {
   '/knowledge': typeof AppKnowledgeIndexRoute
   '/organizations': typeof AppOrganizationsIndexRoute
   '/client/app': typeof ClientAppIndexRoute
+  '/admin/support/$id': typeof AppAdminSupportIdRoute
+  '/help/questions/$id': typeof AppHelpQuestionsIdRoute
   '/api/public/cron/dispatch-notifications': typeof ApiPublicCronDispatchNotificationsRoute
   '/api/public/cron/sage-sync': typeof ApiPublicCronSageSyncRoute
   '/client/app/help/$slug': typeof ClientAppHelpSlugRoute
+  '/client/app/help/ask': typeof ClientAppHelpAskRoute
   '/client/app/tickets/$id': typeof ClientAppTicketsIdRoute
   '/client/app/tickets/new': typeof ClientAppTicketsNewRoute
+  '/admin/support': typeof AppAdminSupportIndexRoute
   '/client/app/help': typeof ClientAppHelpIndexRoute
   '/client/app/tickets': typeof ClientAppTicketsIndexRoute
+  '/client/app/help/questions/$id': typeof ClientAppHelpQuestionsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -484,6 +533,7 @@ export interface FileRoutesById {
   '/_app/client-tickets/$id': typeof AppClientTicketsIdRoute
   '/_app/clients/$id': typeof AppClientsIdRoute
   '/_app/help/$slug': typeof AppHelpSlugRoute
+  '/_app/help/ask': typeof AppHelpAskRoute
   '/_app/jobs/$id': typeof AppJobsIdRoute
   '/_app/knowledge/$slug': typeof AppKnowledgeSlugRoute
   '/_app/organizations/$id': typeof AppOrganizationsIdRoute
@@ -504,13 +554,18 @@ export interface FileRoutesById {
   '/_app/knowledge/': typeof AppKnowledgeIndexRoute
   '/_app/organizations/': typeof AppOrganizationsIndexRoute
   '/client_/app/': typeof ClientAppIndexRoute
+  '/_app/admin/support/$id': typeof AppAdminSupportIdRoute
+  '/_app/help/questions/$id': typeof AppHelpQuestionsIdRoute
   '/api/public/cron/dispatch-notifications': typeof ApiPublicCronDispatchNotificationsRoute
   '/api/public/cron/sage-sync': typeof ApiPublicCronSageSyncRoute
   '/client_/app/help/$slug': typeof ClientAppHelpSlugRoute
+  '/client_/app/help/ask': typeof ClientAppHelpAskRoute
   '/client_/app/tickets/$id': typeof ClientAppTicketsIdRoute
   '/client_/app/tickets/new': typeof ClientAppTicketsNewRoute
+  '/_app/admin/support/': typeof AppAdminSupportIndexRoute
   '/client_/app/help/': typeof ClientAppHelpIndexRoute
   '/client_/app/tickets/': typeof ClientAppTicketsIndexRoute
+  '/client_/app/help/questions/$id': typeof ClientAppHelpQuestionsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -542,6 +597,7 @@ export interface FileRouteTypes {
     | '/client-tickets/$id'
     | '/clients/$id'
     | '/help/$slug'
+    | '/help/ask'
     | '/jobs/$id'
     | '/knowledge/$slug'
     | '/organizations/$id'
@@ -562,13 +618,18 @@ export interface FileRouteTypes {
     | '/knowledge/'
     | '/organizations/'
     | '/client/app/'
+    | '/admin/support/$id'
+    | '/help/questions/$id'
     | '/api/public/cron/dispatch-notifications'
     | '/api/public/cron/sage-sync'
     | '/client/app/help/$slug'
+    | '/client/app/help/ask'
     | '/client/app/tickets/$id'
     | '/client/app/tickets/new'
+    | '/admin/support/'
     | '/client/app/help/'
     | '/client/app/tickets/'
+    | '/client/app/help/questions/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -597,6 +658,7 @@ export interface FileRouteTypes {
     | '/client-tickets/$id'
     | '/clients/$id'
     | '/help/$slug'
+    | '/help/ask'
     | '/jobs/$id'
     | '/knowledge/$slug'
     | '/organizations/$id'
@@ -617,13 +679,18 @@ export interface FileRouteTypes {
     | '/knowledge'
     | '/organizations'
     | '/client/app'
+    | '/admin/support/$id'
+    | '/help/questions/$id'
     | '/api/public/cron/dispatch-notifications'
     | '/api/public/cron/sage-sync'
     | '/client/app/help/$slug'
+    | '/client/app/help/ask'
     | '/client/app/tickets/$id'
     | '/client/app/tickets/new'
+    | '/admin/support'
     | '/client/app/help'
     | '/client/app/tickets'
+    | '/client/app/help/questions/$id'
   id:
     | '__root__'
     | '/'
@@ -654,6 +721,7 @@ export interface FileRouteTypes {
     | '/_app/client-tickets/$id'
     | '/_app/clients/$id'
     | '/_app/help/$slug'
+    | '/_app/help/ask'
     | '/_app/jobs/$id'
     | '/_app/knowledge/$slug'
     | '/_app/organizations/$id'
@@ -674,13 +742,18 @@ export interface FileRouteTypes {
     | '/_app/knowledge/'
     | '/_app/organizations/'
     | '/client_/app/'
+    | '/_app/admin/support/$id'
+    | '/_app/help/questions/$id'
     | '/api/public/cron/dispatch-notifications'
     | '/api/public/cron/sage-sync'
     | '/client_/app/help/$slug'
+    | '/client_/app/help/ask'
     | '/client_/app/tickets/$id'
     | '/client_/app/tickets/new'
+    | '/_app/admin/support/'
     | '/client_/app/help/'
     | '/client_/app/tickets/'
+    | '/client_/app/help/questions/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -926,6 +999,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHelpSlugRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/help/ask': {
+      id: '/_app/help/ask'
+      path: '/help/ask'
+      fullPath: '/help/ask'
+      preLoaderRoute: typeof AppHelpAskRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/jobs/': {
       id: '/_app/jobs/'
       path: '/jobs'
@@ -1045,6 +1125,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClientAppScheduleRouteImport
       parentRoute: typeof ClientAppRoute
     }
+    '/_app/admin/support/': {
+      id: '/_app/admin/support/'
+      path: '/admin/support'
+      fullPath: '/admin/support/'
+      preLoaderRoute: typeof AppAdminSupportIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin/support/$id': {
+      id: '/_app/admin/support/$id'
+      path: '/admin/support/$id'
+      fullPath: '/admin/support/$id'
+      preLoaderRoute: typeof AppAdminSupportIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/help/questions/$id': {
+      id: '/_app/help/questions/$id'
+      path: '/help/questions/$id'
+      fullPath: '/help/questions/$id'
+      preLoaderRoute: typeof AppHelpQuestionsIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/public/cron/dispatch-notifications': {
       id: '/api/public/cron/dispatch-notifications'
       path: '/api/public/cron/dispatch-notifications'
@@ -1073,6 +1174,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClientAppHelpSlugRouteImport
       parentRoute: typeof ClientAppRoute
     }
+    '/client_/app/help/ask': {
+      id: '/client_/app/help/ask'
+      path: '/help/ask'
+      fullPath: '/client/app/help/ask'
+      preLoaderRoute: typeof ClientAppHelpAskRouteImport
+      parentRoute: typeof ClientAppRoute
+    }
     '/client_/app/tickets/': {
       id: '/client_/app/tickets/'
       path: '/tickets'
@@ -1094,6 +1202,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClientAppTicketsNewRouteImport
       parentRoute: typeof ClientAppRoute
     }
+    '/client_/app/help/questions/$id': {
+      id: '/client_/app/help/questions/$id'
+      path: '/help/questions/$id'
+      fullPath: '/client/app/help/questions/$id'
+      preLoaderRoute: typeof ClientAppHelpQuestionsIdRouteImport
+      parentRoute: typeof ClientAppRoute
+    }
   }
 }
 
@@ -1113,6 +1228,7 @@ interface AppRouteChildren {
   AppClientTicketsIdRoute: typeof AppClientTicketsIdRoute
   AppClientsIdRoute: typeof AppClientsIdRoute
   AppHelpSlugRoute: typeof AppHelpSlugRoute
+  AppHelpAskRoute: typeof AppHelpAskRoute
   AppJobsIdRoute: typeof AppJobsIdRoute
   AppKnowledgeSlugRoute: typeof AppKnowledgeSlugRoute
   AppOrganizationsIdRoute: typeof AppOrganizationsIdRoute
@@ -1122,6 +1238,9 @@ interface AppRouteChildren {
   AppJobsIndexRoute: typeof AppJobsIndexRoute
   AppKnowledgeIndexRoute: typeof AppKnowledgeIndexRoute
   AppOrganizationsIndexRoute: typeof AppOrganizationsIndexRoute
+  AppAdminSupportIdRoute: typeof AppAdminSupportIdRoute
+  AppHelpQuestionsIdRoute: typeof AppHelpQuestionsIdRoute
+  AppAdminSupportIndexRoute: typeof AppAdminSupportIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -1140,6 +1259,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppClientTicketsIdRoute: AppClientTicketsIdRoute,
   AppClientsIdRoute: AppClientsIdRoute,
   AppHelpSlugRoute: AppHelpSlugRoute,
+  AppHelpAskRoute: AppHelpAskRoute,
   AppJobsIdRoute: AppJobsIdRoute,
   AppKnowledgeSlugRoute: AppKnowledgeSlugRoute,
   AppOrganizationsIdRoute: AppOrganizationsIdRoute,
@@ -1149,6 +1269,9 @@ const AppRouteChildren: AppRouteChildren = {
   AppJobsIndexRoute: AppJobsIndexRoute,
   AppKnowledgeIndexRoute: AppKnowledgeIndexRoute,
   AppOrganizationsIndexRoute: AppOrganizationsIndexRoute,
+  AppAdminSupportIdRoute: AppAdminSupportIdRoute,
+  AppHelpQuestionsIdRoute: AppHelpQuestionsIdRoute,
+  AppAdminSupportIndexRoute: AppAdminSupportIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
@@ -1160,10 +1283,12 @@ interface ClientAppRouteChildren {
   ClientAppScheduleRoute: typeof ClientAppScheduleRoute
   ClientAppIndexRoute: typeof ClientAppIndexRoute
   ClientAppHelpSlugRoute: typeof ClientAppHelpSlugRoute
+  ClientAppHelpAskRoute: typeof ClientAppHelpAskRoute
   ClientAppTicketsIdRoute: typeof ClientAppTicketsIdRoute
   ClientAppTicketsNewRoute: typeof ClientAppTicketsNewRoute
   ClientAppHelpIndexRoute: typeof ClientAppHelpIndexRoute
   ClientAppTicketsIndexRoute: typeof ClientAppTicketsIndexRoute
+  ClientAppHelpQuestionsIdRoute: typeof ClientAppHelpQuestionsIdRoute
 }
 
 const ClientAppRouteChildren: ClientAppRouteChildren = {
@@ -1173,10 +1298,12 @@ const ClientAppRouteChildren: ClientAppRouteChildren = {
   ClientAppScheduleRoute: ClientAppScheduleRoute,
   ClientAppIndexRoute: ClientAppIndexRoute,
   ClientAppHelpSlugRoute: ClientAppHelpSlugRoute,
+  ClientAppHelpAskRoute: ClientAppHelpAskRoute,
   ClientAppTicketsIdRoute: ClientAppTicketsIdRoute,
   ClientAppTicketsNewRoute: ClientAppTicketsNewRoute,
   ClientAppHelpIndexRoute: ClientAppHelpIndexRoute,
   ClientAppTicketsIndexRoute: ClientAppTicketsIndexRoute,
+  ClientAppHelpQuestionsIdRoute: ClientAppHelpQuestionsIdRoute,
 }
 
 const ClientAppRouteWithChildren = ClientAppRoute._addFileChildren(

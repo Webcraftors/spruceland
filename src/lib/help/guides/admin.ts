@@ -3,6 +3,35 @@ import { affects, example, fields, problems, steps, text, tip, warning, type Gui
 /** Owners, administrators and Super Admins: people, permissions, settings and companies. */
 export const adminGuides: Guide[] = [
   {
+    slug: "answer-support", title: "Answer support questions", audience: ["staff"], section: "people",
+    summary: "Read questions from staff and clients, answer them, and keep notes the asker never sees.",
+    who: "Owners, administrators and Super Admins, and roles given the support permission.",
+    covers: [{ route: "/admin/support" }, { route: "/admin/support/$id" }, { route: "/admin/support", panel: "Questions" }, { route: "/admin/support", panel: "Guide feedback" }, { route: "/admin/support", panel: "Contact details" }],
+    needs: "support", migration: "0024_help_and_support.sql",
+    words: "helpdesk ticket reply note contact email phone hours feedback",
+    body: [
+      steps("Answer a question",
+        "Open **Support**. The number beside it is how many wait for an answer.",
+        "Choose the question at the top. Whoever has waited longest comes first.",
+        "Read who asked and which screen they were on.",
+        "Type under **Your answer** and press **Send answer**.",
+        "Press **Close question** when nothing is left to do."),
+      fields("On this page",
+        ["Questions", "sometimes", "Every question. Use **Needs an answer**, **Answered**, **Closed** or **All**."],
+        ["Guide feedback", "sometimes", "Which guides people found useful, and what they said was missing. No names are shown."],
+        ["Contact details", "sometimes", "The email, phone and hours people see. Press **Save contact details** after a change."],
+        ["Save internal note", "sometimes", "Keeps what you typed for the support team only."]),
+      example("Passing a question on", "A store asks about an invoice. Write “Checked with accounts, credit note coming” and press **Save internal note**. When it is ready, write to the store and press **Send answer**."),
+      affects(["The person who asked", "Is told there is an answer. They see your name, never the notes."], ["Their company", "Sees nothing. If they need to know, the person who asked can tell them."]),
+      problems(
+        ["“Nobody is waiting for an answer.”", "Every question is answered or closed. Choose **All** to see them."],
+        ["“This account was deleted, so its text was removed.”", "The question stays in the count, but there is nobody left to answer."],
+        ["“Only an administrator can change these.”", "Your role can answer questions but not change the contact details. Ask an administrator."]),
+      warning("Check whether you are pressing **Send answer** or **Save internal note**. An answer can't be taken back."),
+    ],
+    next: ["ask-support"],
+  },
+  {
     slug: "team", title: "Manage your team's access", audience: ["staff"], section: "people",
     summary: "Change a person's role, which app they can open and which sites they work at, or suspend them.",
     who: "Staff who may manage members. Others can look at the list.",

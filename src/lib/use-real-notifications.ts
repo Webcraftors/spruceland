@@ -7,10 +7,11 @@ export function useRealNotifications() {
   return { notifications: data?.items ?? [], unread: data?.unread_count ?? 0, error, loading, reload, markRead, markAllRead };
 }
 
-export function notificationDestination(n: Row): { to: "/jobs/$id" | "/client-tickets/$id" | "/clients/$id"; id: string } | null {
+export function notificationDestination(n: Row): { to: "/jobs/$id" | "/client-tickets/$id" | "/clients/$id" | "/admin/support/$id" | "/help/questions/$id"; id: string } | null {
   const id = String(n["entity_id"] ?? "");
   if (!id) return null;
   if (n["entity_type"] === "breakdown") return { to: "/client-tickets/$id", id };
+  if (n["entity_type"] === "support_request") return { to: n["notification_type"] === "support.asked" ? "/admin/support/$id" : "/help/questions/$id", id };
   if (n["entity_type"] === "job") return { to: "/jobs/$id", id };
   if (n["entity_type"] === "organization") return { to: "/clients/$id", id };
   return null;

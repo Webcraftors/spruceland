@@ -1,7 +1,41 @@
-import { affects, example, problems, steps, text, tip, type Guide } from "../types";
+import { affects, example, fields, problems, steps, text, tip, warning, type Guide } from "../types";
+
+/** The same two screens in each portal, so the same words, on that portal's own addresses. */
+const askGuide = (slug: string, audience: "staff" | "client", base: "/help" | "/client/app/help"): Guide => ({
+  slug, title: "Ask the support team a question", audience: [audience], section: "account",
+  summary: "Send a question from inside the app, read the answer and write back.",
+  who: "Anybody who is signed in.",
+  covers: [{ route: `${base}/ask` }, { route: `${base}/questions/$id` }], migration: "0024_help_and_support.sql",
+  words: "help support contact problem question stuck email phone complain",
+  body: [
+    steps("Ask",
+      "Press **Help**, then **Ask for help**.",
+      "Under **What is it about?**, choose the closest subject.",
+      "Type a **Short title**, then write what happened under **Your question**.",
+      "Press **Send question**."),
+    steps("Read the answer",
+      "A number on the help button means there is an answer you haven't read.",
+      "Open **Ask for help**. Your question says **New answer** under **Your questions**.",
+      "Open it to read the answer. To reply, type under **Add a message** and press **Send message**.",
+      "Press **Close question** when you are done. Writing in it again opens it again."),
+    fields("The question form",
+      ["What is it about?", "needed", "Sends it to somebody who knows the subject."],
+      ["Short title", "needed", "A few words, up to 120 letters."],
+      ["Your question", "needed", "What you were doing, what you expected and what you saw."]),
+    example("A question that gets a quick answer", "Title: “I can't save a photo”. Question: “I pressed Add and chose a photo from my phone. It loads, then nothing appears. It started this morning.”"),
+    affects(["Your colleagues", "Can't read your question, and neither can your manager. Only you and the support team can."]),
+    problems(
+      ["“Asking for help isn't switched on yet.”", "This part isn't running yet. Ask your administrator for now."],
+      ["It says I have 5 questions waiting", "You can have 5 open at once. Add to one of them, or close one you no longer need."],
+      ["It says I reached the limit", "You can ask 10 questions a day. Add a message to one you already asked, or try again later."]),
+    warning("Never write a password, PIN or code in a question. Support never needs them."),
+  ],
+});
 
 /** Printed documents: the same page for staff and clients, so the same guide. */
 export const sharedGuides: Guide[] = [
+  askGuide("ask-support", "staff", "/help"),
+  askGuide("ask-spruceland", "client", "/client/app/help"),
   {
     slug: "print-job-card", title: "Print a job card or save it as a PDF", audience: ["staff", "client"], section: "jobs",
     summary: "Open the official record of a repair and print it, or keep it as a PDF.",

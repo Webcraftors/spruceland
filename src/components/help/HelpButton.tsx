@@ -5,6 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { guideForScreen, guidesFor, type Reader } from "@/lib/help/find";
 import type { Guide } from "@/lib/help/types";
+import { GuideFeedback } from "@/components/support/GuideFeedback";
+import { AskLink } from "@/components/support/parts";
+import { useSupport } from "@/components/support/use-support";
+import { cleanScreen } from "@/lib/support/api";
 import { GuideList, GuideView, type GuideLink } from "./GuideView";
 
 /**
@@ -12,6 +16,9 @@ import { GuideList, GuideView, type GuideLink } from "./GuideView";
  * The guide is found by matching the address; no AI and no database. Guides download on first use.
  */
 export function HelpButton({ load, reader, home, children }: { load: () => Promise<{ guides: Guide[] }>; reader: Reader; home: "/help" | "/client/app/help"; children: ReactNode }) {
+  const portal = home === "/help" ? "staff" : "client";
+  const unread = useSupport(portal).data?.unread ?? 0;
+  const from = cleanScreen(useRouterState({ select: (s) => s.location.pathname }));
   const location = useRouterState({ select: (s) => s.location });
   const [open, setOpen] = useState(false);
   const [guides, setGuides] = useState<Guide[] | null>(null);
@@ -41,7 +48,10 @@ export function HelpButton({ load, reader, home, children }: { load: () => Promi
       <div key={slug ?? "list"} className="flex-1 overflow-y-auto p-4 pb-10">
         {failed ? <div role="alert" className="space-y-3 text-sm"><p>Help could not be loaded. Check your connection and try again.</p><Button size="sm" variant="outline" onClick={start}>Try again</Button></div>
           : !guides ? <p role="status" className="text-sm text-muted-foreground">Loading…</p>
-          : guide ? <GuideView guide={guide} guides={guides} link={link} /> : <GuideList guides={guides} link={link} />}
+          : guide ? <GuideView guide={guide} guides={guides} link={link} footer={<GuideFeedback portal={portal} guide={guide.slug} />} /> : <GuideList guides={guides} link={link} />}
+      </div>
+      <div className="shrink-0 border-t border-border p-3" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+        <Button asChild variant="outline" className="w-full"><AskLink portal={portal} {...(from ? { from } : {})} onClick={() => setOpen(false)}>{unread > 0 ? `Read your new answers (${unread})` : "Ask for help"}</AskLink></Button>
       </div>
     </SheetContent>
   </Sheet>;

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { GuideFeedback } from "@/components/support/GuideFeedback";
 import { GuideView } from "@/components/help/GuideView";
 import { usePortalSession } from "@/components/portal/shared";
 import { guidesFor } from "@/lib/help/find";
@@ -17,7 +18,7 @@ function ClientGuidePage() {
   const guide = guides.find((g) => g.slug === slug);
   return <div className="space-y-4">
     <Link to="/client/app/help" className="text-sm text-primary">All guides</Link>
-    {guide ? <GuideView guide={guide} guides={guides} link={(to, children, className) => <Link to="/client/app/help/$slug" params={{ slug: to }} className={className}>{children}</Link>} />
+    {guide ? <GuideView key={slug} guide={guide} guides={guides} footer={<GuideFeedback portal="client" guide={slug} />} link={(to, children, className) => <Link to="/client/app/help/$slug" params={{ slug: to }} className={className}>{children}</Link>} />
       : <p className="text-sm text-muted-foreground">There is no guide at this address for your account.</p>}
   </div>;
 }

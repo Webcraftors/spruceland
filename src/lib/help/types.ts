@@ -36,7 +36,7 @@ export interface Cover {
 }
 
 /** What somebody needs before the screen, and so its guide, is theirs. */
-export type Requirement = Module | "invite" | "platform";
+export type Requirement = Module | "invite" | "platform" | "support";
 
 export interface Guide {
   slug: string;

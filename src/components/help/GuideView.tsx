@@ -11,7 +11,7 @@ export type GuideLink = (slug: string, children: ReactNode, className: string) =
 const NEED = { needed: "Needed", optional: "Optional", sometimes: "" } as const;
 
 /** One guide. `guides` are the ones this reader has, so a link to any other shows as plain text. */
-export function GuideView({ guide, guides, link }: { guide: Guide; guides: readonly Guide[]; link: GuideLink }) {
+export function GuideView({ guide, guides, link, footer }: { guide: Guide; guides: readonly Guide[]; link: GuideLink; footer?: ReactNode }) {
   const find = (slug: string) => guides.find((g) => g.slug === slug);
   const T = ({ children }: { children: string }) => <>{pieces(children).map((p, i) =>
     p.bold ? <strong key={i} className="font-semibold text-foreground">{p.text}</strong>
@@ -42,6 +42,7 @@ export function GuideView({ guide, guides, link }: { guide: Guide; guides: reado
     </header>
     {guide.body.map((b, i) => <section key={i} className="space-y-2">{draw(b)}</section>)}
     {next.length > 0 && <section className="space-y-2 border-t border-border pt-4"><H>Read next</H><ul className="space-y-1">{next.map((g) => <li key={g.slug}>{link(g.slug, g.title, "font-medium text-primary hover:underline")}</li>)}</ul></section>}
+    {footer}
   </article>;
 }
 

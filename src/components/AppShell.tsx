@@ -5,7 +5,7 @@ import {
   Ticket, LayoutDashboard, Briefcase, Users2, Package, ShoppingCart,
   DollarSign, Receipt, HardHat, BookOpen, Bell, Settings, Shield, LogOut, Menu, Search, MapPin, Sun, Moon, MoreHorizontal,
   Activity, PanelLeftClose, PanelLeftOpen,
-  Scale, UserPlus, Building2, CircleHelp,
+  Scale, UserPlus, Building2, CircleHelp, LifeBuoy,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useSession, ROLE_LABELS, can, type Module, type Location } from "@/lib/session";
@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { AssistantPanel } from "@/components/assistant/AssistantPanel";
 import { useMyOrganizationId } from "@/lib/live/api";
 import { HelpButton } from "@/components/help/HelpButton";
+import { useAnswerToast, useSupport } from "@/components/support/use-support";
 
 const NAV: { to: string; label: string; icon: any; module: Module }[] = [
   { to: "/dashboard",     label: "Dashboard",     icon: LayoutDashboard, module: "dashboard" },
@@ -48,6 +49,12 @@ const NAV: { to: string; label: string; icon: any; module: Module }[] = [
 const BOTTOM_ORDER = ["/dashboard", "/jobs", "/clients", "/inventory"];
 const COLLAPSE_KEY = "spruceland.sidebar.collapsed";
 
+/** How many support questions wait for an answer, or answers wait to be read. */
+function Waiting({ count, mini }: { count?: number | undefined; mini?: boolean }) {
+  if (!count) return null;
+  return <span className={cn("grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground", mini ? "absolute -right-0.5 -top-0.5" : "ml-auto")}>{count}</span>;
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { session, setSession } = useSession();
   const { organizationId: assistantOrgId } = useMyOrganizationId();
@@ -58,6 +65,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const support = useSupport("staff").data;
+  useAnswerToast(support?.unread);
   const { notifications, unread, markAllRead, markRead } = useRealNotifications();
   const act = (action: () => Promise<void>) => { action().catch(e => toast.error(e instanceof Error ? e.message : "Could not update notifications.")); };
 
@@ -82,9 +91,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     });
   };
 
-  const items = [
+  const items: { to: string; label: string; icon: any; module: Module; count?: number }[] = [
     ...NAV.filter(n => can(session.role, n.module)),
     ...(session.canInvite ? [{ to: "/invitations", label: "People & invitations", icon: UserPlus, module: "team" as Module }] : []),
+    ...(support?.can_answer ? [{ to: "/admin/support", label: "Support", icon: LifeBuoy, module: "team" as Module, count: support.waiting ?? 0 }] : []),
     ...(session.platformAdmin ? [{ to: "/organizations", label: "Organizations", icon: Building2, module: "organizations" as Module }] : []),
   ];
   const bottom = BOTTOM_ORDER.map(to => items.find(i => i.to === to)).filter(Boolean) as typeof items;
@@ -99,17 +109,18 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
       <TooltipProvider delayDuration={200}>
         <nav className={cn("flex-1 overflow-y-auto space-y-0.5", mini ? "p-1.5" : "p-2")}>
-          {items.map(({ to, label, icon: Icon }) => {
+          {items.map(({ to, label, icon: Icon, count }) => {
             const active = pathname === to || (to !== "/dashboard" && pathname.startsWith(to));
             const link = (
               <Link key={to} to={to} onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "flex items-center rounded-md text-[13px] font-medium transition-colors",
+                  "relative flex items-center rounded-md text-[13px] font-medium transition-colors",
                   mini ? "justify-center h-9 w-9 mx-auto" : "gap-2.5 px-2.5 py-2",
                   active ? "bg-sidebar-accent text-sidebar-primary" : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground",
                 )}>
                 <Icon className="h-4 w-4 shrink-0" />
                 {!mini && <span className="truncate">{label}</span>}
+                <Waiting count={count} mini={mini} />
               </Link>
             );
             return mini ? (
@@ -179,8 +190,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
 
-          <HelpButton load={() => import("@/lib/help/staff")} reader={session} home="/help">
-            <Button variant="ghost" size="icon" className="h-9 w-9" aria-label="Help"><CircleHelp className="h-4 w-4" /></Button>
+          <HelpButton load={() => import("@/lib/help/staff")} reader={{ ...session, canAnswer: !!support?.can_answer }} home="/help">
+            <Button variant="ghost" size="icon" className="relative h-9 w-9" aria-label="Help"><CircleHelp className="h-4 w-4" /><Waiting count={support?.unread} mini /></Button>
           </HelpButton>
 
           <DropdownMenu>
@@ -279,8 +290,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               <SheetContent side="bottom" className="p-0">
                 <SheetTitle className="sr-only">More</SheetTitle>
                 <div className="grid grid-cols-3 gap-2 p-4">
-                  {moreItems.map(({ to, label, icon: Icon }) => (
-                    <Link key={to} to={to} className="flex flex-col items-center gap-1 rounded-lg border border-border p-3 text-xs">
+                  {moreItems.map(({ to, label, icon: Icon, count }) => (
+                    <Link key={to} to={to} className="relative flex flex-col items-center gap-1 rounded-lg border border-border p-3 text-xs"><Waiting count={count} mini />
                       <Icon className="h-5 w-5 text-primary" />{label}
                     </Link>
                   ))}

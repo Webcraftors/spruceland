@@ -12,4 +12,5 @@ export const PENDING_MIGRATIONS: readonly string[] = [
   "0015_finance_reports.sql",
   "0017_integrations.sql",
   "0020_purchasing_and_expenses.sql",
+  "0024_help_and_support.sql",
 ];

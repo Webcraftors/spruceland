@@ -385,7 +385,7 @@ Record: `docs/backend-implementation/10-financials.md`. Actual migration files: 
 
 ### Added 2026-12-31 — Help Centre and Support
 - Part 1, guides: **built 2026-12-31** (frontend only, not live-tested). Record: `backend-implementation/15-help-centre.md`.
-- Part 2, support tickets: **not started**, waits for the owner's go.
+- Part 2, support tickets: **built 2026-12-31** (stub-tested, 0024 not applied). Record: `backend-implementation/16-help-and-support.md`.
 
 ### Phase 8 — Database resume, migration to Supabase, three environments (when credits are added)
 1. Resume Lovable Cloud; remove the temporary agent test account's elevated access.

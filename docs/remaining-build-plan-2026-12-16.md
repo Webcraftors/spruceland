@@ -384,6 +384,10 @@ Record: `docs/backend-implementation/10-financials.md`. Actual migration files: 
   Yalelo special-casing; bulk import only after its row format is read from the running database; calendar
   automation stays off until CAL-D5-C3 is validated and approved.
 
+### Added 2026-12-31 — Help Centre and Support
+- Part 1, guides: **built 2026-12-31** (frontend only, not live-tested). Record: `backend-implementation/15-help-centre.md`.
+- Part 2, support tickets: **built 2026-12-31** (stub-tested, 0024 not applied). Record: `backend-implementation/16-help-and-support.md`.
+
 ### Security hardening — **built 2026-12-31 (stub-tested, not applied)**
 Migrations 0022 and 0023 and the server fixes; record `docs/backend-implementation/15-security-hardening.md`. In Phase 8,
 apply them after 0020/0021, repeat the attack tests per role, and turn on the second sign-in code.

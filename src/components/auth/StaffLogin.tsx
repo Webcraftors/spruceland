@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -111,6 +111,7 @@ function LoginPage({ portal }: { portal: StaffPortal }) {
                 </> : <button type="button" className="text-primary font-medium" onClick={() => setMode("signin")}>Back to sign in</button>}
               </div>
             </form>
+            <Link to="/support" className="mt-4 inline-block text-xs font-medium text-primary">Can't sign in? Get help</Link>
           </CardContent>
         </Card>
       </div>

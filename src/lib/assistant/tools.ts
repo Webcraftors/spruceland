@@ -15,7 +15,8 @@ import { z } from "zod/v4";
 
 export type Portal = "staff" | "client" | "super_admin";
 export type Rpc = (fn: string, args: Record<string, unknown>) => Promise<unknown>;
-export interface ToolContext { organizationId: string; portal: Portal; rpc: Rpc }
+/** pageText: what the person's screen showed when they sent the message; only read_current_page returns it. */
+export interface ToolContext { organizationId: string; portal: Portal; rpc: Rpc; pageText?: string | undefined }
 
 export interface AssistantTool<S extends z.ZodType = z.ZodType> {
   name: string;
@@ -44,6 +45,12 @@ const lineSchema = z.object({
 
 export const TOOLS: AssistantTool[] = [
   // ---- Everyone -----------------------------------------------------------------------------
+  tool({
+    name: "read_current_page", kind: "read", portals: ALL,
+    description: "The visible text of the screen the person is on. Use only when they ask about what is on the screen and the open record's own lookup does not answer it.",
+    schema: z.object({}),
+    run: async (_i, c) => ({ page_text: c.pageText || "The page text is not available." }),
+  }),
   tool({
     name: "list_my_notifications", kind: "read", portals: ALL,
     description: "The signed-in person's own notifications (newest first).",
@@ -285,8 +292,15 @@ export const TOOLS: AssistantTool[] = [
   }),
 ];
 
-export const toolsFor = (portal: Portal, writesEnabled: boolean) =>
-  TOOLS.filter((t) => t.portals.includes(portal) && (t.kind === "read" || (writesEnabled && portal !== "client")));
+/**
+ * Change tools released in code. Empty while the assistant is read-only (Stage 1). A tool is added here
+ * only after it passes docs/security/security-standard.md; it must ALSO be switched on in the organization's
+ * settings (writes_enabled and enabled_write_tools), and the database checks that again.
+ */
+export const RELEASED_WRITE_TOOLS = new Set<string>();
+
+export const toolsFor = (portal: Portal, enabledWriteTools: readonly string[] = []) =>
+  TOOLS.filter((t) => t.portals.includes(portal) && (t.kind === "read" || (portal !== "client" && RELEASED_WRITE_TOOLS.has(t.name) && enabledWriteTools.includes(t.name))));
 
 export const findTool = (name: string) => TOOLS.find((t) => t.name === name);
 
@@ -296,8 +310,9 @@ export function jsonSchemaOf(t: AssistantTool): Record<string, unknown> {
   return rest;
 }
 
-/** Shrink a tool result so one large list cannot flood the context. */
-export function clip(value: unknown, max = 20000): string {
-  const s = JSON.stringify(value ?? null);
+/** Shrink a tool result so one large list cannot flood the context. Angle brackets are written as JSON
+ *  escapes, so text inside a record can never look like one of our own markers. */
+export function clip(value: unknown, max = 10000): string {
+  const s = (JSON.stringify(value ?? null) ?? "null").replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
   return s.length <= max ? s : `${s.slice(0, max)}… [truncated: ${s.length - max} more characters; ask for fewer rows or a filter]`;
 }

@@ -66,7 +66,8 @@ const fixtures = {
   integration_pending: { connection: null, items: [{ entity_type: "invoice", local_id: DOC, payload: { number: "INV-2026-0001" }, last_error: null }] },
   list_integration_sync_log: [{ id: "s1", direction: "push", entity_type: "invoice", local_id: DOC, external_id: "SAGE-1", ok: true, message: null, via: "schedule", actor_name: null, label: "INV-2026-0001", created_at: now }, { id: "s2", direction: "push", entity_type: "customer", local_id: CLIENT, external_id: "C-1", ok: true, message: null, via: "app", actor_name: "Test Owner", label: "Made-up Client Ltd", created_at: now }],
   list_integration_customer_links: [{ id: CLIENT, name: "Made-up Client Ltd", external_id: "C-1" }],
-  get_assistant_settings: { organization_id: ORG, enabled: true, model: "claude-opus-5-5", daily_limit: 200, portals: { staff: true, client: true }, instructions: null, can_manage: true, key_configured: false },
+  get_assistant_settings: { organization_id: ORG, enabled: true, writes_enabled: false, client_assistant_enabled: true, model: "claude-opus-5-6", effort: "low", extra_instructions: null, monthly_cost_limit_usd: 25, user_minute_limit: 10, user_day_limit: 100, month_cost_usd: 1.25, messages_this_month: 30, models: [{ model: "claude-opus-5-6", label: "Claude Opus 5.6", input_usd: 4, output_usd: 20 }, { model: "claude-haiku-5-5", label: "Claude Haiku 5.5", input_usd: 0.1, output_usd: 0.5 }], signing_key_set: false },
+  list_assistant_tool_log: [{ id: 1, created_at: now, person: "Made-up Person", organization: "Made-up Org", tool: "list_jobs", arguments: { status: "open" }, outcome: "ok", error: null }],
   list_equipment: [{ id: EQ, equipment_name: "Made-up Platform Scale", asset_tag: "EQ-1", serial_number: "SN-1", status: "active", owner_organization_id: CLIENT, owner_organization_name: "Made-up Client Ltd", location_id: "loc1", location_name: "Lusaka store", equipment_type: "Platform scale", category: "Scales" }],
   list_equipment_compliance_status: [{ equipment_id: EQ, equipment_name: "Made-up Platform Scale", status: "due_soon", next_due_date: today, last_verified_at: null }],
   list_equipment_maintenance_schedule: [{ id: "occ1", occurrence_id: "occ1", equipment_id: EQ, equipment_name: "Made-up Platform Scale", maintenance_type: "Quarterly service", due_date: today, status: "scheduled", location_name: "Lusaka store", organization_id: CLIENT }],
@@ -127,7 +128,8 @@ const results = [];
     return json({});
   });
   await ctx.route(`${BASE}/api/public/provision-leadership`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
-  await ctx.route(`${BASE}/api/public/assistant**`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ reply: "Made-up answer: you have 4 unpaid invoices.", actions: [] }) }));
+  let asked = null;
+  await ctx.route(`${BASE}/api/public/assistant**`, (r) => { asked = r.request().postDataJSON(); return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ reply: "Made-up answer: you have 4 unpaid invoices.", actions: [] }) }); });
 
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(`pageerror @ ${page.url()}: ${e.message}`));
@@ -151,7 +153,7 @@ const results = [];
   await step("sage tab shows automatic run", async () => { await go("/financials?tab=sage"); await see("Sage (made-up)"); await see(/automatic/i); });
   await step("sage settings dialog has automatic sync", async () => { await page.getByRole("button", { name: /settings/i }).first().click(); await page.getByRole("dialog").waitFor(); await page.getByText(/automatic sync/i).first().waitFor(); await page.keyboard.press("Escape"); });
   await step("finance settings", async () => { await go("/financials?tab=settings"); await see("Standard 16%"); });
-  await step("settings page (assistant)", async () => { await go("/settings"); await see(/assistant/i); });
+  await step("settings page (assistant)", async () => { await go("/settings"); await see("of $25.00 spent"); await see("signing key has not been set"); await page.getByRole("button", { name: "Show activity log" }).click(); await see("Made-up Person"); });
   await step("equipment page", async () => { await go("/equipment"); await see("Made-up Platform Scale"); });
   await step("equipment photos & documents", async () => { await page.getByRole("button", { name: /photos & documents/i }).first().click(); await page.getByRole("dialog").waitFor(); await see("front.jpg"); await page.keyboard.press("Escape"); });
   await step("create service job from calendar", async () => {
@@ -186,6 +188,11 @@ const results = [];
     const box = page.getByRole("textbox").last(); await box.fill("How many unpaid invoices?"); await box.press("Enter");
     await see("Made-up answer");
   });
+  const ask = async (q) => { asked = null; await page.getByRole("button", { name: "Open the assistant" }).click(); const box = page.getByRole("textbox").last(); await box.fill(q); await box.press("Enter"); await see("Made-up answer"); await page.keyboard.press("Escape"); return asked.page; };
+  const expectRecord = (got, type, label) => { if (got?.type !== type || !got.label.includes(label)) throw new Error(`expected ${type} ${label}, sent ${JSON.stringify(got)}`); };
+  await step("assistant is told which job is open", async () => { await go("/jobs/00000000-0000-4000-8000-000000000011"); await see("JOB-0011"); expectRecord((await ask("Who has this job?")).record, "job", "JOB-0011"); });
+  await step("assistant is told which client is open", async () => { await go(`/clients/${CLIENT}`); await page.getByRole("tab", { name: /portal/i }).first().waitFor(); expectRecord((await ask("What do they owe?")).record, "client", "Made-up Client"); });
+  await step("assistant remembers the invoice just closed", async () => { await go("/financials?tab=invoices"); await page.getByText("INV-2026-0001").first().click(); await see("Scale calibration"); await page.keyboard.press("Escape"); expectRecord((await ask("Is it paid?")).lastOpened, "sales_document", "INV-2026-0001"); });
 
   await browser.close();
   for (const r of results) console.log(r.join("  "));

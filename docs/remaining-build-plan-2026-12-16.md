@@ -356,6 +356,7 @@ Record: `docs/backend-implementation/10-financials.md`. Actual migration files: 
 
 ### Phase 4 — AI assistant, stage 1–2 — **built 2026-12-17 (stub-tested, not applied; needs ANTHROPIC_API_KEY)**
 - Built: `0016_assistant.sql`, tool registry, server route, panel in staff/Super Admin/client portals (client read-only), settings card. Record: `docs/backend-implementation/11-assistant.md`.
+- **Updated 2026-12-31:** read-only for everyone until the security standard is approved; safeguards in `0021_assistant_safeguards.sql`.
 - Migration `0016_assistant.sql`; server route with tool registry over existing functions; side panel in staff
   console; page context; attachments; confirm-before-write cards; audit tagging.
 

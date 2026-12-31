@@ -16,6 +16,7 @@ import {
   archiveKnowledgeAttachment, submitKnowledgeCorrection, resolveKnowledgeCorrection,
   KNOWLEDGE_BUCKET, type KnowledgeArticle,
 } from "@/lib/live/org-admin";
+import { useAssistantRecord } from "@/lib/assistant/page-record";
 
 /** The $slug parameter carries the article id. */
 export const Route = createFileRoute("/_app/knowledge/$slug")({
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/_app/knowledge/$slug")({
 function ArticlePage() {
   const { slug: articleId } = useParams({ from: "/_app/knowledge/$slug" });
   const { data: article, error, loading, reload } = useLive<KnowledgeArticle>(() => getKnowledgeArticle(articleId), [articleId]);
+  useAssistantRecord(article ? { type: "knowledge_article", id: articleId, label: article.title } : null);
   const [editing, setEditing] = useState(false);
 
   if (loading && !article) return <p className="p-6 text-xs text-muted-foreground">Loading…</p>;

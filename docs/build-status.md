@@ -299,3 +299,12 @@ Detail and evidence: [10-financials.md](backend-implementation/10-financials.md)
 - **Pending:** live database and real Sage; Sage supplier invoice field names unconfirmed (read defensively,
   never pushed); supplier payments to Sage off by default; `expense-receipts` bucket + policies to create;
   supplier bill attachments not wired; mileage claims need the rate per km.
+
+## Update — December 31, 2026 (AI assistant: read-only release)
+- **Installed:** the assistant can no longer propose or make changes; it now knows the open record and the person's role,
+  keeps answers and history short, has limits per person and a monthly dollar budget, and logs every lookup. Migration
+  `0021_assistant_safeguards.sql` committed, **not applied**. Record: `backend-implementation/11-assistant.md`.
+- **Tested:** stub-tested SQL (all passed); unit suite 162/162 (mocked network); mocked-network click-through 29/29;
+  type check; build.
+- **Pending:** live database, `ANTHROPIC_API_KEY`, `ASSISTANT_SIGNING_SECRET` (server and database), the 30-question
+  acceptance set, and approval of the security standard before any change tool.

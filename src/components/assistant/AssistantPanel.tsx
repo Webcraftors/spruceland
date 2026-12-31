@@ -5,13 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { currentRecord } from "@/lib/assistant/page-record";
 import { askAssistant, decideAssistantAction, listConversations, getConversation, archiveConversation, toDisplay, readAttachment,
   type AssistantPortal, type DisplayItem, type SessionClient, type Attachment, type ConversationSummary } from "@/lib/assistant/client";
 
 /**
  * The assistant side panel, mounted once per portal shell. It sends the person's question with what
- * the current page shows; reads happen automatically on the server; any change comes back as a card
- * that the person must confirm before anything runs. Clients get the read-only version.
+ * page and record are open; lookups happen on the server as that person. Read-only for now: change cards
+ * appear only once a change tool is released (RELEASED_WRITE_TOOLS).
  */
 export function AssistantPanel({ portal, organizationId, client, className }: { portal: AssistantPortal; organizationId: string | null; client: SessionClient; className?: string }) {
   const [open, setOpen] = useState(false);
@@ -98,7 +99,7 @@ export function AssistantPanel({ portal, organizationId, client, className }: { 
           <div className="flex-1 space-y-3 overflow-y-auto p-3 text-sm">
             {items.length === 0 && (
               <div className="space-y-3 text-muted-foreground">
-                <p>{portal === "client" ? "Ask about your tickets, equipment, schedule, quotations and invoices, or how to use the portal. I can look things up; I can't change anything." : "Ask about jobs, breakdowns, equipment, stock, finance, or how to do something in the app. I look things up with your permissions and always ask before changing anything."}</p>
+                <p>{portal === "client" ? "Ask about your tickets, equipment, schedule, quotations and invoices, or how to use the portal. I can look things up; I can't change anything." : "Ask about jobs, breakdowns, equipment, stock, finance, or how to do something in the app. I look things up with your own permissions; I can't change anything."}</p>
                 <div className="flex flex-wrap gap-1.5">{suggestions.map((s) => <button key={s} className="rounded-full border px-2.5 py-1 text-xs hover:bg-muted" onClick={() => setText(s)}>{s}</button>)}</div>
               </div>)}
             {items.map((i, n) => <Item key={n} item={i} onDecide={decide} />)}
@@ -115,7 +116,7 @@ export function AssistantPanel({ portal, organizationId, client, className }: { 
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }} />
               <Button size="icon" className="h-9 w-9 shrink-0" aria-label="Send" disabled={busy || !text.trim()} onClick={() => void send()}><Send className="h-4 w-4" /></Button>
             </div>
-            <p className="mt-1 text-[10px] text-muted-foreground">The assistant can make mistakes. Check important figures. What you send, including this page's text, goes to the assistant's AI provider.</p>
+            <p className="mt-1 text-[10px] text-muted-foreground">The assistant can make mistakes. Check important figures. What you send, the record you have open and what is looked up go to the assistant's AI provider (Anthropic).</p>
           </div>
         </SheetContent>
       </Sheet>
@@ -146,8 +147,9 @@ function Item({ item, onDecide }: { item: DisplayItem; onDecide: (id: string, d:
   );
 }
 
-/** What the person is looking at: the route, the page title and the visible text of the main area. */
+/** What the person is looking at: the route, the page title, the open record, and the visible text (which
+ *  the server passes to the model only when the question needs it). */
 function capturePage(path: string) {
   const main = document.querySelector("main") ?? document.body;
-  return { path, title: document.title, text: (main as HTMLElement).innerText.slice(0, 12000) };
+  return { path, title: document.title.slice(0, 300), ...currentRecord(), text: (main as HTMLElement).innerText.slice(0, 12000) };
 }

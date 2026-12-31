@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { toolsFor, findTool, jsonSchemaOf, clip, type Portal, type Rpc, type ToolContext } from "@/lib/assistant/tools";
 import { systemPrompt } from "@/lib/assistant/prompt";
 import { mergeConsecutive, pageBlock, lastText, titleFrom } from "@/lib/assistant/history";

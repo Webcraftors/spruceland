@@ -45,6 +45,16 @@ export interface SageCall { method: "POST" | "GET"; path: string; query?: Record
 /** Thrown before calling Sage when our own data or settings can't make a valid request. */
 export class SageMappingError extends Error {}
 
+/** Sage answered and refused. Its message is about the record or the sign-in, so finance staff may see it. */
+export class SageReplyError extends Error {}
+
+/** What may be shown and logged. A network failure can quote the full address, which carries the API key. */
+export function sageFailureText(e: unknown): string {
+  if (e instanceof SageMappingError) return `Not sent: ${e.message}`;
+  if (e instanceof SageReplyError) return e.message;
+  return "Sage could not be reached. Try again.";
+}
+
 const cut = (v: unknown, n: number) => (v == null ? undefined : String(v).trim().slice(0, n) || undefined);
 const num = (v: unknown) => Number(v);
 const sageId = (v: unknown, what: string) => {
@@ -137,7 +147,7 @@ export function sageRequestFor(item: PendingItem, settings: SageSettings): SageC
 /** Sage answers a Save with the saved record; its ID is what we store. */
 export function sageIdFrom(response: unknown): string {
   const id = (response as Record<string, unknown> | null)?.["ID"] ?? (response as Record<string, unknown> | null)?.["Id"];
-  if (id == null || id === "" || id === 0) throw new Error("Sage saved the record but did not return its id");
+  if (id == null || id === "" || id === 0) throw new SageReplyError("Sage saved the record but did not return its id");
   return String(id);
 }
 

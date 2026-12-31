@@ -1,7 +1,8 @@
 import { z } from "zod/v4";
 import { userClientFromRequest, NO_STORE } from "@/server/user-client.server";
+import { checkPersonLimit, dbFailure, PublicError, type DbError } from "@/server/http.server";
 import {
-  sageRequestFor, sageIdFrom, sageErrorMessage, sageResults, receiptFrom, sageUrl, basicAuth, SageMappingError,
+  sageRequestFor, sageIdFrom, sageErrorMessage, sageResults, receiptFrom, sageUrl, basicAuth, SageReplyError, sageFailureText,
   type SageSettings, type PendingItem, type SageCall, type PulledReceipt,
 } from "@/lib/integrations/sage-za";
 import { sagePurchasingRequest, supplierFromSage, supplierInvoiceFromSage, type PurchasingItem, type LandedRow } from "@/lib/integrations/sage-purchasing";
@@ -30,7 +31,7 @@ const json = (body: unknown, status = 200) => Response.json(body, { status, head
 
 interface Connection { id: string; provider: string; status: string; settings: SageSettings; last_pull_at: string | null }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- functions added in 0017; types regenerate after it is applied
-type Rpc = (fn: string, args: Record<string, unknown>) => Promise<{ data: any; error: { message: string } | null }>;
+type Rpc = (fn: string, args: Record<string, unknown>) => Promise<{ data: any; error: DbError | null }>;
 
 export type SageFetch = (call: SageCall) => Promise<unknown>;
 
@@ -52,7 +53,7 @@ export async function pushBatch(store: SyncStore, sage: SageFetch, settings: Sag
       externalId = sageIdFrom(await sage(sageRequestFor(item, settings)));
       ok = true; message = "Created in Sage";
     } catch (e) {
-      message = e instanceof SageMappingError ? `Not sent: ${e.message}` : e instanceof Error ? e.message : "Sage did not accept it";
+      message = sageFailureText(e);
     }
     await store.record(item, ok, externalId, message);
     results.push({ entity_type: item.entity_type, local_id: item.local_id, ok, external_id: externalId, message });
@@ -98,7 +99,7 @@ export async function pushPurchasingBatch(store: PurchasingStore, sage: SageFetc
       externalId = sageIdFrom(await sage(sagePurchasingRequest(item, settings)));
       ok = true; message = "Created in Sage";
     } catch (e) {
-      message = e instanceof SageMappingError ? `Not sent: ${e.message}` : e instanceof Error ? e.message : "Sage did not accept it";
+      message = sageFailureText(e);
     }
     await store.record(item, ok, externalId, message);
     results.push({ entity_type: item.entity_type, local_id: item.local_id, ok, external_id: externalId, message });
@@ -142,7 +143,7 @@ export function sageFetcher(settings: SageSettings, env: { apiKey: string; user:
     const text = await res.text();
     let body: unknown = text;
     try { body = text ? JSON.parse(text) : null; } catch { /* keep text */ }
-    if (!res.ok) throw new Error(sageErrorMessage(res.status, body));
+    if (!res.ok) throw new SageReplyError(sageErrorMessage(res.status, body));
     return body;
   };
 }
@@ -158,9 +159,12 @@ export async function handleSage(request: Request, fetchImpl: typeof fetch = fet
   };
   const must = async (fn: string, args: Record<string, unknown>) => {
     const { data, error } = await rpc(fn, args);
-    if (error) throw Object.assign(new Error(error.message), { db: true });
+    if (error) throw dbFailure(error, "The sync could not be saved. Try again.");
     return data;
   };
+
+  const limited = await checkPersonLimit(rpc, "sage_sync");
+  if (limited) return limited;
 
   try {
     const list = (await must("list_integration_connections", { p_organization_id: input.organizationId })) as Connection[];
@@ -185,7 +189,8 @@ export async function handleSage(request: Request, fetchImpl: typeof fetch = fet
         await must("integration_log_test", { ...base, p_ok: ok, p_message: message, p_details: { companies: companies.length } });
         return json({ ok, message, companies: companies.map((c) => ({ id: String(c["ID"]), name: String(c["Name"] ?? "") })) });
       } catch (e) {
-        const message = e instanceof Error ? e.message : "Sage could not be reached";
+        if (e instanceof PublicError) throw e;
+        const message = sageFailureText(e);
         await must("integration_log_test", { ...base, p_ok: false, p_message: message, p_details: {} });
         return json({ ok: false, message });
       }
@@ -223,7 +228,7 @@ export async function handleSage(request: Request, fetchImpl: typeof fetch = fet
     if (conn.settings.sync?.payments_in !== "pull") return json({ error: "Pulling receipts from Sage is switched off for this connection." }, 400);
     return json({ counts: await pullReceipts(store, sage, conn) });
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "Sync failed";
-    return json({ error: /denied|42501/i.test(msg) ? "You don't have access to Sage sync here." : msg }, (e as { db?: boolean }).db ? 400 : 502);
+    if (e instanceof PublicError) return json({ error: /denied/i.test(e.message) ? "You don't have access to Sage sync here." : e.message }, e.status);
+    return json({ error: sageFailureText(e) }, 502);
   }
 }

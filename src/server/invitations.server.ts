@@ -1,15 +1,17 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { z } from "zod";
 import { invitationToken } from "@/lib/invitation-token";
 import { invitationEmail } from "@/lib/notify/templates";
+import { checkPersonLimit, dbFailure, PublicError } from "@/server/http.server";
+import { userClientFromRequest, NO_STORE } from "@/server/user-client.server";
 
 export const InvitationInput = z.object({
-  organizationId: z.string().uuid(), email: z.string().trim().email().max(255),
+  organizationId: z.guid(), email: z.string().trim().max(255).pipe(z.email()),
   fullName: z.string().trim().min(2).max(120), employeeRef: z.string().trim().max(150).default(""),
-  roleIds: z.array(z.string().uuid()).min(1).max(10),
-  applicationIds: z.array(z.string().uuid()).min(1).max(10),
-  locationIds: z.array(z.string().uuid()).max(100).default([]),
+  roleIds: z.array(z.guid()).min(1).max(10),
+  applicationIds: z.array(z.guid()).min(1).max(10),
+  locationIds: z.array(z.guid()).max(100).default([]),
 });
 
 export async function createAndEmailInvitation(client: SupabaseClient<Database>, input: z.infer<typeof InvitationInput>) {
@@ -22,11 +24,11 @@ export async function createAndEmailInvitation(client: SupabaseClient<Database>,
     p_role_ids: input.roleIds, p_application_ids: input.applicationIds, p_location_ids: input.locationIds,
     p_full_name: input.fullName, p_employee_ref: input.employeeRef,
   });
-  if (error) throw new Error(error.message);
+  if (error) throw dbFailure(error, "The invitation could not be created. Try again.");
   // Privileged read is confined to the invitation just authorized and created above.
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: invitation, error: readError } = await supabaseAdmin.from("user_invitations").select("expires_at, organizations(name,slug)").eq("id", id).single();
-  if (readError || !invitation) throw new Error("Invitation created, but email details are unavailable. Cancel it and invite again.");
+  if (readError || !invitation) throw new PublicError("Invitation created, but email details are unavailable. Cancel it and invite again.");
   const org = invitation.organizations;
   const portal = org?.slug === "stgl" ? "staff" : "client";
   const mail = invitationEmail({ orgName: org?.name ?? "Spruceland IQ", fullName: input.fullName,
@@ -43,24 +45,17 @@ export async function createAndEmailInvitation(client: SupabaseClient<Database>,
 }
 
 export async function handleInvitationRequest(request: Request) {
-  const headers = { "Cache-Control": "no-store" };
-  const origin = request.headers.get("Origin");
-  if (origin && origin !== new URL(request.url).origin) return Response.json({ error: "Origin not permitted" }, { status: 403, headers });
-  const token = /^Bearer\s+(\S+)$/i.exec(request.headers.get("Authorization") ?? "")?.[1];
-  if (!token) return Response.json({ error: "Please sign in" }, { status: 401, headers });
-  const url = process.env["SUPABASE_URL"], key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) return Response.json({ error: "Sign-in unavailable" }, { status: 503, headers });
-  const client = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { Authorization: `Bearer ${token}`, apikey: key } } });
-  const { data, error } = await client.auth.getUser(token);
-  if (error || !data.user?.email_confirmed_at) return Response.json({ error: "A confirmed account is required" }, { status: 401, headers });
-  if (Number(request.headers.get("Content-Length") ?? 0) > 16000) return Response.json({ error: "Request too large" }, { status: 413, headers });
+  const auth = await userClientFromRequest(request);
+  if (auth instanceof Response) return auth;
+  const limited = await checkPersonLimit(auth.client.rpc.bind(auth.client) as never, "invitation");
+  if (limited) return limited;
   try {
-    const text = await request.text();
-    if (text.length > 16000) return Response.json({ error: "Request too large" }, { status: 413, headers });
-    const input = InvitationInput.parse(JSON.parse(text));
-    return Response.json(await createAndEmailInvitation(client, input), { headers });
+    const input = InvitationInput.parse(JSON.parse(auth.body));
+    return Response.json(await createAndEmailInvitation(auth.client, input), { headers: NO_STORE });
   } catch (e) {
-    return Response.json({ error: e instanceof z.ZodError ? "Check the invitation details" : e instanceof Error ? e.message : "Invitation failed" }, { status: 400, headers });
+    if (e instanceof PublicError) return Response.json({ error: e.message }, { status: e.status, headers: NO_STORE });
+    if (e instanceof z.ZodError || e instanceof SyntaxError) return Response.json({ error: "Check the invitation details" }, { status: 400, headers: NO_STORE });
+    console.error("invitation failed", e instanceof Error ? e.message : "");
+    return Response.json({ error: "The invitation could not be created. Try again." }, { status: 500, headers: NO_STORE });
   }
 }

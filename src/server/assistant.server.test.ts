@@ -14,7 +14,7 @@ const calls: { fn: string; args: Record<string, unknown> }[] = [];
 const SECRET = "unit-test-signing-secret-0123456789";
 const TURN = "55555555-5555-4555-8555-555555555555";
 const log: Record<string, unknown>[] = [];
-let blocked: string | null = null, model = "claude-opus-5-6", logFails = false, earlier: unknown[] = [];
+let blocked: string | null = null, model = "claude-opus-5-6", logFails = false, switchedOff = false, readError: Error | null = null, earlier: unknown[] = [];
 let scripted: unknown[] = [];
 let requests: Record<string, unknown>[] = [];
 const store = { actions: new Map<string, Record<string, unknown>>(), messages: [] as unknown[] };
@@ -23,7 +23,7 @@ vi.mock("@/server/user-client.server", () => ({
   NO_STORE: {},
   userClientFromRequest: async (request: Request) => ({
     userId: "u1", body: await request.text(),
-    client: { rpc: async (fn: string, args: Record<string, unknown>) => { calls.push({ fn, args }); try { return { data: fakeDb(fn, args), error: null }; } catch (e) { return { data: null, error: { message: (e as Error).message } }; } } },
+    client: { rpc: async (fn: string, args: Record<string, unknown>) => { calls.push({ fn, args }); try { return { data: fakeDb(fn, args), error: null }; } catch (e) { return { data: null, error: { message: (e as Error).message, code: (e as { code?: string }).code } }; } } },
   }),
 }));
 
@@ -38,12 +38,10 @@ vi.mock("@anthropic-ai/sdk", () => {
 
 function fakeDb(fn: string, args: Record<string, unknown>): unknown {
   switch (fn) {
-    case "assistant_begin_turn": return blocked ? { blocked, limit: 10 } : { turn_id: TURN, model, effort: "low", extra_instructions: null, enabled_write_tools: ["draft_sales_document", "record_payment"], roles: ["Admin"], permissions: ["job.view"], organization: { id: args["p_organization_id"], name: "STGL" }, user: { id: "u1", full_name: "Ann" } };
     case "assistant_server_write": return serverWrite(args);
     case "assistant_start_conversation": return { id: "11111111-1111-4111-8111-111111111111" };
     case "assistant_get_conversation": return { portal: args["p_conversation_id"] === "22222222-2222-4222-8222-222222222222" ? "client" : "staff", organization_id: args["p_conversation_id"] === "22222222-2222-4222-8222-222222222222" ? CLIENT_ORG : ORG, messages: earlier };
-    case "assistant_decide_action": { const a = store.actions.get(args["p_action_id"] as string)!; a["status"] = args["p_decision"] === "confirm" ? "confirmed" : "rejected"; return a; }
-    case "list_sales_documents": return [{ id: "d1", number: "INV-2026-0001", total: 232 }];
+    case "list_sales_documents": if (readError) throw readError; return [{ id: "d1", number: "INV-2026-0001", total: 232 }];
     case "save_sales_document": return { id: "d2", number: null, status: "draft", total: 116 };
     default: return null;
   }
@@ -56,6 +54,13 @@ function serverWrite(args: Record<string, unknown>): unknown {
   const b = JSON.parse(text) as Record<string, unknown>;
   expect(b["user_id"]).toBe("u1"); expect(b["nonce"]).toMatch(/^[0-9a-f-]{36}$/);
   const op = b["op"] as string; calls.push({ fn: `server:${op}`, args: b });
+  if (op === "begin_turn") return blocked ? { blocked, limit: 10 } : { turn_id: TURN, model, effort: "low", extra_instructions: null, enabled_write_tools: ["draft_sales_document", "record_payment"], roles: ["Admin"], permissions: ["job.view"], organization: { id: b["organization_id"], name: "STGL" }, user: { id: "u1", full_name: "Ann" } };
+  if (op === "decide_action") {
+    const a = store.actions.get(b["action_id"] as string)!;
+    if (switchedOff && b["decision"] === "confirm") { log.push({ outcome: "refused" }); return Object.assign(a, { status: "failed", error: "This kind of change has been switched off for the assistant." }); }
+    log.push({ outcome: b["decision"] === "confirm" ? "approved" : "declined" });
+    return Object.assign(a, { status: b["decision"] === "confirm" ? "confirmed" : "rejected" });
+  }
   if (op === "log_tools") { if (logFails) throw new Error("log unavailable"); log.push(...(b["entries"] as Record<string, unknown>[])); return {}; }
   if (op === "append_messages") { store.messages.push(...(b["messages"] as unknown[])); return {}; }
   if (op === "propose_action") { const a = { id: "33333333-3333-4333-8333-333333333333", tool_name: b["tool"], input: b["input"], summary: b["summary"], status: "pending", conversation_id: b["conversation_id"], organization_id: ORG }; store.actions.set(a.id, a); return a; }
@@ -66,7 +71,7 @@ function serverWrite(args: Record<string, unknown>): unknown {
 const msg = (content: unknown[], stop_reason: string) => ({ content, stop_reason, model, usage: { input_tokens: 10, output_tokens: 5 } });
 const req = (body: Record<string, unknown>) => new Request("https://app.test/api/public/assistant", { method: "POST", body: JSON.stringify(body), headers: { Authorization: "Bearer t" } });
 
-beforeEach(() => { calls.length = 0; scripted = []; requests = []; store.actions.clear(); store.messages.length = 0; process.env["ANTHROPIC_API_KEY"] = "test-key"; process.env["ASSISTANT_SIGNING_SECRET"] = SECRET; log.length = 0; blocked = null; model = "claude-opus-5-6"; logFails = false; earlier = []; RELEASED_WRITE_TOOLS.clear(); });
+beforeEach(() => { calls.length = 0; scripted = []; requests = []; store.actions.clear(); store.messages.length = 0; process.env["ANTHROPIC_API_KEY"] = "test-key"; process.env["ASSISTANT_SIGNING_SECRET"] = SECRET; log.length = 0; blocked = null; model = "claude-opus-5-6"; logFails = false; switchedOff = false; readError = null; earlier = []; RELEASED_WRITE_TOOLS.clear(); });
 
 describe("assistant server loop (mocked network)", () => {
   it("runs a read tool and returns the answer", async () => {
@@ -134,6 +139,34 @@ describe("assistant server loop (mocked network)", () => {
     const res = await handleAssistant(req({ op: "decide", organizationId: ORG, portal: "staff", actionId: "44444444-4444-4444-8444-444444444444", decision: "confirm" }));
     expect((await res.json() as { action: { status: string } }).action.status).toBe("failed");
     expect(calls.some((c) => c.fn === "record_payment")).toBe(false);
+  });
+
+  it("a change switched off after it was proposed does not run", async () => {
+    RELEASED_WRITE_TOOLS.add("record_payment"); switchedOff = true;
+    const { handleAssistant } = await import("./assistant.server");
+    store.actions.set("44444444-4444-4444-8444-444444444444", { id: "44444444-4444-4444-8444-444444444444", tool_name: "record_payment", input: { client_organization_id: CLIENT_ORG, payment_date: "2026-12-31", amount: 5, currency: "ZMW" }, summary: "Record a payment", status: "pending", conversation_id: "c", organization_id: ORG });
+    const res = await handleAssistant(req({ op: "decide", organizationId: ORG, portal: "staff", actionId: "44444444-4444-4444-8444-444444444444", decision: "confirm" }));
+    expect((await res.json() as { action: { status: string; error: string } }).action).toMatchObject({ status: "failed", error: expect.stringContaining("switched off") });
+    expect(calls.some((c) => c.fn === "record_payment" || c.fn === "server:finish_action")).toBe(false);
+    expect(log.map((l) => l["outcome"])).toEqual(["refused"]);
+  });
+
+  it("shows messages written for people, and keeps raw database text in the log only", async () => {
+    const { handleAssistant } = await import("./assistant.server");
+    const ask = async (message: string, code: string) => {
+      requests = []; log.length = 0; readError = Object.assign(new Error(message), { code });
+      scripted = [msg([{ type: "tool_use", id: "r", name: "list_sales_documents", input: { type: "invoice" } }], "tool_use"), msg([{ type: "text", text: "ok" }], "end_turn")];
+      await handleAssistant(req({ op: "turn", organizationId: ORG, portal: "staff", message: "hi" }));
+      return JSON.stringify(requests[1]!["messages"]);
+    };
+    expect(await ask("Finance access denied", "42501")).toContain("Finance access denied");
+    expect(await ask('column "secret_col" does not exist', "42703")).not.toContain("secret_col");
+    expect(log[0]!["error"]).toContain("secret_col");
+    expect(await ask("permission denied for table payments", "42501")).not.toContain("payments");
+    logFails = true; readError = null;
+    scripted = [msg([{ type: "tool_use", id: "x", name: "get_my_access", input: {} }], "tool_use")];
+    const res = await handleAssistant(req({ op: "turn", organizationId: ORG, portal: "staff", message: "hi" }));
+    expect(JSON.stringify(await res.json())).not.toContain("log unavailable");
   });
 
   it("gives page text only when the model asks for it", async () => {

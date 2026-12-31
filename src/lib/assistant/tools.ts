@@ -6,7 +6,7 @@ import { z } from "zod/v4";
  * or change more than the person can in the app.
  *  - kind "read": runs automatically.
  *  - kind "write": never runs from the model's call. It becomes a proposal the person must confirm in
- *    the panel; only then does the server run it (assistant_decide_action → run → assistant_finish_action).
+ *    the panel; only then does the server run it (signed decide_action → run → finish_action).
  * Function names and argument names come from src/integrations/supabase/types.ts (existing functions)
  * or migrations 0013–0016 (new finance functions). Allowed action values for existing functions come
  * from the committed migrations (0003 update_breakdown, 0004 transition_job); a wrong value is rejected

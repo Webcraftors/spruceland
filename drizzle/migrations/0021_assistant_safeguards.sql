@@ -7,8 +7,10 @@
 --  * Cost is metered in US dollars per organization per month from assistant_model_prices.
 --  * Every tool call is recorded in assistant_tool_log (append-only): who, when, which tool, with what
 --    arguments and how it ended. Results are not copied into the log.
---  * Entries that only the app server may write (messages, usage, tool log, proposals, action results)
---    go through assistant_server_write, which needs an HMAC signature made with a key that signed-in
+--  * The portal must match the organization: "staff" only for STGL, "client" only for a client.
+--  * A started turn holds an estimate against the budget until its real cost is recorded.
+--  * What only the app server may do (start a turn, which returns STGL's instructions; write messages,
+--    usage, tool log, proposals, decisions and action results) goes through assistant_server_write, which needs an HMAC signature made with a key that signed-in
 --    people cannot read. Everything still runs as the signed-in person; no service key is used.
 --
 -- After applying, set the signing key once (same value as the server secret ASSISTANT_SIGNING_SECRET):
@@ -128,25 +130,56 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
  SELECT coalesce(sum(cost_usd), 0) FROM public.assistant_usage WHERE billing_organization_id = p_billing_organization_id AND started_at >= date_trunc('month', now()) $$;
 REVOKE ALL ON FUNCTION public.assistant_month_cost(uuid) FROM PUBLIC, anon, authenticated;
 
--- ---- Start of a turn (called as the person) ---------------------------------------------------------
--- Checks access, limits and budget, counts the turn, and returns what the server needs. Calling it
--- directly only uses up the caller's own allowance.
+-- What a turn may use: 0016's checks plus the portal matching the kind of organization, so a client can't
+-- ask for the staff assistant (or skip the client switch) by sending another portal name. Also applies to
+-- assistant_start_conversation, which calls it. No longer callable from a browser: it returns STGL's instructions.
+CREATE OR REPLACE FUNCTION public.assistant_turn_context(p_organization_id uuid, p_portal text) RETURNS jsonb
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
+DECLARE s public.assistant_settings%ROWTYPE; v_type text;
+BEGIN
+ IF NOT public.is_active_user() THEN RAISE EXCEPTION 'Please sign in' USING ERRCODE='42501'; END IF;
+ IF NOT coalesce(public.is_org_member(p_organization_id) OR public.is_platform_admin(), false) THEN RAISE EXCEPTION 'Assistant access denied' USING ERRCODE='42501'; END IF;
+ SELECT organization_type INTO v_type FROM public.organizations WHERE id = p_organization_id;
+ IF NOT coalesce(CASE p_portal WHEN 'staff' THEN v_type = 'stgl' WHEN 'client' THEN v_type = 'client' WHEN 'super_admin' THEN public.is_platform_admin() END, false)
+  THEN RAISE EXCEPTION 'Assistant access denied' USING ERRCODE='42501'; END IF;
+ s := public.effective_assistant_settings(p_organization_id);
+ RETURN jsonb_build_object(
+  'enabled', s.enabled AND (p_portal <> 'client' OR s.client_assistant_enabled),
+  'writes_enabled', s.writes_enabled AND p_portal <> 'client',
+  'model', s.model, 'effort', s.effort, 'extra_instructions', s.extra_instructions,
+  'organization', (SELECT jsonb_build_object('id', o.id, 'name', o.name, 'type', o.organization_type) FROM public.organizations o WHERE o.id = p_organization_id),
+  'user', (SELECT jsonb_build_object('id', p.id, 'full_name', p.full_name) FROM public.profiles p WHERE p.id = auth.uid()),
+  'is_platform_admin', public.is_platform_admin());
+END $$;
+REVOKE ALL ON FUNCTION public.assistant_turn_context(uuid,text) FROM PUBLIC, anon, authenticated;
+
+-- What a turn is assumed to cost until it is settled: 15,000 tokens in and 3,000 out at the model's price
+-- (the dearest price when the model has none). A turn that crashes keeps this estimate.
+CREATE OR REPLACE FUNCTION public.assistant_turn_estimate(p_model text) RETURNS numeric
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+ SELECT (15000 * q.input_usd + 3000 * q.output_usd) / 1000000 FROM public.assistant_model_prices q ORDER BY (q.model = p_model) DESC, q.output_usd DESC LIMIT 1 $$;
+REVOKE ALL ON FUNCTION public.assistant_turn_estimate(text) FROM PUBLIC, anon, authenticated;
+
+-- ---- Start of a turn (only from assistant_server_write) ---------------------------------------------
+-- Checks access, limits and budget, counts the turn, and returns what the server needs.
 CREATE OR REPLACE FUNCTION public.assistant_begin_turn(p_organization_id uuid, p_portal text) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
-DECLARE s public.assistant_settings%ROWTYPE; v_ctx jsonb; v_id uuid; v_minute int; v_day int;
+DECLARE s public.assistant_settings%ROWTYPE; v_ctx jsonb; v_id uuid; v_minute int; v_day int; v_estimate numeric;
 BEGIN
- IF p_portal NOT IN ('staff','client','super_admin') THEN RAISE EXCEPTION 'Unknown portal' USING ERRCODE='22023'; END IF;
  v_ctx := public.assistant_turn_context(p_organization_id, p_portal);
  IF NOT (v_ctx->>'enabled')::boolean THEN RETURN jsonb_build_object('blocked','off'); END IF;
  s := public.effective_assistant_settings(p_organization_id);
+ -- One start at a time per budget, so turns started together can't all pass the same check.
+ PERFORM pg_advisory_xact_lock(hashtextextended('assistant-budget:' || s.organization_id::text, 0));
  PERFORM pg_advisory_xact_lock(hashtextextended('assistant:' || auth.uid()::text, 0));
  SELECT count(*) FILTER (WHERE started_at > now() - interval '1 minute'), count(*) INTO v_minute, v_day
   FROM public.assistant_usage WHERE user_id = auth.uid() AND started_at > now() - interval '24 hours';
  IF v_day >= s.user_day_limit THEN RETURN jsonb_build_object('blocked','day','limit',s.user_day_limit); END IF;
  IF v_minute >= s.user_minute_limit THEN RETURN jsonb_build_object('blocked','minute','limit',s.user_minute_limit); END IF;
- IF public.assistant_month_cost(s.organization_id) >= s.monthly_cost_limit_usd THEN RETURN jsonb_build_object('blocked','budget'); END IF;
- INSERT INTO public.assistant_usage(user_id, organization_id, billing_organization_id, portal)
- VALUES (auth.uid(), p_organization_id, s.organization_id, p_portal) RETURNING id INTO v_id;
+ v_estimate := public.assistant_turn_estimate(s.model);
+ IF public.assistant_month_cost(s.organization_id) + v_estimate > s.monthly_cost_limit_usd THEN RETURN jsonb_build_object('blocked','budget'); END IF;
+ INSERT INTO public.assistant_usage(user_id, organization_id, billing_organization_id, portal, cost_usd)
+ VALUES (auth.uid(), p_organization_id, s.organization_id, p_portal, v_estimate) RETURNING id INTO v_id;
  RETURN v_ctx || jsonb_build_object('turn_id', v_id,
   'enabled_write_tools', CASE WHEN (v_ctx->>'writes_enabled')::boolean THEN to_jsonb(s.enabled_write_tools) ELSE '[]'::jsonb END,
   'roles', coalesce((SELECT jsonb_agg(DISTINCT r.name) FROM public.organization_members m JOIN public.member_roles mr ON mr.member_id = m.id JOIN public.roles r ON r.id = mr.role_id
@@ -156,11 +189,13 @@ BEGIN
     WHERE m.user_id = auth.uid() AND m.organization_id = p_organization_id AND m.membership_status = 'active'), '[]'::jsonb));
 END $$;
 
+REVOKE ALL ON FUNCTION public.assistant_begin_turn(uuid,text) FROM PUBLIC, anon, authenticated;
+
 -- ---- Entries only the app server may write ----------------------------------------------------------
 -- p_payload is the exact JSON text that was signed: {op, user_id, nonce, ts, ...}. ts is epoch seconds.
 CREATE OR REPLACE FUNCTION public.assistant_server_write(p_payload text, p_signature text) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
-DECLARE v_secret text; b jsonb; c public.assistant_conversations%ROWTYPE; s public.assistant_settings%ROWTYPE; u public.assistant_usage%ROWTYPE; v_in bigint; v_out bigint; v_calls int; v_cost numeric;
+DECLARE v_secret text; b jsonb; c public.assistant_conversations%ROWTYPE; s public.assistant_settings%ROWTYPE; u public.assistant_usage%ROWTYPE; v_in bigint; v_out bigint; v_calls int; v_cost numeric; a public.assistant_actions%ROWTYPE; v_ctx jsonb; v_error text;
 BEGIN
  IF NOT public.is_active_user() THEN RAISE EXCEPTION 'Please sign in' USING ERRCODE='42501'; END IF;
  SELECT secret INTO v_secret FROM public.assistant_server_key;
@@ -184,6 +219,27 @@ BEGIN
   CROSS JOIN LATERAL (SELECT q.* FROM public.assistant_model_prices q ORDER BY (q.model = x.model) DESC, q.output_usd DESC LIMIT 1) p;
   UPDATE public.assistant_usage SET model_calls = v_calls, input_tokens = v_in, output_tokens = v_out, cost_usd = v_cost, settled_at = now() WHERE id = u.id;
   RETURN jsonb_build_object('cost_usd', v_cost);
+ END IF;
+
+ IF b->>'op' = 'begin_turn' THEN RETURN public.assistant_begin_turn((b->>'organization_id')::uuid, b->>'portal'); END IF;
+
+ -- The person's answer to a proposed change. Everything is checked again now, not only when it was
+ -- proposed, and the answer is logged in the same step, so none can go unrecorded.
+ IF b->>'op' = 'decide_action' THEN
+  SELECT * INTO a FROM public.assistant_actions WHERE id = (b->>'action_id')::uuid AND user_id = auth.uid();
+  IF NOT FOUND THEN RAISE EXCEPTION 'Action not found' USING ERRCODE='42501'; END IF;
+  c := public.own_assistant_conversation(a.conversation_id);
+  IF b->>'decision' = 'confirm' THEN
+   v_ctx := public.assistant_turn_context(c.organization_id, c.portal);
+   s := public.effective_assistant_settings(c.organization_id);
+   IF NOT ((v_ctx->>'enabled')::boolean AND (v_ctx->>'writes_enabled')::boolean AND a.tool_name = ANY (s.enabled_write_tools)) THEN v_error := 'This kind of change has been switched off for the assistant.'; END IF;
+  END IF;
+  -- 0016's function still enforces: pending only, once, before expiry.
+  PERFORM public.assistant_decide_action(a.id, b->>'decision');
+  IF v_error IS NOT NULL THEN PERFORM public.assistant_finish_action(a.id, false, NULL, v_error); END IF;
+  INSERT INTO public.assistant_tool_log(conversation_id, organization_id, user_id, tool_name, kind, arguments, outcome, error)
+  VALUES (c.id, c.organization_id, auth.uid(), a.tool_name, 'write', a.input, CASE WHEN v_error IS NOT NULL THEN 'refused' WHEN b->>'decision' = 'confirm' THEN 'approved' ELSE 'declined' END, v_error);
+  RETURN (SELECT to_jsonb(x) - 'user_id' FROM public.assistant_actions x WHERE x.id = a.id);
  END IF;
 
  c := public.own_assistant_conversation((b->>'conversation_id')::uuid);
@@ -210,14 +266,23 @@ END $$;
 -- These now run only from assistant_server_write.
 REVOKE ALL ON FUNCTION public.assistant_append_messages(uuid,jsonb,jsonb) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.assistant_propose_action(uuid,text,text,jsonb,text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.assistant_decide_action(uuid,text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.assistant_finish_action(uuid,boolean,jsonb,text) FROM PUBLIC, anon, authenticated;
 
 -- ---- Settings screen --------------------------------------------------------------------------------
+-- Client organizations have no settings of their own (they run on STGL's), so whoever manages one can't
+-- open these screens and see STGL's instructions, budget or spend.
+CREATE OR REPLACE FUNCTION public.can_manage_assistant(p_organization_id uuid) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+ SELECT coalesce((public.is_platform_admin() OR public.can_manage_organization(p_organization_id))
+  AND (SELECT organization_type FROM public.organizations WHERE id = p_organization_id) <> 'client', false) $$;
+REVOKE ALL ON FUNCTION public.can_manage_assistant(uuid) FROM PUBLIC, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION public.get_assistant_settings(p_organization_id uuid) RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
 DECLARE s public.assistant_settings%ROWTYPE;
 BEGIN
- IF NOT (public.is_platform_admin() OR public.can_manage_organization(p_organization_id)) THEN RAISE EXCEPTION 'Assistant settings access denied' USING ERRCODE='42501'; END IF;
+ IF NOT public.can_manage_assistant(p_organization_id) THEN RAISE EXCEPTION 'Assistant settings access denied' USING ERRCODE='42501'; END IF;
  s := public.effective_assistant_settings(p_organization_id);
  RETURN to_jsonb(s) || jsonb_build_object(
   'month_cost_usd', round(public.assistant_month_cost(s.organization_id), 2),
@@ -230,7 +295,7 @@ CREATE OR REPLACE FUNCTION public.save_assistant_settings(p_organization_id uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE old public.assistant_settings%ROWTYPE; s public.assistant_settings%ROWTYPE;
 BEGIN
- IF NOT (public.is_platform_admin() OR public.can_manage_organization(p_organization_id)) THEN RAISE EXCEPTION 'Assistant settings access denied' USING ERRCODE='42501'; END IF;
+ IF NOT public.can_manage_assistant(p_organization_id) THEN RAISE EXCEPTION 'Assistant settings access denied' USING ERRCODE='42501'; END IF;
  IF nullif(btrim(coalesce(p_reason,'')),'') IS NULL THEN RAISE EXCEPTION 'A reason is required' USING ERRCODE='22023'; END IF;
  IF p_settings ? 'model' AND NOT EXISTS (SELECT 1 FROM public.assistant_model_prices WHERE model = p_settings->>'model') THEN RAISE EXCEPTION 'Unknown model name' USING ERRCODE='22023'; END IF;
  old := public.effective_assistant_settings(p_organization_id);
@@ -251,12 +316,12 @@ BEGIN
  RETURN to_jsonb(s);
 END $$;
 
--- Tool log for whoever manages the organization. Their own organization's entries, plus client
--- conversations when they manage STGL (those run on STGL's settings and budget).
+-- Tool log for whoever manages STGL: its own entries plus client conversations
+-- (those run on STGL's settings and budget).
 CREATE OR REPLACE FUNCTION public.list_assistant_tool_log(p_organization_id uuid, p_limit integer DEFAULT 50, p_before_id bigint DEFAULT NULL) RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
 BEGIN
- IF NOT (public.is_platform_admin() OR public.can_manage_organization(p_organization_id)) THEN RAISE EXCEPTION 'Assistant log access denied' USING ERRCODE='42501'; END IF;
+ IF NOT public.can_manage_assistant(p_organization_id) THEN RAISE EXCEPTION 'Assistant log access denied' USING ERRCODE='42501'; END IF;
  RETURN coalesce((SELECT jsonb_agg(x.j ORDER BY x.id DESC) FROM (
   SELECT l.id, jsonb_build_object('id', l.id, 'created_at', l.created_at, 'person', p.full_name, 'organization', o.name, 'tool', l.tool_name, 'arguments', l.arguments, 'outcome', l.outcome, 'error', l.error) AS j
   FROM public.assistant_tool_log l JOIN public.profiles p ON p.id = l.user_id JOIN public.organizations o ON o.id = l.organization_id
@@ -268,7 +333,7 @@ END $$;
 DO $$
 DECLARE f text;
 BEGIN
- FOREACH f IN ARRAY ARRAY['public.assistant_begin_turn(uuid,text)','public.assistant_server_write(text,text)','public.get_assistant_settings(uuid)',
+ FOREACH f IN ARRAY ARRAY['public.assistant_server_write(text,text)','public.get_assistant_settings(uuid)',
   'public.save_assistant_settings(uuid,jsonb,text)','public.list_assistant_tool_log(uuid,integer,bigint)']
  LOOP
   EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon', f);

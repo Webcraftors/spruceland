@@ -99,6 +99,7 @@ export function AssistantSettings({ organizationId: given }: { organizationId?: 
         </div>
         <div><Label>Extra instructions for the assistant</Label>
           <Textarea className="mt-1" rows={3} value={s.extra_instructions ?? ""} placeholder="e.g. Always quote in ZMW unless the client asks otherwise." onChange={(e) => set({ extra_instructions: e.target.value })} />
+          <p className="mt-1 text-xs text-muted-foreground">Client conversations follow these too, so don't put anything confidential here.</p>
         </div>
         <Button onClick={save} disabled={saving}>{saving ? "Saving…" : "Save assistant settings"}</Button>
         <ToolLog organizationId={organizationId} />

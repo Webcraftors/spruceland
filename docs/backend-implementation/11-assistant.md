@@ -25,6 +25,11 @@ separate security work); no change tool is released before Mwando approves that 
   AI assistant. If the log can't be written, the turn stops before the result is used.
 - **Signed server entries** (`assistant_server_write`): people can no longer write messages, usage, proposals or results
   directly from a browser, which 0016 allowed.
+- **After the security review of PR 2 (same day):** the portal must match the organization ("staff" only for STGL,
+  "client" only for a client); starting a turn and answering a proposal are signed server entries, so STGL's instructions
+  can't be fetched from a browser and no answer goes unlogged; the switches are checked again when a change is confirmed;
+  client organizations can't open the settings or the log; each started turn holds a cost estimate (15,000 tokens in,
+  3,000 out) against the budget until its real cost is recorded; raw database errors are no longer shown.
 - Defaults: Claude Opus 5.6, low effort. Settings offers only models with a row in `assistant_model_prices`.
 
 **To switch on**
@@ -35,11 +40,12 @@ separate security work); no change tool is released before Mwando approves that 
 
 **Evidence (2026-12-31)**
 - **Stub-tested** (local PostgreSQL 16): 0021 tests pass alone and with 0013–0020 applied: forged, replayed, expired and
-  other-person signatures refused; key and log unreadable; limits; budget for staff and clients; both switches needed.
+  other-person signatures refused; key and log unreadable; limits; budget for staff and clients; both switches needed;
+  portal and organization must match; switched-off changes refused at confirmation.
   Run it with `scripts/sql-test/run.sh 0013 0014 0015 +0016 0021` (`+` applies a migration without its own tests; 0016's
   tests describe the older defaults).
-- **Unit tests** (mocked network): full suite 162/162. Type check and build pass.
-- **Mocked-network click-through:** 29/29, including that the open job, the open client and the invoice just closed are sent.
+- **Unit tests** (mocked network): full suite 164/164. Type check and build pass.
+- **Mocked-network click-through:** 29/29 (run before the security-review fixes), including that the open job, the open client and the invoice just closed are sent.
 - **Not tested:** any real model answer, cost per question, live permissions, prompt-injection resistance.
 
 **Acceptance set for Stage 1** (run live as Owner, Admin, Accountant, Technician and client; repeat on Sonnet 5.6 and

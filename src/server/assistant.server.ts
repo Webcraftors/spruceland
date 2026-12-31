@@ -12,7 +12,7 @@ import { serverWriter, type ServerWrite } from "@/server/assistant-signing.serve
  *  - "turn": one user message → Claude with the person's tools → reply (+ any proposed changes).
  *  - "decide": the person confirms or rejects a proposed change; on confirm the server runs it.
  * Rules: docs/security/security-standard.md. Limits, budget, model and effort come from the database
- * (assistant_begin_turn, migration 0021). Every tool call is logged before its result is used; if the
+ * (the signed begin_turn entry, migration 0021). Every tool call is logged before its result is used; if the
  * log can't be written, the turn stops. Server secrets: ANTHROPIC_API_KEY, ASSISTANT_SIGNING_SECRET.
  */
 
@@ -47,13 +47,21 @@ interface ModelCall { model: string; input: number; cache_read: number; cache_wr
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: NO_STORE });
 const errorText = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback).slice(0, 500);
+/** A refusal from the database. `code` tells messages written for people from raw database errors. */
+class DbError extends Error { constructor(message: string, readonly code?: string) { super(message); } }
+/** Text that may be shown to the person or the model. Raw database text goes only to the server's own log. */
+function safeText(e: unknown, fallback: string) {
+  if (e instanceof DbError && ["P0001", "22023", "42501", "55000"].includes(e.code ?? "") && !/^permission denied for /i.test(e.message)) return e.message.slice(0, 500);
+  console.error("assistant error", errorText(e, ""));
+  return fallback;
+}
 const notReady = (secret: string) => json({ error: `The assistant isn't set up yet: the server needs ${secret}.`, setup: true }, 503);
 
 export async function handleAssistant(request: Request) {
   const auth = await userClientFromRequest(request, 7_000_000);
   if (auth instanceof Response) return auth;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- assistant functions arrive with 0016 and 0021; types regenerate after they are applied
-  const rpc: Rpc = async (fn, args) => { const { data, error } = await (auth.client.rpc as any)(fn, args); if (error) throw new Error(error.message); return data; };
+  const rpc: Rpc = async (fn, args) => { const { data, error } = await (auth.client.rpc as any)(fn, args); if (error) throw new DbError(error.message, error.code); return data; };
   let body: unknown;
   try { body = JSON.parse(auth.body); } catch { return json({ error: "Bad request" }, 400); }
   const op = (body as { op?: string } | null)?.op;
@@ -67,9 +75,9 @@ export async function handleAssistant(request: Request) {
   } catch (e) {
     if (e instanceof z.ZodError) return json({ error: "Check the message and attachment (one file up to 4.5 MB)." }, 400);
     if (e instanceof Anthropic.APIError) return json({ error: e.status === 429 ? "The assistant is busy. Try again in a minute." : "The assistant could not answer just now. Try again." }, 502);
-    const msg = e instanceof Error ? e.message : "Something went wrong.";
-    if (/signing key is not set|entry refused/i.test(msg)) return notReady("the same signing secret as the database");
-    return json({ error: /denied|42501/i.test(msg) ? "You don't have access to the assistant here." : msg }, 400);
+    if (e instanceof DbError && /signing key is not set|entry refused/i.test(e.message)) return notReady("the same signing secret as the database");
+    if (e instanceof DbError && /denied/i.test(e.message)) return json({ error: "You don't have access to the assistant here." }, 403);
+    return json({ error: safeText(e, "The assistant could not finish that. Try again.") }, 400);
   }
 }
 
@@ -94,7 +102,7 @@ async function turn(input: z.infer<typeof TurnInput>, rpc: Rpc, write: ServerWri
   const file = input.attachment ? attachmentBlock(input.attachment) : null;
   if (typeof file === "string") return json({ error: file }, 400);
 
-  const start = (await rpc("assistant_begin_turn", { p_organization_id: input.organizationId, p_portal: input.portal })) as TurnStart;
+  const start = (await write("begin_turn", { organization_id: input.organizationId, portal: input.portal })) as TurnStart;
   if (start.blocked) return blockedResponse(start);
 
   const conversationId = input.conversationId ?? ((await rpc("assistant_start_conversation", { p_organization_id: input.organizationId, p_portal: input.portal, p_title: null })) as { id: string }).id;
@@ -127,6 +135,7 @@ async function turn(input: z.infer<typeof TurnInput>, rpc: Rpc, write: ServerWri
   let final: Anthropic.Beta.Messages.BetaMessage | null = null;
   let maxTokens = reply.maxTokens;
   let parseRetries = 0;
+  let unmetered = false; // a reply broke off without a usage count
   try {
     for (let i = 0; i < MAX_ITERATIONS; i++) {
       const stream = client.beta.messages.stream({
@@ -141,7 +150,7 @@ async function turn(input: z.infer<typeof TurnInput>, rpc: Rpc, write: ServerWri
       });
       let msg: Anthropic.Beta.Messages.BetaMessage;
       try { msg = await stream.finalMessage(); parseRetries = 0; }
-      catch (e) { if (e instanceof Anthropic.APIError || parseRetries++ >= 2) throw e; i--; continue; }
+      catch (e) { if (!(e instanceof Anthropic.APIError && e.status)) unmetered = true; if (e instanceof Anthropic.APIError || parseRetries++ >= 2) throw e; i--; continue; }
       calls.push({ model: msg.model, input: msg.usage.input_tokens, cache_read: msg.usage.cache_read_input_tokens ?? 0, cache_write: msg.usage.cache_creation_input_tokens ?? 0, output: msg.usage.output_tokens });
       final = msg;
       // Cut off before saying anything: ask once more with more room. Nothing from a cut-off reply runs.
@@ -158,8 +167,9 @@ async function turn(input: z.infer<typeof TurnInput>, rpc: Rpc, write: ServerWri
       if (results.some((r) => typeof r.content === "string" && r.content.length > LARGE_RESULT_CHARS)) maxTokens = reply.longMaxTokens;
     }
   } finally {
-    // Paid for even when the turn failed. A metering problem must not hide the original error.
-    if (calls.length) await write("settle_usage", { turn_id: start.turn_id, calls }).catch((e) => console.error("assistant usage not recorded", errorText(e, "")));
+    // Paid for even when the turn failed. If nothing was counted but a reply broke off, the estimate held
+    // at the start stands. A metering problem must not hide the original error.
+    if (calls.length || !unmetered) await write("settle_usage", { turn_id: start.turn_id, calls }).catch((e) => console.error("assistant usage not recorded", errorText(e, "")));
   }
 
   await write("append_messages", { conversation_id: conversationId, messages: stored, title: titleFrom(input.message), ...(input.page ? { context: page } : {}) });
@@ -176,7 +186,7 @@ async function turn(input: z.infer<typeof TurnInput>, rpc: Rpc, write: ServerWri
 async function runTools(content: Anthropic.Beta.Messages.BetaMessage["content"], c: { tools: ReturnType<typeof toolsFor>; toolCtx: ToolContext; conversationId: string; write: ServerWrite; proposed: StoredAction[] }) {
   const results: Anthropic.Beta.Messages.BetaToolResultBlockParam[] = [];
   const log: LogEntry[] = [];
-  const fail = (id: string, message: string, entry: Omit<LogEntry, "error">) => { results.push({ type: "tool_result", tool_use_id: id, is_error: true, content: message }); log.push({ ...entry, error: message }); };
+  const fail = (id: string, message: string, entry: LogEntry) => { results.push({ type: "tool_result", tool_use_id: id, is_error: true, content: message }); log.push({ error: message, ...entry }); };
   for (const block of content) {
     if (block.type !== "tool_use") continue;
     const t = c.tools.find((x) => x.name === block.name);
@@ -195,22 +205,22 @@ async function runTools(content: Anthropic.Beta.Messages.BetaMessage["content"],
         results.push({ type: "tool_result", tool_use_id: block.id, content: `Proposal ${action.id} is shown to the user for confirmation. It has NOT been carried out. Tell them briefly what you prepared and ask them to confirm it in the panel.` });
         log.push({ ...args, outcome: "proposed" });
       }
-    } catch (e) { fail(block.id, errorText(e, "Lookup failed"), { ...args, outcome: "failed" }); }
+    } catch (e) { fail(block.id, safeText(e, "That lookup failed."), { ...args, outcome: "failed", error: errorText(e, "Lookup failed") }); }
   }
   return { results, log };
 }
 
 async function decide(input: z.infer<typeof DecideInput>, rpc: Rpc, write: ServerWrite) {
-  const action = (await rpc("assistant_decide_action", { p_action_id: input.actionId, p_decision: input.decision })) as StoredAction & { conversation_id: string; organization_id: string };
+  const action = (await write("decide_action", { action_id: input.actionId, decision: input.decision })) as StoredAction & { conversation_id: string; organization_id: string };
   const conversation_id = action.conversation_id;
   const log = (outcome: LogEntry["outcome"], error?: string | null) => write("log_tools", { conversation_id, turn_id: null, entries: [{ tool: action.tool_name, kind: "write", arguments: action.input, outcome, ...(error ? { error } : {}) }] });
   const note = (text: string) => write("append_messages", { conversation_id, messages: [{ role: "user", content: [{ type: "text", text }] }] });
   if (input.decision === "reject") {
-    await log("declined");
     await note(`[The user declined proposal ${action.id}: ${action.summary}]`);
     return json({ action: { id: action.id, status: "rejected", summary: action.summary } });
   }
-  await log("approved"); // recorded before anything runs
+  // The database checked the switches again and logged the answer before returning.
+  if (action.status !== "confirmed") return json({ action: { id: action.id, status: action.status, summary: action.summary, error: action.error ?? "This change can no longer be run.", result: null } });
   const t = findTool(action.tool_name);
   const parsed = t?.kind === "write" && RELEASED_WRITE_TOOLS.has(t.name) ? t.schema.safeParse(action.input) : null;
   let ok = false; let result: unknown = null; let error: string | null = null;
@@ -218,7 +228,7 @@ async function decide(input: z.infer<typeof DecideInput>, rpc: Rpc, write: Serve
   else {
     // Runs in the organization the proposal was made in (not whatever the browser sent), as this user.
     try { result = await t.run(parsed.data, { organizationId: action.organization_id, portal: "staff", rpc }); ok = true; }
-    catch (e) { error = errorText(e, "The change failed."); }
+    catch (e) { error = safeText(e, "The change failed."); }
   }
   const done = (await write("finish_action", { conversation_id, action_id: action.id, ok, result: ok ? summarizeResult(result) : null, error })) as StoredAction;
   await log(ok ? "executed" : "failed", error);

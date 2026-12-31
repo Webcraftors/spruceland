@@ -21,6 +21,7 @@ import { documentTotals, formatMoney } from "@/lib/finance/money";
 import { DOCUMENT_LABELS } from "@/lib/finance/numbering";
 import { DocumentRender, toRenderable } from "@/components/finance/DocumentRender";
 import { SetupNotice } from "@/components/finance/FinanceSettings";
+import { useAssistantRecord } from "@/lib/assistant/page-record";
 
 type Kind = "quote" | "invoice" | "credit_note";
 const KIND_LABEL: Record<Kind, string> = { quote: "Quotations", invoice: "Invoices", credit_note: "Credit notes" };
@@ -296,6 +297,7 @@ export function DocumentDetail({ organizationId, id, permissions, onClose, onEdi
   const [busy, setBusy] = useState(false);
   const sendId = useRef<{ same: string; id: string } | null>(null);
   const d = doc.data;
+  useAssistantRecord(d ? { type: "sales_document", id, label: `${DOCUMENT_LABELS[d.document_type]} ${d.number ?? "(draft)"} ${d.client_name ?? ""}` } : null);
   const canManage = has(permissions, "finance.documents.manage");
   const canIssue = has(permissions, "finance.documents.issue");
 

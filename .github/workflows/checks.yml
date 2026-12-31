@@ -46,3 +46,5 @@ jobs:
       - uses: actions/checkout@v4
       - run: scripts/sql-test/security/run.sh
       - run: scripts/sql-test/run.sh 0012 0013 0014 0015 0016 0017 0019 0020
+      # + applies 0016 without its own tests, which 0021 replaces.
+      - run: scripts/sql-test/run.sh 0013 0014 0015 +0016 0021

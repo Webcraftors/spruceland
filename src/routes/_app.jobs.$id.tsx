@@ -6,6 +6,7 @@ import { call, useLive, type Row } from "@/lib/live/api";
 import { LiveBlock, Pill } from "@/components/live/LiveBlock";
 import { RepairCardContent } from "@/components/live/RepairRecord";
 import type { RepairCard } from "@/lib/repair-records";
+import { useAssistantRecord } from "@/lib/assistant/page-record";
 
 export const Route = createFileRoute("/_app/jobs/$id")({
   head: ({ params }) => pageMeta(`Job ${params.id} — Spruceland IQ`, "Live job details, technician activity and repair cards."),
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/_app/jobs/$id")({
 function JobDetail() {
   const { id } = Route.useParams();
   const { data: job, error, loading, reload } = useLive<Row>(() => call("get_job", { p_job_id: id }), [id]);
+  useAssistantRecord(job ? { type: "job", id, label: `${job["reference"]} ${job["client_name"] ?? ""}` } : null);
   const cards = (job?.["job_cards"] as RepairCard[] | undefined) ?? [];
   const events = (job?.["events"] as Row[] | undefined) ?? [];
   return <div className="mx-auto max-w-4xl space-y-4">

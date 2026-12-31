@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import type { PageInfo } from "./history";
+
 /** Browser side of the assistant: calls /api/public/assistant with the right session's token and
  *  reads stored conversations through the assistant_* functions (migration 0016). Staff and Super
  *  Admin use the staff session; the client portal passes its own client session. */
@@ -27,7 +29,7 @@ async function post<T>(client: SessionClient, body: unknown): Promise<T> {
   return json;
 }
 
-export const askAssistant = (client: SessionClient, a: { organizationId: string; portal: AssistantPortal; conversationId: string | null; message: string; attachment: Attachment | null; page: { path: string; title: string; text: string } }) =>
+export const askAssistant = (client: SessionClient, a: { organizationId: string; portal: AssistantPortal; conversationId: string | null; message: string; attachment: Attachment | null; page: PageInfo & { text: string } }) =>
   post<{ conversationId: string; reply: string; actions: { id: string; tool: string; summary: string; status: string }[] }>(client, { op: "turn", ...a });
 
 export const decideAssistantAction = async (client: SessionClient, a: { organizationId: string; portal: AssistantPortal; actionId: string; decision: "confirm" | "reject" }) =>
@@ -45,7 +47,7 @@ export const archiveConversation = (client: SessionClient, id: string) => rpc(cl
 
 export interface StoredConversation {
   id: string; title: string;
-  messages: { id: number; role: "user" | "assistant"; content: { type: string; text?: string; source?: unknown; title?: string }[] }[];
+  messages: { id: number; role: "user" | "assistant"; content: { type: string; text?: string; title?: string }[] }[];
   actions: { id: string; summary: string; status: string; error: string | null; result: Record<string, unknown> | null; tool_use_id: string | null }[];
 }
 
@@ -56,11 +58,11 @@ export function toDisplay(c: StoredConversation): DisplayItem[] {
   const byToolUse = new Map(c.actions.filter((a) => a.tool_use_id).map((a) => [a.tool_use_id!, a]));
   for (const m of c.messages) {
     if (m.role === "user") {
-      const texts = m.content.filter((b) => b.type === "text" && b.text && !b.text.startsWith("<current_page"));
-      const attachment = m.content.find((b) => b.type === "document" || b.type === "image");
+      const texts = m.content.filter((b) => b.type === "text" && b.text);
+      const attachment = m.content.find((b) => b.type === "attachment");
       for (const t of texts) {
         if (t.text!.startsWith("[The user ")) out.push({ kind: "note", text: t.text!.replace(/^\[|\]$/g, "").replace(/ proposal [0-9a-f-]{36}/, "") });
-        else out.push({ kind: "user", text: t.text!, attachment: attachment ? (attachment.title ?? (attachment.type === "image" ? "image" : "file")) : undefined });
+        else out.push({ kind: "user", text: t.text!, attachment: attachment ? (attachment.title ?? "file") : undefined });
       }
     } else {
       const text = m.content.filter((b) => b.type === "text" && b.text).map((b) => b.text).join("\n\n").trim();

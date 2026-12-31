@@ -16,6 +16,7 @@ import { formatMoney } from "@/lib/finance/money";
 import { DOCUMENT_LABELS } from "@/lib/finance/numbering";
 import { DocumentRender, toRenderable } from "@/components/finance/DocumentRender";
 import { StatementTable } from "@/components/finance/FinanceReports";
+import { useAssistantRecord } from "@/lib/assistant/page-record";
 
 export const Route = createFileRoute("/client_/app/billing")({
   head: () => pageMeta("Quotations & invoices — Spruceland Client Portal", "Quotations, invoices, credit notes and your statement from Spruceland."),
@@ -79,6 +80,7 @@ function ClientDocumentDialog({ id, defaultName, onClose, onChanged }: { id: str
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const d = doc.data;
+  useAssistantRecord(d ? { type: "sales_document", id, label: `${DOCUMENT_LABELS[d.document_type]} ${d.number ?? ""}` } : null);
   const respond = async (outcome: "accepted" | "declined") => {
     if (!name.trim()) { toast.error("Enter your name."); return; }
     setBusy(true);

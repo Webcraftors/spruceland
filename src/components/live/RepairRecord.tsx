@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { validateSignOff } from "@/domain/ticket-workflow";
 import { readBreakdown, listReportMedia, type BreakdownRecord, type RepairClient, type RepairCard } from "@/lib/repair-records";
+import { useAssistantRecord } from "@/lib/assistant/page-record";
 
 export function RepairCardContent({ card }: { card: RepairCard }) {
   const s = card.snapshot;
@@ -50,6 +51,7 @@ export function LiveBreakdownDetail({ client, id, employee }: { client: RepairCl
   const [error, setError] = useState<string | null>(null);
   async function reload() { try { setRecord(await readBreakdown(client, id)); setError(null); } catch (e) { setError(e instanceof Error ? e.message : "Report unavailable."); } }
   useEffect(() => { void reload(); }, [client, id]);
+  useAssistantRecord(record ? { type: "breakdown", id, label: `${record.reference} ${record.equipment_name ?? ""}` } : null);
   if (error) return <div className="space-y-3"><p role="alert" className="text-sm text-destructive">{error}</p><Button variant="outline" onClick={reload}>Retry</Button></div>;
   if (!record) return <p className="text-sm text-muted-foreground">Loading report…</p>;
   return <div className="space-y-5">

@@ -299,3 +299,12 @@ Detail and evidence: [10-financials.md](backend-implementation/10-financials.md)
 - **Pending:** live database and real Sage; Sage supplier invoice field names unconfirmed (read defensively,
   never pushed); supplier payments to Sage off by default; `expense-receipts` bucket + policies to create;
   supplier bill attachments not wired; mileage claims need the rate per km.
+
+## Update — December 31, 2026 (security hardening)
+- **Installed:** approved security plan, stages 1 and 2: browser protection headers, request limits, plain errors, safer
+  finance email, patched packages, checks on every push. Migrations `0022_security_hardening.sql` and
+  `0023_storage_rules.sql` committed, **not applied**. Record: [15-security-hardening.md](backend-implementation/15-security-hardening.md).
+- **Tested:** stub-tested attack run and finance SQL 0012–0020 (passed); unit suite 156/156 (mocked network); type check;
+  build; signed-out browser check of the production build with the script policy on.
+- **Pending:** apply on resume, repeat the attacks per role on the live database, second sign-in code, Android and
+  Lovable editor checks. `is_protected_membership`'s parameter meaning needs confirming.

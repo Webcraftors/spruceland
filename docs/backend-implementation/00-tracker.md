@@ -163,3 +163,8 @@ No duplicate backend functions, changes to validated database structures, new gr
 - Database was previously reported paused; no resume or live query attempted in this session. Real accounts, saves, temporary test-account access removal and live transfer/signature acceptance remain blocked.
 - Physical phone/push acceptance, company particulars, Client 360, public onboarding and remaining ERP work remain pending.
 - No migrations, validated SQL edits, corporate portal activation, calendar automation or provider changes.
+
+## December 31, 2026 — security hardening
+- Installed: approved security plan stages 1–2 (server code, 0022, 0023). Not applied. See [15-security-hardening.md](15-security-hardening.md).
+- Tested: attack tests on a stand-in database, unit suite, type check, build, signed-out browser check.
+- Pending: database resume, then apply, live role tests and the second sign-in code.

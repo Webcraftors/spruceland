@@ -45,6 +45,14 @@ describe("browser protection headers", () => {
     expect(scripts).toBe(`script-src 'self' 'nonce-${nonce}'`);
   });
 
+  it("works with a server's own request type and with read-only headers", () => {
+    const own = { headers: new Headers({ [NONCE_HEADER]: "mine" }) } as Request; // new Request(own) would throw
+    expect(withNonce(own, "n").headers.get(NONCE_HEADER)).toBe("n");
+    const fixed = new Request("https://app.test/", { headers: { [NONCE_HEADER]: "mine" } });
+    fixed.headers.set = () => { throw new TypeError("immutable"); };
+    expect(withNonce(fixed, "n").headers.get(NONCE_HEADER)).toBe("n");
+  });
+
   it("keeps the response and adds the headers", async () => {
     const r = withSecurityHeaders(Response.json({ ok: 1 }, { status: 201 }), { nonce: "n", production: true });
     expect(r.status).toBe(201);

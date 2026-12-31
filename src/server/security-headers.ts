@@ -16,6 +16,12 @@ export function newNonce(): string {
 }
 
 export function withNonce(request: Request, nonce: string): Request {
+  // Node servers (the dev server, the Lovable preview, Vercel) pass their own kind of request, which can't be
+  // copied but can be changed; Cloudflare passes a real one, which can be copied but not changed.
+  try {
+    request.headers.set(NONCE_HEADER, nonce);
+    if (request.headers.get(NONCE_HEADER) === nonce) return request;
+  } catch { /* read-only headers */ }
   const headers = new Headers(request.headers);
   headers.set(NONCE_HEADER, nonce);
   return new Request(request, { headers });

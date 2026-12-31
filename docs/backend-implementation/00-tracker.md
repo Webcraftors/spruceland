@@ -1,6 +1,12 @@
 # Spruceland IQ — Eight-stage development tracker
 
-Updated: 2026-12-17. The live database is the source of truth; repository migrations are not a complete baseline.
+Updated: 2026-12-31. The live database is the source of truth; repository migrations are not a complete baseline.
+
+## Checkpoint — December 31, 2026 (AI assistant read-only release, database still paused)
+Assistant made read-only and tightened (open-record context, limits and budget, activity log, signed server entries,
+shorter answers) with committed, unapplied migration 0021; details and evidence in [11-assistant.md](11-assistant.md).
+Tested: stub-tested SQL, unit suite 164/164, mocked-network click-through 29/29, type check, build. Not tested: any real
+model answer or live database call. New server secret needed: `ASSISTANT_SIGNING_SECRET`.
 
 ## Checkpoint — December 17, 2026 (Phase 7, frontend only)
 Installed: equipment photo/document uploads; service jobs from calendar occurrences (completed with the signed job

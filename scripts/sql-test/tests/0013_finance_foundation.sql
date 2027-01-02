@@ -56,20 +56,20 @@ SELECT pg_temp.check((public.save_finance_settings('00000000-0000-0000-0000-0000
 SELECT pg_temp.expect_error($$SELECT public.save_finance_settings('00000000-0000-0000-0000-00000000a001','{"vat_registered":false}','')$$,'reason');
 
 -- Tax rate change is effective-dated; the old rate still applies to earlier dates
-SELECT public.save_tax_code('00000000-0000-0000-0000-00000000a001',pg_temp.id_of('tax_codes','STD'),'STD','Standard rate',18,DATE '2027-01-01',true);
-SELECT pg_temp.check(public.tax_rate_on(pg_temp.id_of('tax_codes','STD'),DATE '2026-12-31') = 16,'old rate before change');
-SELECT pg_temp.check(public.tax_rate_on(pg_temp.id_of('tax_codes','STD'),DATE '2027-01-02') = 18,'new rate after change');
+SELECT public.save_tax_code('00000000-0000-0000-0000-00000000a001',pg_temp.id_of('tax_codes','STD'),'STD','Standard rate',18,DATE '2099-01-01',true);
+SELECT pg_temp.check(public.tax_rate_on(pg_temp.id_of('tax_codes','STD'),DATE '2098-12-31') = 16,'old rate before change');
+SELECT pg_temp.check(public.tax_rate_on(pg_temp.id_of('tax_codes','STD'),DATE '2099-01-02') = 18,'new rate after change');
 
 -- Numbering: start from STGL's existing sequence; never backwards once used
 SELECT pg_temp.check((public.save_document_sequence('00000000-0000-0000-0000-00000000a001','invoice','INV','{PREFIX}-{YYYY}-{SEQ:5}',1042,'yearly','continue from paper book'))->>'preview' LIKE 'INV-____-01042','preview of continued numbering');
 RESET ROLE;
-SELECT pg_temp.check(public.next_document_number('00000000-0000-0000-0000-00000000a001','invoice',DATE '2026-12-17') = 'INV-2026-01042','first issued number');
-SELECT pg_temp.check(public.next_document_number('00000000-0000-0000-0000-00000000a001','invoice',DATE '2026-12-18') = 'INV-2026-01043','gapless next');
+SELECT pg_temp.check(public.next_document_number('00000000-0000-0000-0000-00000000a001','invoice',current_date) = 'INV-'||to_char(current_date,'YYYY')||'-01042','first issued number');
+SELECT pg_temp.check(public.next_document_number('00000000-0000-0000-0000-00000000a001','invoice',current_date) = 'INV-'||to_char(current_date,'YYYY')||'-01043','gapless next');
 -- yearly reset, and no backdating into the old year afterwards (tested on the receipt sequence so the
 -- invoice counter stays in the current year for the 0014 tests)
-SELECT pg_temp.check(public.next_document_number('00000000-0000-0000-0000-00000000a001','receipt',DATE '2025-12-31') = 'RCT-2025-0001','receipt in old year');
-SELECT pg_temp.check(public.next_document_number('00000000-0000-0000-0000-00000000a001','receipt',DATE '2026-01-02') = 'RCT-2026-0001','yearly reset');
-SELECT pg_temp.expect_error($$SELECT public.next_document_number('00000000-0000-0000-0000-00000000a001','receipt',DATE '2025-12-30')$$,'already started');
+SELECT pg_temp.check(public.next_document_number('00000000-0000-0000-0000-00000000a001','receipt',make_date(extract(year FROM current_date)::int - 1,12,31)) = 'RCT-'||(extract(year FROM current_date)::int - 1)||'-0001','receipt in old year');
+SELECT pg_temp.check(public.next_document_number('00000000-0000-0000-0000-00000000a001','receipt',make_date(extract(year FROM current_date)::int,1,2)) = 'RCT-'||extract(year FROM current_date)::int||'-0001','yearly reset');
+SELECT pg_temp.expect_error($$SELECT public.next_document_number('00000000-0000-0000-0000-00000000a001','receipt',make_date(extract(year FROM current_date)::int - 1,12,30))$$,'already started');
 SET ROLE authenticated;
 SELECT pg_temp.expect_error($$SELECT public.save_document_sequence('00000000-0000-0000-0000-00000000a001','invoice','INV','{PREFIX}-{SEQ}',1,'yearly','rewind')$$,'backwards');
 SELECT pg_temp.expect_error($$SELECT public.save_document_sequence('00000000-0000-0000-0000-00000000a001','invoice','INV','{PREFIX}',99,'yearly','no seq')$$,'{SEQ}');

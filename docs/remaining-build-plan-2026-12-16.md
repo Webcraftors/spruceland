@@ -24,7 +24,7 @@ Every route's rendered component was read, and every remaining import of `src/da
 | Inventory + client store orders | `/inventory`, `/orders` | Stock movements, products, order lifecycle, `set_store_order_commercial` |
 | Equipment & ZMA | `/equipment` | Register, compliance, schedule, verification, transfer |
 | Client 360 | `/clients`, `/clients/$id` | Equipment, compliance, maintenance, breakdowns, jobs, sites, audit |
-| Team, roles, permissions | `/team`, `/permissions` | Permission editing needs migration `0012` |
+| Team, roles, permissions | `/team`, `/permissions` | Permission editing uses the live function; `0012` withdrawn |
 | Super Admin organizations | `/organizations`, `/organizations/$id` | Members, roles, sites, applications, configuration, departments, audit, equipment reference data |
 | Audit trail | `/activity` + per-org tabs | Needs migration `0010` |
 | Knowledge base | `/knowledge`, `/knowledge/$slug` | Needs migration `0011` + storage bucket |
@@ -55,8 +55,8 @@ for the Yalelo APK), `src/server/leadership-policy.ts` (`YALELO_ADMIN_EMAIL_` pr
 (push app selection by organization). Replace with organization configuration once portal configuration is wired.
 
 ### Migrations committed, not applied
-`0010_audit_and_department_reads`, `0011_knowledge_base`, `0012_set_role_permissions`. Apply order is in
-`build-status.md`.
+`0010`, `0011`, `0013`–`0017`, `0019`–`0024` (`0018` belongs to PR 1; `0012` is withdrawn, the live database already
+has that function). Order and checks: [15-security-hardening.md](backend-implementation/15-security-hardening.md).
 
 ### What exists today that financials can build on
 - `company_branding` already holds legal name, trading name, address, phone, email, website, **registration

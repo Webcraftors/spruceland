@@ -11,6 +11,7 @@ P=(psql -v ON_ERROR_STOP=1 -q -X)
 "${P[@]}" -d postgres -c "DROP DATABASE IF EXISTS supporttest" -c "CREATE DATABASE supporttest"
 "${P[@]}" -d supporttest -f "$repo/scripts/sql-test/security/00-core.sql" >/dev/null
 for n in 0000 0003 0004 0005 0007 0009; do "${P[@]}" -d supporttest -f "$repo"/drizzle/migrations/${n}_*.sql >/dev/null; done
+"${P[@]}" -d supporttest -f "$repo/scripts/sql-test/security/01-live-revisions.sql" >/dev/null
 sed '/^INSERT INTO public.company_branding/d' "$repo"/scripts/sql-test/02-fixtures.sql | "${P[@]}" -d supporttest >/dev/null
 for n in 0011 0013 0014 0022 0024; do "${P[@]}" -d supporttest -f "$repo"/drizzle/migrations/${n}_*.sql >/dev/null; done
 "${P[@]}" -d supporttest -f "$here/attacks.sql"

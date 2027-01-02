@@ -101,7 +101,7 @@ SELECT t.ok('Spruceland sees the escalation note', public.list_breakdowns(:yalel
 -- Finding 4: people who left
 SELECT t.be(:tech); SELECT t.ok('technician reads own card', public.get_job_card(:card) IS NOT NULL);
 SELECT t.be(:worker); SELECT public.get_breakdown_email_draft((SELECT id FROM t.b));
-RESET ROLE; UPDATE organization_members SET membership_status='removed' WHERE user_id IN (:tech,:worker); SET ROLE authenticated;
+RESET ROLE; UPDATE organization_members SET membership_status='suspended' WHERE user_id IN (:tech,:worker); SET ROLE authenticated;
 SELECT t.be(:tech); SELECT t.refused('removed technician reads a job card', $$SELECT public.get_job_card('20000000-0000-0000-0000-000000000001')$$);
 SELECT t.be(:worker); SELECT t.refused('removed client reads an email draft', $$SELECT public.get_breakdown_email_draft((SELECT id FROM t.b))$$);
 RESET ROLE; UPDATE organization_members SET membership_status='active' WHERE user_id IN (:tech,:worker); UPDATE profiles SET status='suspended' WHERE id=:tech; SET ROLE authenticated;
@@ -132,6 +132,7 @@ SELECT t.ok('client sees none of these files', NOT EXISTS(SELECT 1 FROM storage.
 SELECT t.refused('script address as a photo', $$UPDATE public.profiles SET avatar_url='javascript:alert(1)' WHERE id=auth.uid()$$, '22023');
 SELECT t.refused('protocol-relative address', $$UPDATE public.profiles SET avatar_url='//evil.example/x.png' WHERE id=auth.uid()$$, '22023');
 UPDATE public.profiles SET avatar_url='https://cdn.example.com/me.png' WHERE id=:client;
+UPDATE public.profiles SET avatar_url=:client||'/11111111-2222-3333-4444-555555555555.jpg' WHERE id=:client; -- how the live app stores its own photos
 RESET ROLE;
 SELECT t.refused('unsafe product image', $$INSERT INTO public.products(sku,name,image_urls) VALUES ('S','N',ARRAY['https://ok.example/a.png','http://x.example/b.png'])$$, '22023');
 

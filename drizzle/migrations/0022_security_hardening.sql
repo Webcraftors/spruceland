@@ -1,13 +1,12 @@
--- 0022: security hardening (approved security plan, 2026-12-31). NOT APPLIED: the database is paused.
+-- 0022: security hardening (approved security plan, 2026-12-31). NOT APPLIED.
 --
 -- Apply after 0020 (and 0021 when it is merged), then regenerate src/integrations/supabase/types.ts.
--- Shipped functions are never edited in place: get_job, get_job_card, get_repair_card,
--- get_breakdown_record, list_breakdowns, get_breakdown_email_draft, record_document_email, register_knowledge_attachment
--- and can_access_knowledge_attachment_path get a new revision here with the same name, parameters and
--- result shape. Storage buckets and policies are in 0023.
---
--- Relies on live functions whose bodies are not in this repository: can_manage_members and
--- is_protected_membership. Confirm on resume that is_protected_membership takes organization_members.id.
+-- Shipped functions are never edited in place: get_job, get_repair_card, get_breakdown_record, list_breakdowns,
+-- record_document_email, register_knowledge_attachment and can_access_knowledge_attachment_path get a new
+-- revision here with the same name, parameters and result shape. The first four are built on the bodies read
+-- from the live database on 2026-12-31, which are stricter than the ones in 0003-0009. get_job_card and
+-- get_breakdown_email_draft are left alone: the live versions already refuse leavers and inactive accounts.
+-- Storage buckets and policies are in 0023.
 
 -- =============================================================================================
 -- 1. Use limits (finding 2). Numbers are data, changed by a platform admin from Settings.
@@ -129,8 +128,8 @@ END $$;
 --    longer set their own; their company admin or Spruceland does.
 -- =============================================================================================
 REVOKE UPDATE ON public.profiles FROM authenticated;
-REVOKE UPDATE (full_name, employee_ref) ON public.profiles FROM authenticated;
-GRANT UPDATE (phone, avatar_url, client_context) ON public.profiles TO authenticated;
+REVOKE UPDATE (full_name, employee_ref, client_context) ON public.profiles FROM authenticated;
+GRANT UPDATE (phone, avatar_url) ON public.profiles TO authenticated;
 
 CREATE FUNCTION public.set_member_identity(p_organization_id uuid, p_member_id uuid, p_full_name text, p_employee_ref text, p_reason text) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
@@ -145,7 +144,7 @@ BEGIN
   RAISE EXCEPTION 'You cannot change this person''s details' USING ERRCODE='42501'; END IF;
  IF NOT v_platform THEN
   IF m.user_id = auth.uid() THEN RAISE EXCEPTION 'Ask another administrator to change your own name or Employee ID' USING ERRCODE='42501'; END IF;
-  IF public.is_protected_membership(p_member_id, p_organization_id)
+  IF public.is_protected_membership(p_organization_id => p_organization_id, p_member_id => p_member_id)
      -- One profile serves every company a person belongs to, so a company admin can't change
      -- someone who also belongs to a company they don't run. Platform admins only by each other.
      OR EXISTS (SELECT 1 FROM public.platform_admins a WHERE a.user_id = m.user_id AND a.status = 'active')
@@ -167,85 +166,164 @@ END $$;
 -- =============================================================================================
 -- 3. Leavers and internal notes (findings 4 and 9)
 -- =============================================================================================
-CREATE OR REPLACE FUNCTION public.get_job_card(p_job_card_id uuid) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
-DECLARE v_c public.job_cards%ROWTYPE; v_job public.jobs%ROWTYPE;
-BEGIN
-  SELECT * INTO v_c FROM public.job_cards WHERE id = p_job_card_id;
-  IF NOT FOUND THEN RAISE EXCEPTION 'Job card access denied' USING ERRCODE = '42501'; END IF;
-  SELECT * INTO v_job FROM public.jobs WHERE id = v_c.job_id;
-  -- 0022: the account must be active, and having written the card is only enough while still a technician.
-  IF NOT (public.is_active_user() AND (public.is_stgl('job.manage')
-     OR (public.is_stgl('job.execute') AND (v_job.assigned_technician_id = auth.uid() OR v_c.technician_id = auth.uid()))
-     OR (public.has_org_permission(v_job.organization_id, 'breakdown.view') AND public.user_can_see_location(auth.uid(), v_job.organization_id, v_job.location_id)))) THEN
-    RAISE EXCEPTION 'Job card access denied' USING ERRCODE = '42501'; END IF;
-  RETURN to_jsonb(v_c) || jsonb_build_object('is_superseded', EXISTS (SELECT 1 FROM public.job_cards x WHERE x.supersedes_job_card_id = v_c.id));
-END $$;
-
-CREATE OR REPLACE FUNCTION public.get_breakdown_email_draft(p_breakdown_id uuid) RETURNS jsonb
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
-DECLARE v_b public.breakdowns%ROWTYPE; v_d public.breakdown_email_drafts%ROWTYPE;
-BEGIN
-  SELECT * INTO v_b FROM public.breakdowns WHERE id = p_breakdown_id;
-  -- 0022: having reported it is only enough while the account is active and still in that company.
-  IF NOT FOUND OR NOT ((v_b.reported_by = auth.uid() AND public.is_active_user() AND public.is_org_member(v_b.organization_id))
-     OR public.can_view_client_service_record(v_b.organization_id, v_b.location_id)) THEN
-    RAISE EXCEPTION 'Breakdown access denied' USING ERRCODE = '42501'; END IF;
-  SELECT * INTO v_d FROM public.breakdown_email_drafts WHERE breakdown_id = p_breakdown_id;
-  IF NOT FOUND THEN RETURN NULL; END IF;
-  RETURN to_jsonb(v_d) || jsonb_build_object('mailto', 'mailto:' || array_to_string(v_d.to_recipients, ',')
-    || '?subject=' || replace(replace(replace(v_d.subject,'%','%25'),' ','%20'),'&','%26') || '&body=' || replace(replace(replace(replace(v_d.body,'%','%25'),' ','%20'),'&','%26'),E'\n','%0A'),
-    'delivery_confirmed', v_d.status = 'sent_confirmed');
-END $$;
-
-CREATE OR REPLACE FUNCTION public.get_job(p_job_id uuid) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
+CREATE OR REPLACE FUNCTION public.get_job(p_job_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
 DECLARE v_job public.jobs%ROWTYPE; v_internal boolean;
 BEGIN
-  SELECT * INTO v_job FROM public.jobs WHERE id = p_job_id;
-  IF NOT FOUND OR NOT public.is_active_user() THEN RAISE EXCEPTION 'Job access denied' USING ERRCODE = '42501'; END IF;
-  v_internal := public.is_stgl('job.manage') OR public.is_stgl('breakdown.manage')
-    OR (public.is_stgl('job.execute') AND (v_job.assigned_technician_id = auth.uid() OR v_job.status = 'open'));
-  IF NOT v_internal AND NOT (public.has_org_permission(v_job.organization_id, 'breakdown.view') AND public.user_can_see_location(auth.uid(), v_job.organization_id, v_job.location_id)) THEN
+  IF auth.uid() IS NULL
+     OR public.is_active_user() IS NOT TRUE
+  THEN
+    RAISE EXCEPTION 'Job access denied'
+      USING ERRCODE = '42501';
+  END IF;
+  SELECT * INTO v_job
+  FROM public.jobs
+  WHERE id = p_job_id;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Job access denied' USING ERRCODE = '42501'; END IF;
+  v_internal := (
+      public.is_stgl('job.manage') IS TRUE
+      OR public.is_stgl('breakdown.manage') IS TRUE
+      OR (
+          public.is_stgl('job.execute') IS TRUE
+          AND (
+              v_job.assigned_technician_id
+                  IS NOT DISTINCT FROM auth.uid()
+              OR (
+                  v_job.status = 'open'
+                  AND v_job.assigned_technician_id IS NULL
+              )
+          )
+      )
+  );
+  IF NOT v_internal AND (
+      public.has_org_permission(
+          v_job.organization_id,
+          'breakdown.view'
+      ) IS TRUE
+      AND public.user_can_see_location(
+          auth.uid(),
+          v_job.organization_id,
+          v_job.location_id
+      ) IS TRUE
+  ) IS NOT TRUE THEN
     RAISE EXCEPTION 'Job access denied' USING ERRCODE = '42501'; END IF;
   RETURN public.job_public_json(v_job, v_internal) || jsonb_build_object(
-    -- 0022: a client sees a reason only for the steps they are notified about; why a technician
-    -- declined or returned a job, or why it was reopened, stays with Spruceland.
-    'events', coalesce((SELECT jsonb_agg(jsonb_build_object('action', e.action, 'from_status', e.from_status, 'to_status', e.to_status,
-                          'reason', CASE WHEN v_internal OR e.action IN ('hold','visit_completed_unresolved','close','cancel','cancelled') THEN e.reason END, 'created_at', e.created_at) ORDER BY e.created_at)
+    'events', coalesce((SELECT jsonb_agg(jsonb_build_object('action', e.action, 'from_status', e.from_status, 'to_status', e.to_status, 
+      -- 0022: a client sees a reason only for the steps they are notified about; why a technician
+      -- declined or returned a job, or why it was reopened, stays with Spruceland.
+      'reason', CASE WHEN v_internal OR e.action IN ('hold','visit_completed_unresolved','close','cancel','cancelled') THEN e.reason END, 'created_at', e.created_at) ORDER BY e.created_at)
                         FROM public.job_events e WHERE e.job_id = v_job.id), '[]'::jsonb),
     'job_cards', coalesce((SELECT jsonb_agg(to_jsonb(c) - 'signature_data' || jsonb_build_object('has_signature', c.signature_data IS NOT NULL,
         'is_superseded', EXISTS (SELECT 1 FROM public.job_cards x WHERE x.supersedes_job_card_id = c.id)) ORDER BY c.created_at)
                         FROM public.job_cards c WHERE c.job_id = v_job.id), '[]'::jsonb));
-END $$;
+END $function$;
 
--- 0022: Spruceland also sees which account gave a client's approval, next to the name typed.
-CREATE OR REPLACE FUNCTION public.get_repair_card(p_id uuid) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $$
-DECLARE c public.job_cards%ROWTYPE; result jsonb;
+CREATE OR REPLACE FUNCTION public.get_repair_card(p_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+    c public.job_cards%ROWTYPE;
+    result jsonb;
 BEGIN
- SELECT * INTO c FROM public.job_cards WHERE id=p_id OR job_id=p_id ORDER BY revision DESC,created_at DESC LIMIT 1;
- IF NOT FOUND THEN RAISE EXCEPTION 'Job card not found or access denied' USING ERRCODE='42501'; END IF;
- result:=public.get_job_card(c.id);
- RETURN result || jsonb_build_object('client_approval',(SELECT to_jsonb(a)-'approved_by' || CASE WHEN public.is_stgl('job.manage') THEN
-   jsonb_build_object('approved_by_account',(SELECT p.email FROM public.profiles p WHERE p.id=a.approved_by)) ELSE '{}'::jsonb END
-  FROM public.job_card_client_approvals a WHERE a.job_card_id=c.id));
-END $$;
+    IF auth.uid() IS NULL
+       OR public.is_active_user() IS NOT TRUE
+       OR p_id IS NULL
+    THEN
+        RAISE EXCEPTION
+            'Job card not found or access denied'
+            USING ERRCODE = '42501';
+    END IF;
+    -- Prefer an exact job card identifier.
+    SELECT *
+    INTO c
+    FROM public.job_cards
+    WHERE id = p_id;
+    IF NOT FOUND THEN
+        -- Select the latest visit's current revision,
+        -- rather than the highest revision across all visits.
+        SELECT jc.*
+        INTO c
+        FROM public.job_cards jc
+        WHERE jc.job_id = p_id
+          AND NOT EXISTS (
+              SELECT 1
+              FROM public.job_cards newer
+              WHERE newer.supersedes_job_card_id = jc.id
+          )
+        ORDER BY
+            jc.service_date DESC NULLS LAST,
+            jc.created_at DESC,
+            jc.id DESC
+        LIMIT 1;
+    END IF;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION
+            'Job card not found or access denied'
+            USING ERRCODE = '42501';
+    END IF;
+    -- Delegate authorization to the secured card API.
+    result := public.get_job_card(c.id);
+    RETURN result ||
+        jsonb_build_object(
+            'client_approval',
+            (
+                SELECT to_jsonb(a) - 'approved_by' - 'employee_ref' || CASE WHEN public.is_stgl('job.manage') IS TRUE THEN
+          -- 0022: Spruceland also sees which account gave the approval, next to the name typed.
+          jsonb_build_object('approved_by_account', (SELECT p.email FROM public.profiles p WHERE p.id = a.approved_by)) ELSE '{}'::jsonb END
+                FROM public.job_card_client_approvals a
+                WHERE a.job_card_id = c.id
+            )
+        );
+END;
+$function$;
 
 -- 0022: why Spruceland escalated a ticket is an internal note.
-CREATE OR REPLACE FUNCTION public.get_breakdown_record(p_id uuid) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $$
+CREATE OR REPLACE FUNCTION public.get_breakdown_record(p_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
 DECLARE b public.breakdowns%ROWTYPE; j public.jobs%ROWTYPE; cards jsonb;
 BEGIN
- IF NOT public.can_access_breakdown_media(p_id,false) THEN RAISE EXCEPTION 'Breakdown access denied' USING ERRCODE='42501'; END IF;
+ IF public.can_access_breakdown_media(p_id,false) IS NOT TRUE THEN RAISE EXCEPTION 'Breakdown access denied' USING ERRCODE='42501'; END IF;
  SELECT * INTO b FROM public.breakdowns WHERE id=p_id;
  SELECT * INTO j FROM public.jobs WHERE breakdown_id=p_id ORDER BY created_at DESC LIMIT 1;
  SELECT coalesce(jsonb_agg(public.get_repair_card(c.id) ORDER BY c.created_at DESC),'[]'::jsonb) INTO cards FROM public.job_cards c JOIN public.jobs x ON x.id=c.job_id WHERE x.breakdown_id=p_id AND NOT EXISTS(SELECT 1 FROM public.job_cards newer WHERE newer.supersedes_job_card_id=c.id);
- RETURN (to_jsonb(b)-'client_request_key'-CASE WHEN public.is_org_member(public.stgl_organization_id()) THEN 'none' ELSE 'escalation_reason' END) || jsonb_build_object('status',public.breakdown_derived_status(b),'location_name',(SELECT name FROM public.locations WHERE id=b.location_id),'equipment_name',(SELECT equipment_name FROM public.equipment WHERE id=b.equipment_id),'latest_job',CASE WHEN j.id IS NOT NULL THEN jsonb_build_object('id',j.id,'reference',j.reference,'status',j.status,'technician_name',(SELECT full_name FROM public.profiles WHERE id=j.assigned_technician_id)) END,'job_cards',cards);
-END $$;
+ RETURN (to_jsonb(b)-'client_request_key'-CASE WHEN public.is_org_member(public.stgl_organization_id()) IS TRUE THEN 'none' ELSE 'escalation_reason' END) || jsonb_build_object('status',public.breakdown_derived_status(b),'location_name',(SELECT name FROM public.locations WHERE id=b.location_id),'equipment_name',(SELECT equipment_name FROM public.equipment WHERE id=b.equipment_id),'latest_job',CASE WHEN j.id IS NOT NULL THEN jsonb_build_object('id',j.id,'reference',j.reference,'status',j.status,'technician_name',(SELECT full_name FROM public.profiles WHERE id=j.assigned_technician_id)) END,'job_cards',cards);
+END $function$;
 
-CREATE OR REPLACE FUNCTION public.list_breakdowns(p_organization_id uuid DEFAULT NULL, p_status text DEFAULT NULL, p_limit integer DEFAULT 50, p_offset integer DEFAULT 0)
-RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
+CREATE OR REPLACE FUNCTION public.list_breakdowns(p_organization_id uuid DEFAULT NULL::uuid, p_status text DEFAULT NULL::text, p_limit integer DEFAULT 50, p_offset integer DEFAULT 0)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
 DECLARE v_internal boolean := public.is_stgl('breakdown.manage') OR public.is_stgl('job.manage');
 BEGIN
-  IF NOT public.is_active_user() THEN RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501'; END IF;
-  IF NOT v_internal AND (p_organization_id IS NULL OR NOT public.has_org_permission(p_organization_id, 'breakdown.view')) THEN
+  IF public.is_active_user() IS NOT TRUE THEN RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501'; END IF;
+  v_internal := coalesce(v_internal, false);
+  IF p_limit IS NULL
+     OR p_limit NOT BETWEEN 1 AND 200
+     OR p_offset IS NULL
+     OR p_offset NOT BETWEEN 0 AND 100000
+  THEN
+    RAISE EXCEPTION 'Invalid pagination parameters'
+      USING ERRCODE = '22023';
+  END IF;
+  IF NOT v_internal AND (
+      p_organization_id IS NULL
+      OR public.has_org_permission(
+          p_organization_id, 'breakdown.view'
+      ) IS NOT TRUE
+  ) THEN
     RAISE EXCEPTION 'Breakdown access denied' USING ERRCODE = '42501'; END IF;
   RETURN coalesce((SELECT jsonb_agg(x.j ORDER BY x.reported_at DESC) FROM (
     SELECT b.reported_at, to_jsonb(b) - 'client_request_key' - CASE WHEN v_internal THEN 'none' ELSE 'escalation_reason' END || jsonb_build_object('status', public.breakdown_derived_status(b),
@@ -255,10 +333,12 @@ BEGIN
     FROM public.breakdowns b JOIN public.organizations o ON o.id = b.organization_id
     LEFT JOIN public.locations l ON l.id = b.location_id LEFT JOIN public.equipment e ON e.id = b.equipment_id
     WHERE (p_organization_id IS NULL OR b.organization_id = p_organization_id)
-      AND (v_internal OR public.user_can_see_location(auth.uid(), b.organization_id, b.location_id))
+      AND public.can_access_breakdown_media(
+          b.id, false
+      ) IS TRUE
       AND (p_status IS NULL OR public.breakdown_derived_status(b) = p_status)
-    ORDER BY b.reported_at DESC LIMIT least(greatest(p_limit,1),200) OFFSET greatest(p_offset,0)) x), '[]'::jsonb);
-END $$;
+    ORDER BY b.reported_at DESC, b.id LIMIT least(greatest(p_limit,1),200) OFFSET greatest(p_offset,0)) x), '[]'::jsonb);
+END $function$;
 
 -- =============================================================================================
 -- 4. Knowledge files (finding 10): a file belongs to its own article, and technicians open files
@@ -322,7 +402,7 @@ BEGIN
  SELECT d.client_organization_id INTO v_client FROM public.sales_documents d WHERE d.id = p_document_id AND d.organization_id = p_organization_id;
  IF NOT FOUND THEN RAISE EXCEPTION 'Document not found' USING ERRCODE='42501'; END IF;
  RETURN coalesce((SELECT array_agg(DISTINCT r.address) FROM unnest(p_recipients) AS r(address)
-  WHERE NOT EXISTS (SELECT 1 FROM public.audit_logs l JOIN public.sales_documents sd ON sd.id = l.entity_id
+  WHERE NOT EXISTS (SELECT 1 FROM public.audit_logs l JOIN public.sales_documents sd ON sd.id::text = l.entity_id
      WHERE l.organization_id = p_organization_id AND l.action = 'finance.document_emailed' AND l.entity_type = 'sales_document'
       AND sd.client_organization_id = v_client AND EXISTS (SELECT 1 FROM jsonb_array_elements_text(l.new_values->'to') AS t(address) WHERE lower(t.address) = lower(r.address)))
    AND NOT EXISTS (SELECT 1 FROM public.organization_members m JOIN public.profiles p ON p.id = m.user_id
@@ -330,12 +410,13 @@ BEGIN
 END $$;
 
 -- =============================================================================================
--- 6. Image addresses (finding 16): only https, or a file of this site. Checked when they change, so
+-- 6. Image addresses (finding 16): only https, a file of this site, or a file in
+--    this project's own image storage (the live app stores 'owner-id/file-id.jpg'). Checked when they change, so
 --    existing rows keep working.
 -- =============================================================================================
 CREATE FUNCTION public.is_safe_image_address(p_address text) RETURNS boolean
 LANGUAGE sql IMMUTABLE SET search_path = '' AS $$
- SELECT p_address IS NULL OR p_address = '' OR (length(p_address) <= 2048 AND p_address ~ '^(https://[^\s"''<>\\/][^\s"''<>\\]*|/[^/\s"''<>\\][^\s"''<>\\]*)$');
+ SELECT p_address IS NULL OR p_address = '' OR (length(p_address) <= 2048 AND p_address ~ '^(https://[^\s"''<>\\/][^\s"''<>\\]*|/[^/\s"''<>\\][^\s"''<>\\]*|[0-9a-f-]{36}/[0-9a-f-]{36}\.(jpg|png|webp))$');
 $$;
 CREATE FUNCTION public.check_image_addresses() RETURNS trigger
 LANGUAGE plpgsql SET search_path = '' AS $$

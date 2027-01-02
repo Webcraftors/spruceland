@@ -8,7 +8,7 @@ Rules this follows: [security-standard.md](../security/security-standard.md). Fi
 |---|---|---|
 | 1 Sign-off identity | People can't change their own name or Employee ID; a company admin or Spruceland does, with a reason and an audit entry. Spruceland sees which account approved a repair | 0022, Team → Name & Employee ID |
 | 2 No limits | Per-person limits counted in the database, changed by a Super Admin in Settings → Use limits; server routes refuse with 429 | 0022, `http.server.ts` |
-| 4 Leavers | Job cards and email drafts need an active account and current access | 0022 |
+| 4 Leavers | Job cards and email drafts need an active account and current access | Already so in the live functions |
 | 5 Headers | Script policy with a per-request nonce, HSTS, nosniff, referrer and permissions policies. Only the Lovable editor may frame the app | `security-headers.ts` |
 | 6 Finance email | 5 addresses, 50 a day, new addresses confirmed, retry can't send twice | `finance-send.server.ts`, 0022 |
 | 7, 8 Errors, body size | Database wording stays in the server log; bodies stop at their limit | `http.server.ts` |
@@ -21,19 +21,29 @@ Rules this follows: [security-standard.md](../security/security-standard.md). Fi
 
 ## Tested
 - **Stub-tested:** `scripts/sql-test/security/run.sh` repeats the attacks as the attacker on a local Postgres with the
-  real migrations over a stand-in core schema. Before 0022, signing as someone else, reading after leaving, and 200
+  real migrations over a stand-in core schema, with the live bodies of the functions that are stricter than 0003–0009. Before 0022, signing as someone else, reading after leaving, and 200
   tickets in a row all succeeded; now all are refused. Finance runs 0012–0020 still pass.
 - Unit suite (mocked network), type check, build.
 - Production build in Chromium, signed out, 8 pages: pages load and become interactive, no page error, an injected
   script is blocked.
 
 ## Pending
-- **Database resume:** apply 0022 and 0023 on Mwando's go-ahead, regenerate types, repeat the attacks per role.
-  - `can_manage_members` and `is_protected_membership` are live functions whose code isn't here. Confirm the second takes
-    `organization_members.id`; if it doesn't, the owner-protection check in `set_member_identity` would not work.
-  - Review the live core permission functions. Check the function owner can bypass row-level security before forcing it.
-  - 0023 may have to be entered in the dashboard if hosted storage refuses it.
+- **Owner's go-ahead, then in this order:** back up (Lovable → Cloud → export database), `0010`, `0011`, `0013`, `0014`,
+  `0015`, `0016`, `0017`, `0019`, `0020`, `0021`, `0022`, `0023`, `0024`, regenerate types, publish, repeat the attacks
+  per role. `0018` comes with PR 1. Skip `0012` (withdrawn).
   - Until 0022 is applied the server counts nothing (logged) and every finance address asks for confirmation.
 - **Second sign-in code** for Super Admin and Owner (finding 11): with the running database.
 - **Real devices:** both Android apps, push, and the Lovable editor and badge under the new script policy.
 - Limit on failed sign-ins and invitation-token guesses: Supabase sign-in settings, checked on resume.
+
+## Read from the live database, 2026-12-31 and 2027-01-02 (reading only)
+- Every table has row-level security, signed-out visitors can run no function, every privileged function fixes its search
+  path. The core permission functions were read and are sound. Their owner bypasses row-level security, so forcing it is safe.
+- Comparing the waiting migrations with the live functions found these, now corrected:
+  - `0012` would have replaced a stricter live `set_role_permissions`. Withdrawn.
+  - `0022` was written on the 0003–0009 bodies of six functions that had since been tightened by hand in the live
+    database. Four are rebuilt on the live bodies, two needed no change.
+  - `0022` passed the arguments of `is_protected_membership` in the wrong order, compared a text id with a uuid, and its
+    image rule would have refused photos kept in the project's own storage.
+  - `0023` would have narrowed the live equipment-documents bucket. It now only adds the file types the app offers.
+- **Lesson:** most shipped functions differ from their migration file. Before revising one, read its live body.

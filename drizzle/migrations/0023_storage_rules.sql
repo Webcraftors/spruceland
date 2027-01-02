@@ -1,4 +1,4 @@
--- 0023: file storage rules (security plan findings 13 and 14). NOT APPLIED: the database is paused.
+-- 0023: file storage rules (security plan findings 13 and 14). NOT APPLIED.
 --
 -- Until now the rules for three buckets existed only as comments, and file type and size were checked
 -- only in the browser. Separate from 0022 because hosted projects sometimes allow storage changes only
@@ -10,12 +10,14 @@ INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
  ('expense-receipts', 'expense-receipts', false, 10485760, ARRAY['application/pdf','image/png','image/jpeg','image/webp','image/heic','image/heif']),
  ('knowledge-attachments', 'knowledge-attachments', false, 20971520, ARRAY['image/png','image/jpeg','image/jpg','image/webp','image/heic','image/heif','application/pdf','text/plain','text/csv',
    'application/msword','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.openxmlformats-officedocument.presentationml.presentation']),
- ('equipment-documents', 'equipment-documents', false, 20971520, ARRAY['image/png','image/jpeg','image/jpg','image/webp','image/heic','image/heif','application/pdf','text/plain','text/csv',
-   'application/msword','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.openxmlformats-officedocument.presentationml.presentation']),
- ('breakdown-media', 'breakdown-media', false, 20971520, ARRAY['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime'])
+   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.openxmlformats-officedocument.presentationml.presentation'])
 ON CONFLICT (id) DO UPDATE SET public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+-- breakdown-media is already live with the right rules. equipment-documents is live at 25 MB with PDF, images
+-- and MP4; the app also offers Word, Excel, CSV and text files, so those are added and nothing is taken away.
+UPDATE storage.buckets SET allowed_mime_types = ARRAY['application/pdf','image/*','video/mp4','text/plain','text/csv',
+ 'application/msword','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+ 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'] WHERE id = 'equipment-documents';
 
 -- The company folder at the start of a file's path, or NULL when the path is malformed, so a bad path is
 -- refused instead of raising an error.
@@ -47,3 +49,21 @@ CREATE POLICY knowledge_attachment_read ON storage.objects FOR SELECT TO authent
  USING (bucket_id = 'knowledge-attachments' AND public.can_access_knowledge_attachment_path(name, false));
 CREATE POLICY knowledge_attachment_upload ON storage.objects FOR INSERT TO authenticated
  WITH CHECK (bucket_id = 'knowledge-attachments' AND public.can_access_knowledge_attachment_path(name, true));
+
+-- The same outer guards the live buckets have: whatever other policy is added later, nobody signed out gets
+-- in and nobody replaces or deletes a file.
+CREATE POLICY private_files_no_update ON storage.objects AS RESTRICTIVE FOR UPDATE TO anon, authenticated
+ USING (bucket_id <> ALL (ARRAY['finance-files','expense-receipts','knowledge-attachments'])) WITH CHECK (bucket_id <> ALL (ARRAY['finance-files','expense-receipts','knowledge-attachments']));
+CREATE POLICY private_files_no_delete ON storage.objects AS RESTRICTIVE FOR DELETE TO anon, authenticated
+ USING (bucket_id <> ALL (ARRAY['finance-files','expense-receipts','knowledge-attachments']));
+CREATE POLICY private_files_anonymous_block ON storage.objects AS RESTRICTIVE FOR ALL TO anon
+ USING (bucket_id <> ALL (ARRAY['finance-files','expense-receipts','knowledge-attachments'])) WITH CHECK (bucket_id <> ALL (ARRAY['finance-files','expense-receipts','knowledge-attachments']));
+
+-- Helpers from 0014 and 0021 that only the database itself uses. They were left runnable by anyone; harmless
+-- (triggers and a plus/minus sign), but no function here should be open to signed-out visitors.
+DO $$ DECLARE f regprocedure; BEGIN
+ FOR f IN SELECT p.oid::regprocedure FROM pg_catalog.pg_proc p WHERE p.pronamespace = 'public'::regnamespace
+  AND p.proname IN ('keep_quote_number','guard_issued_sales_document','guard_issued_sales_lines','sales_sign','guard_assistant_messages','guard_assistant_tool_log') LOOP
+  EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon', f);
+ END LOOP;
+END $$;

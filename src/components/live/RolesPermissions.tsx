@@ -15,7 +15,7 @@ import {
 
 /** Custom roles for one organization: list, create, rename, delete, and edit which permissions each
  *  role carries. Reads use get_managed_roles / get_managed_role_permissions / get_delegable_permissions;
- *  the permission write uses set_role_permissions from migration 0012, which only accepts permissions
+ *  the permission write uses set_role_permissions (already in the live database), which only accepts permissions
  *  the caller is themselves allowed to delegate and refuses system and protected roles. */
 export function RolesPermissions({ organizationId }: { organizationId: string }) {
   const { data: roles, error, loading, reload } = useLive<ManagedRole[]>(() => getManagedRoles(organizationId), [organizationId]);
@@ -103,7 +103,7 @@ function RolePermissionsDialog({ organizationId, role, onClose, onRenamed }: { o
       toast.success("Permissions updated.");
       setEditing(false); setSelected(null); reload(); onRenamed();
     } catch (e) {
-      toast.error(e instanceof Error ? (isMissingFunction(e) ? "Permission editing needs migration 0012 applied to the database." : e.message) : "That didn't save.");
+      toast.error(e instanceof Error ? (isMissingFunction(e) ? "Permission editing isn't available on this database." : e.message) : "That didn't save.");
     } finally { setBusy(false); }
   };
 

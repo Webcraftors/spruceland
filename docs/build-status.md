@@ -178,7 +178,7 @@ Verified: `tsc --noEmit` clean, `vite build` clean (default/technician/yalelo), 
 
 ### Apply order once the database is resumed
 1. Remove the temporary agent test account's elevated access (blocked since 2026-12-09).
-2. Apply `0010_audit_and_department_reads.sql`, `0011_knowledge_base.sql`, `0012_set_role_permissions.sql`.
+2. Superseded 2027-01-02: use the order in `backend-implementation/15-security-hardening.md`. `0012` is withdrawn.
 3. Create the private `knowledge-attachments` storage bucket and the two policies at the foot of 0011.
 4. Regenerate `src/integrations/supabase/types.ts` against the live schema.
 5. Confirm the two flagged unknowns: `get_equipment_configuration`'s section keys, and whether
@@ -332,3 +332,13 @@ Detail and evidence: [10-financials.md](backend-implementation/10-financials.md)
   build; signed-out browser check of the production build with the script policy on.
 - **Pending:** apply on resume, repeat the attacks per role on the live database, second sign-in code, Android and
   Lovable editor checks. `is_protected_membership`'s parameter meaning needs confirming.
+
+## Update — January 2, 2027 (live database read, migrations corrected)
+- **Installed:** nothing new in the live database. It answers again and holds migrations `0000`–`0009`, file for file. The
+  published app is commit `7de9534` (2026-12-10); `main` is not published.
+- **Tested on a local copy of the live structure** (real tables, rules, triggers and all 293 functions, no data; not the
+  live database): `0010`–`0024` apply in order without error, and the finance, Sage, purchasing, assistant, security and
+  support tests pass against the real permission functions.
+- **Corrected before applying:** `0012` withdrawn; `0022` and `0023` rebuilt on the live versions. Record:
+  `backend-implementation/15-security-hardening.md`.
+- **Pending:** the owner's go-ahead to apply, a backup first, then publishing and per-role checks with real accounts.

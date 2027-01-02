@@ -107,7 +107,6 @@ export const adminGuides: Guide[] = [
       affects(["Everyone with the role", "Gains or loses access together. Check how many members it has first."]),
       problems(
         ["“System and protected roles are defined by the platform and can't be re-permissioned here.”", "Create your own role instead and give that one to people."],
-        ["“Permission editing needs migration 0012 applied to the database.”", "Saving permissions is built but not switched on. The owner has to bring it online."],
         ["A permission can't be ticked", "You can only give away permissions you are allowed to pass on."]),
       warning("Give people the least they need. It is easy to add a permission later."),
     ],

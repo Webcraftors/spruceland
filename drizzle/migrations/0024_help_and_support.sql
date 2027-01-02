@@ -96,7 +96,8 @@ CREATE TABLE public.help_feedback (
  UNIQUE (guide, user_id)
 );
 
--- One row. Every channel starts empty and the screens show only what is filled in.
+-- One row. It starts with the address the owner confirmed on 2026-12-31. Phone and hours stay empty, and the
+-- screens show only what is filled in.
 CREATE TABLE public.support_contact (
  only_row boolean PRIMARY KEY DEFAULT true CHECK (only_row),
  email text CHECK (email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' AND length(email) <= 254),
@@ -105,7 +106,7 @@ CREATE TABLE public.support_contact (
  updated_by uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
  updated_at timestamptz NOT NULL DEFAULT now()
 );
-INSERT INTO public.support_contact(only_row) VALUES (true);
+INSERT INTO public.support_contact(email) VALUES ('support@afritechsystemsltd.com');
 
 -- Function-only: security on and forced, and no grants to anybody, the server's own key included.
 ALTER TABLE public.support_requests ENABLE ROW LEVEL SECURITY; ALTER TABLE public.support_requests FORCE ROW LEVEL SECURITY;

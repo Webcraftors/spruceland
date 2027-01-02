@@ -12,7 +12,8 @@ Built 2026-12-31. Migration `0024_help_and_support.sql` is committed and **not a
 - **Asking:** `/help/ask` for staff and `/client/app/help/ask` for clients, with the asker's own questions and answers.
 - **Answering:** `/admin/support`, with the number waiting in the menu, internal notes and search.
 - **Contact details:** one row, edited under Support by holders of `support.contact.manage` (Owner, Admin, Super Admin).
-  Only what is filled in is shown.
+  Only what is filled in is shown. The address the owner confirmed on 2026-12-31 is filled in to begin with, and is also in
+  `src/lib/support/contact.ts` for signed-out visitors and for everybody until 0024 is applied.
 - **Guide feedback:** "Was this guide useful?" under each guide. Support sees totals and comments, never names.
 - **Alerts:** the bell for staff, a number on Help and a short message for everybody, and phone push. Alerts carry the
   reference only, never the text.
@@ -41,12 +42,11 @@ Tests are in `scripts/sql-test/support/attacks.sql`.
   mocked desk is made-up data, so that run proves the screens, not the rules.
 
 ## Before switching on
-1. Merge the security pull request. 0024 needs its migration 0022, and `scripts/sql-test/support/run.sh` needs its test core.
+1. The security pull request is merged (done 2026-12-31). 0024 needs its migration 0022.
 2. Apply 0022 and then 0024, on the owner's go-ahead. 0024 stops itself if the role applying it can't bypass row security.
 3. Delete 0024's line in `src/lib/help/pending.ts` and regenerate the database types.
 4. Repeat the attacks with real accounts, and send one question from each portal.
 
 ## Pending
-- The support address for signed-out visitors: one line in `src/lib/support/contact.ts`, empty until the owner gives it.
 - The app has no account deletion. The erase step is ready for when it does.
 - Files can't be attached to a question. Not asked for.

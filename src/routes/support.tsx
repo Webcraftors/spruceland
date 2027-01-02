@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { GuideList, GuideView, type GuideLink } from "@/components/help/GuideView";
-import { SIGNED_OUT_SUPPORT_EMAIL } from "@/lib/support/contact";
+import { SUPPORT_EMAIL } from "@/lib/support/contact";
 import { pageMeta } from "@/lib/meta";
 
 /** Help for people who can't sign in. They can't send a question: there is nowhere for the answer to go. */
@@ -21,7 +21,7 @@ function SupportPage() {
       {guide ? <><Link to="/support" className="text-sm text-primary">All sign-in guides</Link><GuideView guide={guide} guides={guides} link={link} /></>
         : <><header><h1 className="text-2xl font-bold">Help signing in</h1><p className="mt-1 text-sm text-muted-foreground">Once you are signed in, press the question mark or Help on any screen for its guide.</p></header>
           <GuideList guides={guides} link={link} />
-          <p className="text-sm text-muted-foreground">Still can't get in? Ask the person who invited you, or your company's administrator.{SIGNED_OUT_SUPPORT_EMAIL && <> You can also email <a className="text-primary underline" href={`mailto:${SIGNED_OUT_SUPPORT_EMAIL}`}>{SIGNED_OUT_SUPPORT_EMAIL}</a>.</>}</p></>}
+          <p className="text-sm text-muted-foreground">Still can't get in? Ask the person who invited you, or your company's administrator. You can also email <a className="break-all text-primary underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Don't send passwords.</p></>}
       <nav className="flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-4 text-sm"><Link to="/client" className="text-primary hover:underline">Client sign-in</Link><Link to="/stgl" className="text-primary hover:underline">STGL staff sign-in</Link></nav>
     </main>
   </div>;

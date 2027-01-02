@@ -86,7 +86,7 @@ const support = (fn, a, staff) => {
   };
   const visitor = async () => {
     const page = await open(null, 390);
-    await step("signed out support", page, async () => { await page.goto(`${BASE}/client`); await page.getByRole("link", { name: "Can't sign in? Get help" }).click(T); await heading(page, "Help signing in"); });
+    await step("signed out support", page, async () => { await page.goto(`${BASE}/client`); await page.getByRole("link", { name: "Can't sign in? Get help" }).click(T); await heading(page, "Help signing in"); await page.locator(`a[href="mailto:support@afritechsystemsltd.com"]`).waitFor(T); });
     await step("signed out guide", page, async () => { await page.getByRole("link", { name: /Set a new password/ }).click(); await heading(page, "Set a new password"); });
   };
   const questions = async () => {

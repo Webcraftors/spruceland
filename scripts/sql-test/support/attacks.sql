@@ -100,8 +100,8 @@ SELECT t.be(:owner); SELECT t.ok('no notes on your own question', public.get_sup
 SELECT t.ok('search', jsonb_array_length(public.list_support_requests(NULL,'from the owner')->'items') = 1 AND jsonb_array_length(public.list_support_requests(NULL,'100%')->'items') = 0);
 SELECT t.ok('waiting count', (public.support_overview()->>'waiting')::int = (public.list_support_requests('open')->'counts'->>'open')::int);
 
--- Contact details: nothing until set, then only what is set, and recorded.
-SELECT t.ok('no contact made up', public.support_overview()->'contact' = '{"email":null,"phone":null,"hours":null}'::jsonb);
+-- Contact details: only the confirmed address to begin with, then only what is set, and recorded.
+SELECT t.ok('no contact made up', public.support_overview()->'contact' = '{"email":"support@afritechsystemsltd.com","phone":null,"hours":null}'::jsonb);
 SELECT t.refused('bad address', $$SELECT public.set_support_contact('not an address',NULL,NULL)$$, '22023');
 SELECT t.ok('set', public.set_support_contact('Help@Example.com','','Mon to Fri')->>'email' = 'help@example.com');
 RESET ROLE; SELECT t.ok('change recorded', (SELECT count(*) FROM audit_logs WHERE action='support_contact.changed') = 1);

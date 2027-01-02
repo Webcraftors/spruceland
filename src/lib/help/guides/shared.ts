@@ -25,7 +25,7 @@ const askGuide = (slug: string, audience: "staff" | "client", base: "/help" | "/
     example("A question that gets a quick answer", "Title: “I can't save a photo”. Question: “I pressed Add and chose a photo from my phone. It loads, then nothing appears. It started this morning.”"),
     affects(["Your colleagues", "Can't read your question, and neither can your manager. Only you and the support team can."]),
     problems(
-      ["“Asking for help isn't switched on yet.”", "This part isn't running yet. Ask your administrator for now."],
+      ["“Asking for help isn't switched on yet.”", "This part isn't running yet. Write to the email address on that page for now."],
       ["It says I have 5 questions waiting", "You can have 5 open at once. Add to one of them, or close one you no longer need."],
       ["It says I reached the limit", "You can ask 10 questions a day. Add a message to one you already asked, or try again later."]),
     warning("Never write a password, PIN or code in a question. Support never needs them."),

@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Pill } from "@/components/live/LiveBlock";
 import { askQuestion, listMine, NotSwitchedOn, STATUS_WORDS, TOPICS, type Portal } from "@/lib/support/api";
+import { SUPPORT_EMAIL } from "@/lib/support/contact";
 import { ContactLines, NoPasswords, Problem, QuestionLink } from "./parts";
 import { useSupport } from "./use-support";
 
@@ -18,7 +19,7 @@ export function AskPage({ portal, organizationId, screen }: { portal: Portal; or
   const support = useSupport(portal);
   const mine = useQuery({ queryKey: ["support", portal, "mine"], queryFn: () => listMine(portal), enabled: support.isSuccess });
   const [all, setAll] = useState(false);
-  if (support.error) return <Page>{support.error instanceof NotSwitchedOn ? <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">Asking for help isn't switched on yet.</p> : <Problem error={support.error} retry={() => void support.refetch()} />}</Page>;
+  if (support.error) return <Page>{support.error instanceof NotSwitchedOn ? <><p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">Asking for help isn't switched on yet.</p><ContactLines contact={{ email: SUPPORT_EMAIL, phone: null, hours: null }} /></> : <Problem error={support.error} retry={() => void support.refetch()} />}</Page>;
   if (!support.data) return <Page><p role="status" className="text-sm text-muted-foreground">Loading…</p></Page>;
   const rows = mine.data ?? [];
   return <Page>

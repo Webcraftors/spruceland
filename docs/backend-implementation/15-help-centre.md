@@ -7,7 +7,7 @@ Built 2026-12-31. No database, no migration, no AI. Works with zero AI credits.
 - A Help button in the staff header and in the client portal. It opens the guide for the current screen in a side
   panel, so a half-filled form is not lost. Matching is by route and tab.
 - Searchable help centres at `/help` (staff) and `/client/app/help` (client), with a page per guide.
-- `/support`: signed-out help with signing in. It shows no contact details because none have been supplied.
+- `/support`: signed-out help with signing in. It shows the support address the owner confirmed on 2026-12-31.
 - Client and signed-out pages never import the staff guide files.
 
 ## Rules for whoever changes a screen

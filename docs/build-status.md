@@ -313,7 +313,7 @@ Detail and evidence: [10-financials.md](backend-implementation/10-financials.md)
   from the security pull request first. Record: [16-help-and-support.md](backend-implementation/16-help-and-support.md).
 - **Tested:** attack tests stub-tested on local PostgreSQL with 0022, type check, build, unit suite, mocked-network
   browser run 20/20 (NOT live).
-- **Pending:** applying 0022 and 0024, the live check, and the support address for signed-out visitors.
+- **Pending:** applying 0022 and 0024, and the live check. The support address is set (2026-12-31).
 
 ## Update — December 31, 2026 (AI assistant: read-only release)
 - **Installed:** the assistant can no longer propose or make changes; it now knows the open record and the person's role,

@@ -340,5 +340,5 @@ Detail and evidence: [10-financials.md](backend-implementation/10-financials.md)
   live database): `0010`–`0024` apply in order without error, and the finance, Sage, purchasing, assistant, security and
   support tests pass against the real permission functions.
 - **Corrected before applying:** `0012` withdrawn; `0022` and `0023` rebuilt on the live versions. Record:
-  `backend-implementation/15-security-hardening.md`. Two SQL tests that depended on the year 2026 now work in any year.
+  `backend-implementation/15-security-hardening.md`.
 - **Pending:** the owner's go-ahead to apply, a backup first, then publishing and per-role checks with real accounts.
